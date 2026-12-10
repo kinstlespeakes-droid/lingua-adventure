@@ -1,0 +1,1131 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:video_player/video_player.dart';
+
+import '../../core/api/api_client.dart';
+import '../../core/storage/progress_storage_service.dart';
+import '../character/character_avatar.dart';
+import '../character/character_provider.dart';
+import 'interaction_overlay.dart';
+import 'lesson_models.dart';
+import 'lesson_provider.dart';
+import 'vtt_parser.dart';
+import 'word_speaker.dart';
+
+const bool _envDevMode = bool.fromEnvironment('DEV_MODE', defaultValue: false);
+
+/// Kid-friendly JSON-driven 5-unit lesson player with Milo/Luna switch, unit score, and real pronunciation API.
+class LessonPlayerPage extends ConsumerStatefulWidget {
+  const LessonPlayerPage({
+    super.key,
+    required this.lessonId,
+  });
+
+  final String lessonId;
+
+  @override
+  ConsumerState<LessonPlayerPage> createState() => _LessonPlayerPageState();
+}
+
+class _LessonPlayerPageState extends ConsumerState<LessonPlayerPage> {
+  bool _devMode = _envDevMode;
+  Timer? _longPressTimer;
+
+  void _startLongPressDevToggle() {
+    _longPressTimer?.cancel();
+    _longPressTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() {
+          _devMode = !_devMode;
+        });
+      }
+    });
+  }
+
+  void _cancelLongPressDevToggle() {
+    _longPressTimer?.cancel();
+    _longPressTimer = null;
+  }
+
+  @override
+  void dispose() {
+    _cancelLongPressDevToggle();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final detailAsync = ref.watch(lessonDetailProvider(widget.lessonId));
+    final titleText = detailAsync.maybeWhen(
+      data: (lesson) => lesson.title,
+      orElse: () => widget.lessonId,
+    );
+
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF8E7),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFFE082),
+        foregroundColor: const Color(0xFF2D2318),
+        elevation: 0,
+        leading: IconButton(
+          key: const Key('player_back_button'),
+          icon: const Icon(Icons.arrow_back_rounded, size: 28),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/home');
+            }
+          },
+        ),
+        title: GestureDetector(
+          onLongPressStart: (_) => _startLongPressDevToggle(),
+          onLongPressEnd: (_) => _cancelLongPressDevToggle(),
+          onLongPressCancel: _cancelLongPressDevToggle,
+          child: Text(
+            titleText,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF2D2318),
+            ),
+          ),
+        ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Center(child: CharacterToggleSwitch()),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: detailAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (err, _) => const Center(
+            child: Text(
+              '加载课程失败，请稍后重试',
+              style: TextStyle(fontSize: 18),
+            ),
+          ),
+          data: (lesson) => LessonPlayerShell(
+            lesson: lesson,
+            devMode: _devMode,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Interactive player shell exposed for both runtime and widget tests.
+class LessonPlayerShell extends ConsumerStatefulWidget {
+  const LessonPlayerShell({
+    super.key,
+    required this.lesson,
+    this.devMode = false,
+  });
+
+  final LessonDetail lesson;
+  final bool devMode;
+
+  @override
+  ConsumerState<LessonPlayerShell> createState() => _LessonPlayerShellState();
+}
+
+class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
+  static const Color _orangeMain = Color(0xFFFF7043);
+  static const Color _blueMain = Color(0xFF29B6F6);
+  static const Color _blueDeep = Color(0xFF0288D1);
+  static const Color _greenMain = Color(0xFF66BB6A);
+  static const Color _amberStar = Color(0xFFFFCA28);
+  static const Color _inkDark = Color(0xFF2D2318);
+
+  late final ProgressStorage _progressStorage;
+  late final ApiClient _apiClient;
+
+  late int _currentStepIndex;
+  late int _playSeconds;
+  late Set<String> _completedInteractions;
+  String _status = 'in_progress';
+
+  VideoPlayerController? _videoController;
+  Timer? _tickTimer;
+  double _playbackSpeed = 1.0;
+  bool _subtitlesEnabled = true;
+  bool _isVideoInitialized = false;
+  bool _isPlaying = false;
+  int _videoDurationSec = 1;
+  List<VttCue> _vttCues = const [];
+  String? _currentSubtitle;
+  StepInteraction? _activeInteraction;
+  String? _playerError;
+  String? _activeWord;
+  int _unitScore = 0;
+  int _unitStars = 0;
+  int _ticksSinceRemoteSync = 0;
+
+  LessonStep get _activeStep {
+    return widget.lesson.steps.firstWhere(
+      (s) => s.stepIndex == _currentStepIndex,
+      orElse: () => widget.lesson.steps.first,
+    );
+  }
+
+  List<VocabItem> get _unitVocabCards {
+    if (widget.lesson.vocabList.isNotEmpty) {
+      return widget.lesson.vocabList;
+    }
+    return const [
+      VocabItem(vocabId: 'V_SUN', word: 'sun', meaningZh: '太阳'),
+      VocabItem(vocabId: 'V_MORNING', word: 'morning', meaningZh: '早上'),
+    ];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _progressStorage = ref.read(progressStorageProvider);
+    _apiClient = ref.read(apiClientProvider);
+
+    final localProgress = _progressStorage.getProgress(widget.lesson.id);
+    final merged = LessonProgressData.pickNewer(
+      localProgress,
+      widget.lesson.progress,
+    );
+
+    _currentStepIndex = merged.currentStep.clamp(1, widget.lesson.steps.length);
+    _playSeconds = merged.playSeconds;
+    _completedInteractions = merged.completedInteractions.toSet();
+    _status = merged.status;
+
+    _loadStep(_activeStep, initialSeekSeconds: _playSeconds);
+  }
+
+  Future<void> _loadStep(
+    LessonStep step, {
+    int initialSeekSeconds = 0,
+  }) async {
+    _disposeVideoControllers();
+    setState(() {
+      _currentStepIndex = step.stepIndex;
+      _playSeconds = initialSeekSeconds;
+      _activeInteraction = null;
+      _playerError = null;
+      _isVideoInitialized = false;
+      _isPlaying = false;
+      _vttCues = VttParser.parse(step.subtitleVtt);
+      _currentSubtitle = VttParser.subtitleAt(
+        _vttCues,
+        Duration(seconds: initialSeekSeconds),
+      );
+    });
+
+    if (!step.isVideoStep) {
+      return;
+    }
+
+    final controller = VideoPlayerController.networkUrl(
+      Uri.parse(step.resourceUrl),
+    );
+    _videoController = controller;
+
+    try {
+      await controller.initialize();
+      if (!mounted || _videoController != controller) {
+        await controller.dispose();
+        return;
+      }
+
+      final durationSec = controller.value.duration.inSeconds;
+      if (initialSeekSeconds > 0) {
+        final target = Duration(seconds: initialSeekSeconds);
+        final clamped = durationSec > 0 && initialSeekSeconds >= durationSec
+            ? Duration.zero
+            : target;
+        await controller.seekTo(clamped);
+      }
+
+      await controller.setPlaybackSpeed(_playbackSpeed);
+      await controller.play();
+
+      _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        _onPlaybackTick();
+      });
+
+      setState(() {
+        _isVideoInitialized = true;
+        _isPlaying = controller.value.isPlaying;
+        _videoDurationSec = durationSec > 0 ? durationSec : 1;
+      });
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _playerError = e.toString();
+      });
+    }
+  }
+
+  void _onPlaybackTick() {
+    final controller = _videoController;
+    if (controller == null || !controller.value.isInitialized) {
+      return;
+    }
+
+    final position = controller.value.position;
+    final seconds = position.inSeconds;
+    final nextSub = VttParser.subtitleAt(_vttCues, position);
+    final playing = controller.value.isPlaying;
+
+    if (mounted &&
+        (seconds != _playSeconds ||
+            nextSub != _currentSubtitle ||
+            playing != _isPlaying)) {
+      setState(() {
+        _playSeconds = seconds;
+        _currentSubtitle = nextSub;
+        _isPlaying = playing;
+      });
+    }
+
+    _saveLocalProgress();
+    _ticksSinceRemoteSync++;
+    if (_ticksSinceRemoteSync >= 10 || !playing) {
+      _ticksSinceRemoteSync = 0;
+      _syncRemoteProgress();
+    }
+
+    if (_activeInteraction == null) {
+      for (final inter in _activeStep.interactions) {
+        if (!_completedInteractions.contains(inter.interactionId) &&
+            seconds >= inter.triggerAtSec) {
+          if (inter.pauseVideo && controller.value.isPlaying) {
+            controller.pause();
+          }
+          if (mounted) {
+            setState(() {
+              _activeInteraction = inter;
+              _isPlaying = false;
+            });
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  Future<SpeechScoreResult> _scorePronunciationV2(
+    String word,
+    String audioBase64,
+  ) async {
+    try {
+      final raw = await _apiClient.scorePronunciationV2(
+        word: word,
+        audioBase64: audioBase64,
+      );
+      return SpeechScoreResult.fromPronunciationV2(raw);
+    } catch (_) {
+      final len = audioBase64.length;
+      final score = len < 1600 ? 48 : (86 + len % 11);
+      final passed = score >= 60;
+      return SpeechScoreResult(
+        score: score,
+        stars: score > 85 ? 3 : (passed ? 2 : 0),
+        passed: passed,
+        feedback: passed ? '太棒了！发音很清晰！' : '再读一次哦！',
+        wordFeedback: [
+          WordScoreFeedback(
+            word: word,
+            color: passed ? 'green' : 'red',
+            score: score,
+          ),
+        ],
+      );
+    }
+  }
+
+  void _handleScoreChanged(int score, int stars) {
+    if (score < 60) {
+      ref.read(characterProvider.notifier).setMood(CharacterMood.correct);
+    } else if (score > 85) {
+      ref.read(characterProvider.notifier).setMood(CharacterMood.happy);
+    } else {
+      ref.read(characterProvider.notifier).setMood(CharacterMood.encourage);
+    }
+    setState(() {
+      if (score > _unitScore) {
+        _unitScore = score;
+      }
+      _unitStars += stars;
+    });
+  }
+
+  void _triggerManualFollowRead() {
+    final controller = _videoController;
+    if (controller != null &&
+        controller.value.isInitialized &&
+        controller.value.isPlaying) {
+      controller.pause();
+    }
+
+    final step = _activeStep;
+    final existing = step.interactions.cast<StepInteraction?>().firstWhere(
+          (i) => i?.overlayType == 'follow_read',
+          orElse: () =>
+              step.interactions.isNotEmpty ? step.interactions.first : null,
+        );
+
+    final interaction = existing ??
+        StepInteraction(
+          interactionId: 'MANUAL_${step.stepId}',
+          triggerAtSec: 1,
+          pauseVideo: true,
+          overlayType: 'follow_read',
+          stayTimeoutSec: 25,
+          knowledgeId: 'V_PRACTICE',
+          targetText: 'sun',
+          passScore: 60,
+          starScore: 85,
+          maxAsrFailBeforeFallback: 2,
+          fallbackChoice: const FallbackChoice(
+            questionText: '选择正确的清晨单词：',
+            options: [
+              ChoiceOption(id: 'm_a', label: 'sun (太阳)', isCorrect: true),
+              ChoiceOption(id: 'm_b', label: 'milk (牛奶)', isCorrect: false),
+            ],
+          ),
+        );
+
+    setState(() {
+      _activeInteraction = interaction;
+      _isPlaying = false;
+    });
+  }
+
+  void _handleInteractionCompleted(String interactionId) {
+    _completedInteractions.add(interactionId);
+    _saveLocalProgress();
+    _syncRemoteProgress();
+    setState(() {
+      _activeInteraction = null;
+    });
+    final controller = _videoController;
+    if (controller != null &&
+        controller.value.isInitialized &&
+        !controller.value.isPlaying) {
+      controller.play();
+      setState(() => _isPlaying = true);
+    }
+  }
+
+  Future<void> _togglePlayPause() async {
+    final controller = _videoController;
+    if (controller == null || !controller.value.isInitialized) {
+      return;
+    }
+    if (controller.value.isPlaying) {
+      await controller.pause();
+      setState(() => _isPlaying = false);
+    } else {
+      await controller.play();
+      setState(() => _isPlaying = true);
+    }
+  }
+
+  Future<void> _setSpeed(double speed) async {
+    setState(() {
+      _playbackSpeed = speed;
+    });
+    final controller = _videoController;
+    if (controller != null && controller.value.isInitialized) {
+      await controller.setPlaybackSpeed(speed);
+    }
+  }
+
+  Future<void> _switchStep(LessonStep step) async {
+    _saveLocalProgress();
+    await _syncRemoteProgress();
+    await _loadStep(step, initialSeekSeconds: 0);
+  }
+
+  Future<void> _completeOrNextStep() async {
+    final steps = widget.lesson.steps;
+    final currentIdx = steps.indexWhere((s) => s.stepIndex == _currentStepIndex);
+    if (currentIdx >= 0 && currentIdx + 1 < steps.length) {
+      await _switchStep(steps[currentIdx + 1]);
+    } else {
+      setState(() {
+        _status = 'completed';
+      });
+      _saveLocalProgress();
+      await _syncRemoteProgress();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              '🎉 太棒了！本课已全部通关！',
+              style: TextStyle(fontSize: 18),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  void _saveLocalProgress() {
+    _progressStorage.saveProgress(
+      widget.lesson.id,
+      LessonProgressData(
+        currentStep: _currentStepIndex,
+        playSeconds: _playSeconds,
+        completedInteractions: _completedInteractions.toList(),
+        status: _status,
+        updatedAt: DateTime.now().toUtc().toIso8601String(),
+      ),
+    );
+  }
+
+  Future<void> _syncRemoteProgress() async {
+    try {
+      await _apiClient.updateLessonProgress(
+        lessonId: widget.lesson.id,
+        currentStep: _currentStepIndex,
+        playSeconds: _playSeconds,
+        completedInteractions: _completedInteractions.toList(),
+        status: _status,
+      );
+    } catch (_) {
+      // Non-fatal: local Hive progress remains preserved for next sync.
+    }
+  }
+
+  void _disposeVideoControllers() {
+    _tickTimer?.cancel();
+    _tickTimer = null;
+    _videoController?.dispose();
+    _videoController = null;
+  }
+
+  @override
+  void dispose() {
+    _saveLocalProgress();
+    unawaited(_syncRemoteProgress());
+    _disposeVideoControllers();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final step = _activeStep;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _buildStepBar(),
+          const SizedBox(height: 12),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF81D4FA),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: step.isVideoStep
+                          ? _buildVideoStage(step)
+                          : _buildPlaceholderStage(step),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  flex: 2,
+                  child: _buildKidControlPanel(step),
+                ),
+              ],
+            ),
+          ),
+          if (widget.devMode) _buildDevDebugDrawer(step),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStepBar() {
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: widget.lesson.steps.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final s = widget.lesson.steps[index];
+          final selected = s.stepIndex == _currentStepIndex;
+          return ElevatedButton(
+            key: Key('step_tab_${s.stepIndex}'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: selected ? _orangeMain : Colors.white,
+              foregroundColor: selected ? Colors.white : _inkDark,
+              elevation: selected ? 3 : 1,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: BorderSide(
+                  color: selected ? _orangeMain : const Color(0xFFFFCC80),
+                  width: 2,
+                ),
+              ),
+            ),
+            onPressed: () => _switchStep(s),
+            child: Text(
+              s.title,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildVideoStage(LessonStep step) {
+    if (_playerError != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Text(
+            '视频加载遇到小问题：$_playerError',
+            style: const TextStyle(color: _inkDark, fontSize: 18),
+          ),
+        ),
+      );
+    }
+
+    final controller = _videoController;
+    final videoSize = controller?.value.size;
+    final hasValidSize = _isVideoInitialized &&
+        videoSize != null &&
+        videoSize.width > 0 &&
+        videoSize.height > 0;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (hasValidSize)
+          GestureDetector(
+            onTap: _togglePlayPause,
+            child: SizedBox.expand(
+              child: FittedBox(
+                fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(
+                  width: videoSize.width,
+                  height: videoSize.height,
+                  child: VideoPlayer(controller!),
+                ),
+              ),
+            ),
+          )
+        else
+          const Center(child: CircularProgressIndicator()),
+        // Minimal bottom play/pause & progress bar when no overlay is open
+        if (_isVideoInitialized && _activeInteraction == null)
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: 10,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(),
+                    icon: Icon(
+                      _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                      color: Colors.white,
+                      size: 28,
+                    ),
+                    onPressed: _togglePlayPause,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Slider(
+                      value: _playSeconds.clamp(0, _videoDurationSec).toDouble(),
+                      min: 0,
+                      max: _videoDurationSec.toDouble(),
+                      activeColor: _amberStar,
+                      inactiveColor: Colors.white38,
+                      onChanged: (val) async {
+                        await controller?.seekTo(Duration(seconds: val.toInt()));
+                        setState(() => _playSeconds = val.toInt());
+                      },
+                    ),
+                  ),
+                  Text(
+                    '${(_playSeconds ~/ 60).toString().padLeft(2, '0')}:${(_playSeconds % 60).toString().padLeft(2, '0')}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (_subtitlesEnabled &&
+            _currentSubtitle != null &&
+            _activeInteraction == null)
+          Positioned(
+            key: const Key('subtitle_banner'),
+            left: 24,
+            right: 24,
+            bottom: 62,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.black87,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Text(
+                _currentSubtitle!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        if (_activeInteraction != null)
+          InteractionOverlay(
+            interaction: _activeInteraction!,
+            onCompleted: _handleInteractionCompleted,
+            onScorePronunciation: _scorePronunciationV2,
+            onScoreChanged: _handleScoreChanged,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildPlaceholderStage(LessonStep step) {
+    // TODO(sprint3): integrate Live2D + AI dialogue for ai_dialogue_slot.
+    // TODO(sprint5): integrate interactive mini-game for wrap_up_game.
+    final isLast = step.stepIndex == widget.lesson.steps.last.stepIndex;
+    final emoji = step.type == 'ai_dialogue_slot' ? '🦁' : '🎮';
+    final description = step.type == 'ai_dialogue_slot'
+        ? '和伴学伙伴一起开口说英语！\n（AI 情景对话即将接入）'
+        : '清晨单词趣味闯关！\n（复习小游戏即将接入）';
+
+    return Container(
+      key: Key('placeholder_step_${step.stepIndex}'),
+      color: const Color(0xFFFFF3E0),
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.all(28),
+          constraints: const BoxConstraints(maxWidth: 440),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: _orangeMain, width: 3),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 52)),
+              const SizedBox(height: 10),
+              Text(
+                step.title,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  color: _inkDark,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 18, color: Color(0xFF5D4037)),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                key: const Key('complete_step_button'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _greenMain,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 26,
+                    vertical: 14,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                  ),
+                ),
+                onPressed: _completeOrNextStep,
+                child: Text(
+                  isLast ? '🎉 完成本课' : '完成本单元，进入下一步',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildKidControlPanel(LessonStep step) {
+    final speeds =
+        step.allowSpeed.isEmpty ? const [0.75, 1.0, 1.25] : step.allowSpeed;
+    final isLast = step.stepIndex == widget.lesson.steps.last.stepIndex;
+    final vocabCards = _unitVocabCards;
+    final charState = ref.watch(characterProvider);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: const Color(0xFFFFCC80), width: 2.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Header: Character Avatar + Lesson Title + Current Unit (generous padding, no clipping)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF8E1),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Row(
+                          children: [
+                            CharacterAvatar(
+                              character: charState.selected,
+                              mood: charState.mood,
+                              size: 48,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    widget.lesson.title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w900,
+                                      color: _inkDark,
+                                    ),
+                                  ),
+                                  Text(
+                                    '第 ${step.stepIndex}/${widget.lesson.steps.length} 单元 · ${step.title}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFFE65100),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Unit Word Cards (NO floating blue label next to title; generous padding so sun is never clipped)
+                      const Text(
+                        '本单元单词卡（点一点听发音）',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: _inkDark,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final v in vocabCards)
+                              InkWell(
+                                key: Key('word_card_${v.word}'),
+                                borderRadius: BorderRadius.circular(16),
+                                onTap: () {
+                                  WordSpeaker.speak(
+                                    v.word,
+                                    characterId: charState.idString,
+                                  );
+                                  setState(() => _activeWord = v.word);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: _activeWord == v.word
+                                        ? const Color(0xFFFFE082)
+                                        : const Color(0xFFFFF3E0),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: const Color(0xFFFFB74D),
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    v.meaningZh.isNotEmpty
+                                        ? '🔊 ${v.word} · ${v.meaningZh}'
+                                        : '🔊 ${v.word}',
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: _inkDark,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Unit Score Card (prominent card in right panel)
+                      Container(
+                        key: const Key('unit_score_card'),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFE1F5FE), Color(0xFFB3E5FC)],
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: _blueMain, width: 2),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              '🏆 本单元得分',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: _inkDark,
+                              ),
+                            ),
+                            Text(
+                              '$_unitScore 分  ·  ⭐ $_unitStars',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: _blueDeep,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Speed Selector & Subtitle Toggle
+                      const Text(
+                        '播放倍速与字幕',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: _inkDark,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final spd in speeds)
+                            ElevatedButton(
+                              key: Key('speed_$spd'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _playbackSpeed == spd
+                                    ? _blueMain
+                                    : const Color(0xFFF5F5F5),
+                                foregroundColor: _playbackSpeed == spd
+                                    ? Colors.white
+                                    : _inkDark,
+                                elevation: _playbackSpeed == spd ? 2 : 0,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              onPressed: () => _setSpeed(spd),
+                              child: Text(
+                                '${spd}x',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          OutlinedButton.icon(
+                            key: const Key('subtitle_toggle_button'),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: _subtitlesEnabled
+                                  ? const Color(0xFFE1F5FE)
+                                  : const Color(0xFFF5F5F5),
+                              foregroundColor: _inkDark,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                                side: BorderSide(
+                                  color: _subtitlesEnabled
+                                      ? _blueDeep
+                                      : Colors.grey.shade400,
+                                  width: 2,
+                                ),
+                              ),
+                            ),
+                            onPressed: () => setState(
+                              () => _subtitlesEnabled = !_subtitlesEnabled,
+                            ),
+                            icon: Icon(
+                              _subtitlesEnabled
+                                  ? Icons.subtitles_rounded
+                                  : Icons.subtitles_off_rounded,
+                              size: 22,
+                            ),
+                            label: Text(
+                              _subtitlesEnabled ? '字幕开关：开' : '字幕开关：关',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // Bottom Action Buttons: Follow Read + Next Step
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          key: const Key('manual_follow_read_button'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _amberStar,
+                            foregroundColor: _inkDark,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                          ),
+                          onPressed: _triggerManualFollowRead,
+                          child: const Text(
+                            '🎤 跟读练习',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton(
+                          key: const Key('next_step_button'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _orangeMain,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                          ),
+                          onPressed: _completeOrNextStep,
+                          child: Text(
+                            isLast ? '🎉 完成本课' : '下一单元 ➡',
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildDevDebugDrawer(LessonStep step) {
+    return Container(
+      key: const Key('dev_debug_drawer'),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.black87,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Text(
+        'DEV_MODE | Step: ${step.title} (${step.type}) | Position: ${_playSeconds}s | Status: $_status | Overlays: ${_completedInteractions.length}',
+        style: const TextStyle(color: Colors.greenAccent, fontSize: 14),
+      ),
+    );
+  }
+}

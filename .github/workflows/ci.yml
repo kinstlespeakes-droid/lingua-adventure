@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  go-backend:
+    name: Go Vet & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Tidy and verify Go modules
+        run: go mod tidy
+      - name: Run go vet
+        run: go vet ./...
+      - name: Run Go unit tests
+        run: go test ./...
+
+  flutter-app:
+    name: Flutter Analyze & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.24.0"
+          channel: stable
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Run flutter analyze
+        run: flutter analyze
+      - name: Run flutter test
+        run: flutter test

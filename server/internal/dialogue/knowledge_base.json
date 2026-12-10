@@ -1,0 +1,106 @@
+{
+  "lessons": {
+    "L1_01": {
+      "default_word": "cat",
+      "entries": [
+        {
+          "keywords": ["cat", "小猫", "猫"],
+          "milo_variants": [
+            "Roar! A cat is a cute furry friend! 小猫会喵喵叫，真可爱！",
+            "Roar! Look! It is a little cat! 快看，这是一只可爱的小猫！",
+            "Roar! Say 'cat' with me, c-a-t, cat! 跟我一起大声念 cat 吧！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Cat' means a gentle kitty like me! cat 就是小猫，跟我一起念 cat 吧~",
+            "Meow~ A soft little cat loves to play! 温柔的小猫最喜欢玩耍啦，念一遍 cat~",
+            "Meow~ You can say 'It is a cat!' 你可以指着小猫轻声说 It is a cat 哦~"
+          ]
+        },
+        {
+          "keywords": ["dog", "小狗", "狗"],
+          "milo_variants": [
+            "Roar! A dog says woof woof and loves to run! 小狗最喜欢汪汪叫着跑啦！",
+            "Roar! Look at that happy dog! 快看那只开心的小狗，一起念 dog！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Dog' is a friendly puppy. dog 就是小狗，我们轻声读一遍 dog~",
+            "Meow~ A little dog wags its tail! 小狗摇着尾巴真友好，念一遍 dog~"
+          ]
+        },
+        {
+          "keywords": ["hello", "hi", "milo", "你好"],
+          "milo_variants": [
+            "Roar! Hello! I am Milo the lion! 你好呀，我是活力小狮子 Milo！",
+            "Roar! Hi there, little explorer! 嗨，小探险家，今天一起大声说英语吧！"
+          ],
+          "luna_variants": [
+            "Meow~ Hello, little explorer! 你好呀小朋友，我是温柔的 Luna 老师~",
+            "Meow~ Hi! Luna is happy to learn with you! 很高兴和你一起学英语~"
+          ]
+        },
+        {
+          "keywords": ["it is a", "what is this", "句型"],
+          "milo_variants": [
+            "Roar! Say 'It is a cat!' when you point to a cat! 指着小猫大声说 It is a cat 吧！",
+            "Roar! Use 'It is a ...' to introduce your favorite animal! 用 It is a ... 来介绍小动物吧！"
+          ],
+          "luna_variants": [
+            "Meow~ 'It is a ...' means 这是……。你可以说 It is a dog 哦~",
+            "Meow~ Try saying 'It is a cat!' slowly and clearly. 试着慢慢说一句 It is a cat 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_02": {
+      "default_word": "sun",
+      "entries": [
+        {
+          "keywords": ["sun", "太阳"],
+          "milo_variants": [
+            "Roar! The sun is bright and warm! 太阳公公每天早上照亮我们哦！",
+            "Roar! Look up at the golden sun! 抬头看看金灿灿的太阳，跟我大声念 sun！",
+            "Roar! Good morning, sun! 早上好太阳公公，读出 sun 就能收获能量！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Sun' means the warm morning sun. sun 就是温暖的太阳，跟 Luna 一起轻声读一遍吧~",
+            "Meow~ The yellow sun smiles in the sky! 黄黄的太阳在天空微笑，我们一起念 sun~",
+            "Meow~ Say 'Good morning, sun!' softly! 轻声对太阳公公说声 Good morning, sun 吧~"
+          ]
+        },
+        {
+          "keywords": ["morning", "good morning", "早上", "清晨"],
+          "milo_variants": [
+            "Roar! Good morning! Let's jump up and say hi! 早上好，元气满满开始今天吧！",
+            "Roar! Morning is the best time to learn! 清晨精力最棒，大声念一遍 morning！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Good morning!' means 早上好！每天醒来都可以这样温柔问候哦~",
+            "Meow~ Morning brings fresh air and sunshine! 清晨带来阳光和好心情，一起读 morning~"
+          ]
+        },
+        {
+          "keywords": ["milk", "牛奶"],
+          "milo_variants": [
+            "Roar! I drink yummy milk every morning! 我每天早上都要喝香甜的牛奶！",
+            "Roar! Milk makes little lions strong! 喝牛奶让小狮子变得强壮，大声念 milk！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Milk' is warm white milk. milk 就是牛奶，喝完长高高哦~",
+            "Meow~ Drink a cup of warm milk every morning! 每天喝一杯温牛奶，跟我念 milk~"
+          ]
+        },
+        {
+          "keywords": ["brush", "刷牙"],
+          "milo_variants": [
+            "Roar! Brush, brush, brush my teeth! 早上起来要记得刷牙哦！",
+            "Roar! Clean teeth shine bright! 刷完牙牙齿亮晶晶，大声念 brush！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Brush' means 刷牙。早晚认真 brush，牙齿白白亮亮~",
+            "Meow~ Brush gently every morning! 每天早上轻轻刷牙，一起读 brush~"
+          ]
+        }
+      ]
+    }
+  }
+}

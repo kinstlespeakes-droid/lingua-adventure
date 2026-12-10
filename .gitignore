@@ -1,0 +1,38 @@
+# Environment & Secrets (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*secret*.json
+*credentials*.json
+
+# Go build & test artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+server/bin/
+server/tmp/
+
+# Flutter & Dart build artifacts
+app/build/
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.packages
+app/android/.gradle/
+app/android/local.properties
+app/android/app/build/
+app/ios/Flutter/ephemeral/
+app/ios/Pods/
+app/.symlinks/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
