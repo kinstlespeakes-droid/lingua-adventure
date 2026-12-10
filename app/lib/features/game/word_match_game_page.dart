@@ -256,7 +256,7 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
                     onPressed: () => _speakTargetWord(_targetWord),
                     icon: const Icon(Icons.volume_up_rounded, size: 22),
                     label: Text(
-                      '听音找词 (${charState.selected == CharacterId.luna ? "Luna 女声" : "Milo 男声"} · $_targetWord)',
+                      '听音找词 (${charState.selected == CharacterId.luna ? "Luna 女声" : "Milo 男声"})',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -339,29 +339,15 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(card.emoji, style: const TextStyle(fontSize: 44)),
+                          Text(card.emoji, style: const TextStyle(fontSize: 48)),
                           const SizedBox(width: 16),
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                card.word,
-                                style: const TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w900,
-                                  color: _inkDark,
-                                ),
-                              ),
-                              Text(
-                                card.zh,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF5D4037),
-                                ),
-                              ),
-                            ],
+                          Text(
+                            card.zh,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                              color: _inkDark,
+                            ),
                           ),
                         ],
                       ),

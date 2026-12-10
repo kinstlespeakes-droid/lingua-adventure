@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../storage/secure_storage_service.dart';
@@ -61,6 +62,10 @@ class ApiClient {
   final Dio _dio;
 
   Future<String?> _silentReLogin() async {
+    // Only allow silent test-account re-login in debug/dev mode; release builds must never embed test credentials.
+    if (!kDebugMode) {
+      return null;
+    }
     try {
       final freshDio = Dio(
         BaseOptions(

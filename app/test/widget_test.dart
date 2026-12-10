@@ -699,6 +699,14 @@ Milo waves his hand.
     );
 
     expect(find.textContaining('Luna 女声'), findsOneWidget);
+    expect(find.text('太阳'), findsOneWidget);
+    expect(find.text('早上'), findsOneWidget);
+    expect(find.text('牛奶'), findsOneWidget);
+    expect(find.text('刷牙'), findsOneWidget);
+    expect(find.text('sun'), findsNothing);
+    expect(find.text('morning'), findsNothing);
+    expect(find.text('milk'), findsNothing);
+    expect(find.text('brush'), findsNothing);
 
     // Queue is: sun, morning, milk, brush, sun, morning
     await tester.tap(find.byKey(const Key('game_card_sun')));

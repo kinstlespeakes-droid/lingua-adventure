@@ -40,9 +40,11 @@ func (s *Service) HasXunfeiKeys() bool {
 		strings.TrimSpace(s.xunfeiAPISecret) != ""
 }
 
-// Score evaluates audio bytes (or base64 audio) against target text using Xunfei ISE or deterministic mock.
+// Score evaluates audio bytes against target text.
+// NOTE: Without real Xunfei ISE keys, this currently uses a Mock based on audio byte length/features.
 func (s *Service) Score(_ context.Context, wordText string, audioBytes []byte) ScoreResponse {
-	// TODO: 换真 Key (invoke Xunfei ISE WebSocket/HTTP API when s.HasXunfeiKeys() is true)
+	// TODO: 换真 Key — 当前无讯飞 ISE 密钥时仅按音频字节长度做 Mock 估算；
+	// 接入真实讯飞 ISE 语音评测时，必须按真实音频语音内容、声韵母与流利度打分，严禁按字节长度估算。
 	_ = s.HasXunfeiKeys()
 
 	words := strings.Fields(strings.TrimSpace(wordText))
