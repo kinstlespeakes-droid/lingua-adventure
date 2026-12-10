@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/storage/homework_storage_service.dart';
 import '../../core/storage/progress_storage_service.dart';
+import '../../core/storage/star_ledger_service.dart';
+import '../album/word_album_service.dart';
+import '../character/character_provider.dart';
 import '../lesson/l1_curriculum_data.dart';
 import '../lesson/replay_storage_service.dart';
 
@@ -16,6 +19,9 @@ class ParentReportPage extends ConsumerWidget {
     final progressStorage = ref.watch(progressStorageProvider);
     final hwState = ref.watch(homeworkStateProvider);
     final replays = ref.watch(replayListProvider);
+    final ledger = ref.watch(starLedgerProvider);
+    final album = ref.watch(wordAlbumProvider);
+    final activeChar = ref.watch(characterProvider);
 
     final lessonIds = L1Curriculum.byLessonId.keys.toList();
     int completedLessons = 0;
@@ -82,12 +88,85 @@ class ParentReportPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 18),
                   _ReportCard(
-                    title: '⭐ 激励与星星总数',
+                    title: '⭐ 星星账本与余额',
                     accentColor: const Color(0xFFFF9800),
                     children: [
                       _MetricRow(
                         label: '当前星星总数（与首页一致）',
                         value: '⭐ ${hwState.totalStars} 颗',
+                      ),
+                      _MetricRow(
+                        label: '今日赚取 / 今日花费',
+                        value: '+${ledger.todayEarned} 颗 / -${ledger.todaySpent} 颗',
+                      ),
+                      if (ledger.entries.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        const Text(
+                          '最近账本明细：',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF4E342E),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        ...ledger.entries.take(10).map(
+                              (e) => Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                child: Text(
+                                  '${e.date} · ${e.source} · ${e.delta > 0 ? '+${e.delta}' : '${e.delta}'} 颗（余 ${e.balanceAfter}）',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    color: Color(0xFF5D4037),
+                                  ),
+                                ),
+                              ),
+                            ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  _ReportCard(
+                    title: '📖 单词收藏册统计',
+                    accentColor: const Color(0xFF29B6F6),
+                    children: [
+                      _MetricRow(
+                        label: '已收藏单词数',
+                        value: '${album.totalCollected} / ${album.totalPossible} 词',
+                      ),
+                      _MetricRow(
+                        label: '已集满课数',
+                        value: album.fullLessonIds.isEmpty
+                            ? '暂无'
+                            : '${album.fullLessonIds.length} 课（${album.fullLessonIds.join(', ')}）',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  _ReportCard(
+                    title: '🎭 默认老师设置（孩子仍可自由切换）',
+                    accentColor: const Color(0xFF8D6E63),
+                    children: [
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 8,
+                        children: characterRoster.values.map((meta) {
+                          final unlocked = meta.unlockStars == 0 ||
+                              ledger.unlockedItems.contains(meta.idString);
+                          final isSelected = activeChar.selected == meta.id;
+                          return ChoiceChip(
+                            label: Text(
+                              '${meta.emoji} ${meta.name}',
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                            selected: isSelected,
+                            onSelected: unlocked
+                                ? (_) => ref
+                                    .read(characterProvider.notifier)
+                                    .selectCharacter(meta.id)
+                                : null,
+                          );
+                        }).toList(),
                       ),
                     ],
                   ),

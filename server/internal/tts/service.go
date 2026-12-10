@@ -7,8 +7,12 @@ import (
 )
 
 const (
-	LunaVoiceID = "zh-CN-XiaoxiaoNeural"
-	MiloVoiceID = "en-US-GuyNeural"
+	LunaVoiceID  = "zh-CN-XiaoxiaoNeural"
+	MiloVoiceID  = "en-US-GuyNeural"
+	BrunoVoiceID = "zh-CN-YunxiNeural"
+	OllieVoiceID = "zh-CN-YunjianNeural"
+	RubyVoiceID  = "zh-CN-XiaoyiNeural"
+	MiaVoiceID   = "zh-CN-XiaoxiaoNeural"
 )
 
 type SpeakRequest struct {
@@ -44,25 +48,46 @@ func (s *Service) Synthesize(_ context.Context, req SpeakRequest) SpeakResponse 
 	_ = s.ttsAPIKey
 
 	charID := strings.ToLower(strings.TrimSpace(req.CharacterID))
-	if charID != "luna" {
-		charID = "milo"
-	}
-
 	voiceID := MiloVoiceID
 	gender := "male"
 	rate := 1.0
-	if charID == "luna" {
+	isNew4 := false
+	switch charID {
+	case "luna":
 		voiceID = LunaVoiceID
 		gender = "female"
 		rate = 0.9
+	case "bruno":
+		voiceID = BrunoVoiceID
+		gender = "male"
+		rate = 0.95
+		isNew4 = true
+	case "ollie":
+		voiceID = OllieVoiceID
+		gender = "male"
+		rate = 1.0
+		isNew4 = true
+	case "ruby":
+		voiceID = RubyVoiceID
+		gender = "female"
+		rate = 1.05
+		isNew4 = true
+	case "mia":
+		voiceID = MiaVoiceID
+		gender = "female"
+		rate = 0.85
+		isNew4 = true
+	default:
+		charID = "milo"
 	}
 
 	lower := strings.ToLower(strings.TrimSpace(req.Text))
 	cleanWord := strings.Trim(lower, ".,!?;:\"' ")
 	var filename string
 	switch cleanWord {
-	case "sun", "morning", "milk", "brush",
-		"cow", "pig", "duck", "sheep",
+	case "sun", "morning", "milk", "brush":
+		filename = cleanWord + ".wav"
+	case "cow", "pig", "duck", "sheep",
 		"red", "blue", "yellow", "green",
 		"one", "two", "three", "four",
 		"mom", "dad", "sister", "brother",
@@ -72,7 +97,11 @@ func (s *Service) Synthesize(_ context.Context, req SpeakRequest) SpeakResponse 
 		"ball", "car", "doll", "kite",
 		"eye", "ear", "nose", "hand",
 		"moon", "star", "bed", "sleep":
-		filename = cleanWord + ".wav"
+		if isNew4 {
+			filename = "reply_default.wav"
+		} else {
+			filename = cleanWord + ".wav"
+		}
 	default:
 		switch {
 		case strings.Contains(lower, "sun") || strings.Contains(lower, "太阳"):

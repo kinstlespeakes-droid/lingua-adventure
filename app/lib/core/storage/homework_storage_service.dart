@@ -198,6 +198,31 @@ class HomeworkNotifier extends StateNotifier<HomeworkState> {
       // Non-fatal offline fallback.
     }
   }
+
+  Future<bool> deductStars(int stars) async {
+    if (stars <= 0 || state.totalStars < stars) {
+      return false;
+    }
+    final nextTotalStars = state.totalStars - stars;
+    final next = HomeworkState(
+      completedCount: state.completedCount,
+      totalCount: state.totalCount,
+      lastScore: state.lastScore,
+      earnedStars: state.earnedStars,
+      totalStars: nextTotalStars,
+      starsRewarded: state.starsRewarded,
+      wrongItems: state.wrongItems,
+      completedLessonIds: state.completedLessonIds,
+    );
+    await _storage.saveState(next);
+    state = next;
+    try {
+      await _apiClient.saveUserStars(nextTotalStars);
+    } catch (_) {
+      // Non-fatal offline fallback.
+    }
+    return true;
+  }
 }
 
 final homeworkStateProvider =

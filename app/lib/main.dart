@@ -6,9 +6,12 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/homework_storage_service.dart';
 import 'core/storage/progress_storage_service.dart';
+import 'core/storage/star_ledger_service.dart';
+import 'features/album/word_album_service.dart';
 import 'features/character/character_provider.dart';
 import 'features/dialogue/dialogue_storage_service.dart';
 import 'features/lesson/replay_storage_service.dart';
+import 'features/quests/daily_quests_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,6 +29,9 @@ Future<void> main() async {
   await Hive.openBox<String>(characterPrefsBoxName);
   await Hive.openBox<String>(dialogueHistoryBoxName);
   await Hive.openBox<String>(replayBoxName);
+  await Hive.openBox<String>(starLedgerBoxName);
+  await Hive.openBox<String>(wordAlbumBoxName);
+  await Hive.openBox<String>(dailyQuestsBoxName);
 
   runApp(
     const ProviderScope(

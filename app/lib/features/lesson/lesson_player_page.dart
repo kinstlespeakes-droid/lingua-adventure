@@ -7,8 +7,11 @@ import 'package:video_player/video_player.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/storage/progress_storage_service.dart';
+import '../../core/storage/star_ledger_service.dart';
+import '../album/word_album_service.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
+import '../quests/daily_quests_service.dart';
 import 'interaction_overlay.dart';
 import 'lesson_models.dart';
 import 'lesson_provider.dart';
@@ -383,6 +386,17 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
         createdAt: DateTime.now().toUtc().toIso8601String(),
       );
       await ref.read(replayListProvider.notifier).addClip(clip);
+      await ref
+          .read(wordAlbumProvider.notifier)
+          .collectWord(widget.lesson.id, targetText.trim().toLowerCase());
+      await ref
+          .read(dailyQuestsProvider.notifier)
+          .recordAction(DailyQuestType.followRead3);
+      await ref.read(starLedgerProvider.notifier).earnStars(
+            source: '每天第一次学习',
+            amount: 1,
+            dedupKey: 'daily_first_${todayDateKey()}',
+          );
     } catch (_) {
       // Never block lesson progression if local storage is unavailable.
     }

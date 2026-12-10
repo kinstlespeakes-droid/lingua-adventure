@@ -111,3 +111,38 @@ func TestDialogueSprint3LessonsAndVariants(t *testing.T) {
 		t.Fatalf("expected luna apple reply, got %q", rApple.AIText)
 	}
 }
+
+func TestSprint4SixCharactersAndPerWordRotation(t *testing.T) {
+	svc, err := NewService()
+	if err != nil {
+		t.Fatalf("NewService() error: %v", err)
+	}
+
+	checks := []struct {
+		charID string
+		prefix string
+	}{
+		{"bruno", "Bruno"},
+		{"ollie", "Ollie"},
+		{"ruby", "Ruby"},
+		{"mia", "Mia"},
+	}
+	for _, c := range checks {
+		r1 := svc.Reply(context.Background(), ChatRequest{
+			LessonID:    "L1_02",
+			CharacterID: c.charID,
+			Text:        "What is sun?",
+		})
+		r2 := svc.Reply(context.Background(), ChatRequest{
+			LessonID:    "L1_02",
+			CharacterID: c.charID,
+			Text:        "What is sun?",
+		})
+		if !strings.Contains(r1.AIText, c.prefix) {
+			t.Fatalf("%s reply missing prefix %q: %q", c.charID, c.prefix, r1.AIText)
+		}
+		if r1.AIText == r2.AIText {
+			t.Fatalf("%s consecutive identical word question repeated: %q", c.charID, r1.AIText)
+		}
+	}
+}

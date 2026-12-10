@@ -6,6 +6,7 @@ import '../../core/api/api_client.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
 import '../lesson/word_speaker.dart';
+import '../quests/daily_quests_service.dart';
 import 'dialogue_storage_service.dart';
 
 /// Kid-friendly free dialogue page with per-character isolated Hive history.
@@ -56,9 +57,15 @@ class _DialoguePageState extends ConsumerState<DialoguePage> {
     if (stored.isNotEmpty) {
       _messages = stored;
     } else {
+      final charEnum = CharacterId.values.firstWhere(
+        (e) => e.name == charId,
+        orElse: () => CharacterId.milo,
+      );
       final greeting = charId == 'luna'
           ? 'Meow~ 我是温柔的 Luna 老师！试着问我 "What is sun?" 吧~'
-          : 'Roar! 我是元气小狮子 Milo！快问我关于 sun 或 morning 的问题吧！';
+          : (charId == 'milo'
+              ? 'Roar! 我是元气小狮子 Milo！快问我关于 sun 或 morning 的问题吧！'
+              : characterRoster[charEnum]!.greeting);
       _messages = [
         DialogueMessage(
           isUser: false,
@@ -119,6 +126,11 @@ class _DialoguePageState extends ConsumerState<DialoguePage> {
         _isSending = false;
       });
       await _dialogueStorage.saveHistory(charId, _messages);
+      if (!aiText.contains('outside our class')) {
+        await ref
+            .read(dailyQuestsProvider.notifier)
+            .recordAction(DailyQuestType.chat1);
+      }
       String? audioUrl;
       try {
         final ttsResp = await ref.read(apiClientProvider).synthesizeTTS(
@@ -246,7 +258,9 @@ class _DialoguePageState extends ConsumerState<DialoguePage> {
                       Text(
                         isLuna
                             ? '温柔女声 · 0.9x 轻声引导'
-                            : '活力男声 · 1.0x 元气鼓励',
+                            : (charState.selected == CharacterId.milo
+                                ? '活力男声 · 1.0x 元气鼓励'
+                                : '${charState.meta.voiceDesc} · ${charState.meta.personalityZh}'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,

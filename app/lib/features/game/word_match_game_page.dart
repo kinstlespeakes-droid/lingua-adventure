@@ -4,11 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_client.dart';
-import '../../core/storage/homework_storage_service.dart';
+import '../../core/storage/star_ledger_service.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
 import '../lesson/l1_curriculum_data.dart';
 import '../lesson/word_speaker.dart';
+import '../quests/daily_quests_service.dart';
 
 /// Listen-and-match Word Match-3 game supporting per-lesson L1_01 - L1_12 vocab (<= 180s).
 class WordMatchGamePanel extends ConsumerStatefulWidget {
@@ -152,14 +153,22 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
     }
   }
 
-  void _finishGame() {
+  Future<void> _finishGame() async {
     _countdownTimer?.cancel();
     final stars = _score >= 120 ? 3 : (_score >= 60 ? 2 : 1);
+    final rewarded = await ref
+        .read(starLedgerProvider.notifier)
+        .earnGameStars(stars: stars, score: _score);
+    await ref
+        .read(dailyQuestsProvider.notifier)
+        .recordAction(DailyQuestType.playGame1);
+    if (!mounted) {
+      return;
+    }
     setState(() {
       _isFinished = true;
-      _earnedStars = stars;
+      _earnedStars = rewarded ? stars : 0;
     });
-    ref.read(homeworkStateProvider.notifier).addBonusStars(stars);
   }
 
   @override

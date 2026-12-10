@@ -18,6 +18,26 @@
             "Meow~ 'Cat' means a gentle kitty like me! cat 就是小猫，跟我一起念 cat 吧~",
             "Meow~ A soft little cat loves to play! 温柔的小猫最喜欢玩耍啦，念一遍 cat~",
             "Meow~ You can say 'It is a cat!' 你可以指着小猫轻声说 It is a cat 哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'cat' means cat. 沉稳的小熊 Bruno 陪你把 cat 读准确！",
+            "Steady! Say 'cat' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 cat 吧！",
+            "Good job! 'cat' is cat. 记住 cat 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'cat'? 好奇宝宝 Ollie 告诉你，cat 就是 cat 哦！",
+            "Hoo! What a cool word 'cat'! 让我们像猫头鹰 Ollie 一样清亮地读出 cat！",
+            "Hoo-hoo! Look at 'cat'! 你能用 cat 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'cat' means cat! 活泼的小兔子 Ruby 和你一起欢呼念 cat！",
+            "Hop, hop! Say 'cat' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 cat 吧！",
+            "Super! 'cat' is so fun! Ruby 最喜欢听你大声说 cat 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'cat' means cat. 温柔的小熊猫 Mia 轻轻陪你读 cat~",
+            "Sweet~ Take a deep breath and say 'cat'. 抱着竹子跟 Mia 轻声念 cat 吧~",
+            "Lovely! 'cat' sounds so nice. Mia 觉得你念 cat 的时候真棒呀~"
           ]
         },
         {
@@ -33,6 +53,26 @@
           "luna_variants": [
             "Meow~ 'Dog' is a friendly puppy. dog 就是小狗，我们轻声读一遍 dog~",
             "Meow~ A little dog wags its tail! 小狗摇着尾巴真友好，念一遍 dog~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'dog' means dog. 沉稳的小熊 Bruno 陪你把 dog 读准确！",
+            "Steady! Say 'dog' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 dog 吧！",
+            "Good job! 'dog' is dog. 记住 dog 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'dog'? 好奇宝宝 Ollie 告诉你，dog 就是 dog 哦！",
+            "Hoo! What a cool word 'dog'! 让我们像猫头鹰 Ollie 一样清亮地读出 dog！",
+            "Hoo-hoo! Look at 'dog'! 你能用 dog 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'dog' means dog! 活泼的小兔子 Ruby 和你一起欢呼念 dog！",
+            "Hop, hop! Say 'dog' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 dog 吧！",
+            "Super! 'dog' is so fun! Ruby 最喜欢听你大声说 dog 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'dog' means dog. 温柔的小熊猫 Mia 轻轻陪你读 dog~",
+            "Sweet~ Take a deep breath and say 'dog'. 抱着竹子跟 Mia 轻声念 dog 吧~",
+            "Lovely! 'dog' sounds so nice. Mia 觉得你念 dog 的时候真棒呀~"
           ]
         },
         {
@@ -49,6 +89,26 @@
           "luna_variants": [
             "Meow~ Hello, little explorer! 你好呀小朋友，我是温柔的 Luna 老师~",
             "Meow~ Hi! Luna is happy to learn with you! 很高兴和你一起学英语~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'hello' means hello. 沉稳的小熊 Bruno 陪你把 hello 读准确！",
+            "Steady! Say 'hello' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 hello 吧！",
+            "Good job! 'hello' is hello. 记住 hello 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'hello'? 好奇宝宝 Ollie 告诉你，hello 就是 hello 哦！",
+            "Hoo! What a cool word 'hello'! 让我们像猫头鹰 Ollie 一样清亮地读出 hello！",
+            "Hoo-hoo! Look at 'hello'! 你能用 hello 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'hello' means hello! 活泼的小兔子 Ruby 和你一起欢呼念 hello！",
+            "Hop, hop! Say 'hello' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 hello 吧！",
+            "Super! 'hello' is so fun! Ruby 最喜欢听你大声说 hello 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'hello' means hello. 温柔的小熊猫 Mia 轻轻陪你读 hello~",
+            "Sweet~ Take a deep breath and say 'hello'. 抱着竹子跟 Mia 轻声念 hello 吧~",
+            "Lovely! 'hello' sounds so nice. Mia 觉得你念 hello 的时候真棒呀~"
           ]
         },
         {
@@ -64,6 +124,26 @@
           "luna_variants": [
             "Meow~ 'It is a ...' means 这是……。你可以说 It is a dog 哦~",
             "Meow~ Try saying 'It is a cat!' slowly and clearly. 试着慢慢说一句 It is a cat 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'it is a' means it is a. 沉稳的小熊 Bruno 陪你把 it is a 读准确！",
+            "Steady! Say 'it is a' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 it is a 吧！",
+            "Good job! 'it is a' is it is a. 记住 it is a 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'it is a'? 好奇宝宝 Ollie 告诉你，it is a 就是 it is a 哦！",
+            "Hoo! What a cool word 'it is a'! 让我们像猫头鹰 Ollie 一样清亮地读出 it is a！",
+            "Hoo-hoo! Look at 'it is a'! 你能用 it is a 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'it is a' means it is a! 活泼的小兔子 Ruby 和你一起欢呼念 it is a！",
+            "Hop, hop! Say 'it is a' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 it is a 吧！",
+            "Super! 'it is a' is so fun! Ruby 最喜欢听你大声说 it is a 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'it is a' means it is a. 温柔的小熊猫 Mia 轻轻陪你读 it is a~",
+            "Sweet~ Take a deep breath and say 'it is a'. 抱着竹子跟 Mia 轻声念 it is a 吧~",
+            "Lovely! 'it is a' sounds so nice. Mia 觉得你念 it is a 的时候真棒呀~"
           ]
         }
       ]
@@ -85,6 +165,26 @@
             "Meow~ 'Sun' means the warm morning sun. sun 就是温暖的太阳，跟 Luna 一起轻声读一遍吧~",
             "Meow~ The yellow sun smiles in the sky! 黄黄的太阳在天空微笑，我们一起念 sun~",
             "Meow~ Say 'Good morning, sun!' softly! 轻声对太阳公公说声 Good morning, sun 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'sun' means sun. 沉稳的小熊 Bruno 陪你把 sun 读准确！",
+            "Steady! Say 'sun' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 sun 吧！",
+            "Good job! 'sun' is sun. 记住 sun 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'sun'? 好奇宝宝 Ollie 告诉你，sun 就是 sun 哦！",
+            "Hoo! What a cool word 'sun'! 让我们像猫头鹰 Ollie 一样清亮地读出 sun！",
+            "Hoo-hoo! Look at 'sun'! 你能用 sun 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'sun' means sun! 活泼的小兔子 Ruby 和你一起欢呼念 sun！",
+            "Hop, hop! Say 'sun' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 sun 吧！",
+            "Super! 'sun' is so fun! Ruby 最喜欢听你大声说 sun 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'sun' means sun. 温柔的小熊猫 Mia 轻轻陪你读 sun~",
+            "Sweet~ Take a deep breath and say 'sun'. 抱着竹子跟 Mia 轻声念 sun 吧~",
+            "Lovely! 'sun' sounds so nice. Mia 觉得你念 sun 的时候真棒呀~"
           ]
         },
         {
@@ -101,6 +201,26 @@
           "luna_variants": [
             "Meow~ 'Good morning!' means 早上好！每天醒来都可以这样温柔问候哦~",
             "Meow~ Morning brings fresh air and sunshine! 清晨带来阳光和好心情，一起读 morning~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'morning' means morning. 沉稳的小熊 Bruno 陪你把 morning 读准确！",
+            "Steady! Say 'morning' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 morning 吧！",
+            "Good job! 'morning' is morning. 记住 morning 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'morning'? 好奇宝宝 Ollie 告诉你，morning 就是 morning 哦！",
+            "Hoo! What a cool word 'morning'! 让我们像猫头鹰 Ollie 一样清亮地读出 morning！",
+            "Hoo-hoo! Look at 'morning'! 你能用 morning 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'morning' means morning! 活泼的小兔子 Ruby 和你一起欢呼念 morning！",
+            "Hop, hop! Say 'morning' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 morning 吧！",
+            "Super! 'morning' is so fun! Ruby 最喜欢听你大声说 morning 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'morning' means morning. 温柔的小熊猫 Mia 轻轻陪你读 morning~",
+            "Sweet~ Take a deep breath and say 'morning'. 抱着竹子跟 Mia 轻声念 morning 吧~",
+            "Lovely! 'morning' sounds so nice. Mia 觉得你念 morning 的时候真棒呀~"
           ]
         },
         {
@@ -115,6 +235,26 @@
           "luna_variants": [
             "Meow~ 'Milk' is warm white milk. milk 就是牛奶，喝完长高高哦~",
             "Meow~ Drink a cup of warm milk every morning! 每天喝一杯温牛奶，跟我念 milk~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'milk' means milk. 沉稳的小熊 Bruno 陪你把 milk 读准确！",
+            "Steady! Say 'milk' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 milk 吧！",
+            "Good job! 'milk' is milk. 记住 milk 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'milk'? 好奇宝宝 Ollie 告诉你，milk 就是 milk 哦！",
+            "Hoo! What a cool word 'milk'! 让我们像猫头鹰 Ollie 一样清亮地读出 milk！",
+            "Hoo-hoo! Look at 'milk'! 你能用 milk 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'milk' means milk! 活泼的小兔子 Ruby 和你一起欢呼念 milk！",
+            "Hop, hop! Say 'milk' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 milk 吧！",
+            "Super! 'milk' is so fun! Ruby 最喜欢听你大声说 milk 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'milk' means milk. 温柔的小熊猫 Mia 轻轻陪你读 milk~",
+            "Sweet~ Take a deep breath and say 'milk'. 抱着竹子跟 Mia 轻声念 milk 吧~",
+            "Lovely! 'milk' sounds so nice. Mia 觉得你念 milk 的时候真棒呀~"
           ]
         },
         {
@@ -129,6 +269,26 @@
           "luna_variants": [
             "Meow~ 'Brush' means 刷牙。早晚认真 brush，牙齿白白亮亮~",
             "Meow~ Brush gently every morning! 每天早上轻轻刷牙，一起读 brush~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'brush' means brush. 沉稳的小熊 Bruno 陪你把 brush 读准确！",
+            "Steady! Say 'brush' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 brush 吧！",
+            "Good job! 'brush' is brush. 记住 brush 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'brush'? 好奇宝宝 Ollie 告诉你，brush 就是 brush 哦！",
+            "Hoo! What a cool word 'brush'! 让我们像猫头鹰 Ollie 一样清亮地读出 brush！",
+            "Hoo-hoo! Look at 'brush'! 你能用 brush 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'brush' means brush! 活泼的小兔子 Ruby 和你一起欢呼念 brush！",
+            "Hop, hop! Say 'brush' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 brush 吧！",
+            "Super! 'brush' is so fun! Ruby 最喜欢听你大声说 brush 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'brush' means brush. 温柔的小熊猫 Mia 轻轻陪你读 brush~",
+            "Sweet~ Take a deep breath and say 'brush'. 抱着竹子跟 Mia 轻声念 brush 吧~",
+            "Lovely! 'brush' sounds so nice. Mia 觉得你念 brush 的时候真棒呀~"
           ]
         }
       ]
@@ -150,6 +310,26 @@
             "Meow~ 'Cow' means 奶牛. cow 就是奶牛，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'cow' softly together! 跟着温柔的 Luna 一起念 cow~",
             "Meow~ Good job asking about 'cow'! 真棒，cow 的意思是奶牛哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'cow' means cow. 沉稳的小熊 Bruno 陪你把 cow 读准确！",
+            "Steady! Say 'cow' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 cow 吧！",
+            "Good job! 'cow' is cow. 记住 cow 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'cow'? 好奇宝宝 Ollie 告诉你，cow 就是 cow 哦！",
+            "Hoo! What a cool word 'cow'! 让我们像猫头鹰 Ollie 一样清亮地读出 cow！",
+            "Hoo-hoo! Look at 'cow'! 你能用 cow 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'cow' means cow! 活泼的小兔子 Ruby 和你一起欢呼念 cow！",
+            "Hop, hop! Say 'cow' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 cow 吧！",
+            "Super! 'cow' is so fun! Ruby 最喜欢听你大声说 cow 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'cow' means cow. 温柔的小熊猫 Mia 轻轻陪你读 cow~",
+            "Sweet~ Take a deep breath and say 'cow'. 抱着竹子跟 Mia 轻声念 cow 吧~",
+            "Lovely! 'cow' sounds so nice. Mia 觉得你念 cow 的时候真棒呀~"
           ]
         },
         {
@@ -166,6 +346,26 @@
             "Meow~ 'Pig' means 小猪. pig 就是小猪，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'pig' softly together! 跟着温柔的 Luna 一起念 pig~",
             "Meow~ Good job asking about 'pig'! 真棒，pig 的意思是小猪哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'pig' means pig. 沉稳的小熊 Bruno 陪你把 pig 读准确！",
+            "Steady! Say 'pig' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 pig 吧！",
+            "Good job! 'pig' is pig. 记住 pig 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'pig'? 好奇宝宝 Ollie 告诉你，pig 就是 pig 哦！",
+            "Hoo! What a cool word 'pig'! 让我们像猫头鹰 Ollie 一样清亮地读出 pig！",
+            "Hoo-hoo! Look at 'pig'! 你能用 pig 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'pig' means pig! 活泼的小兔子 Ruby 和你一起欢呼念 pig！",
+            "Hop, hop! Say 'pig' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 pig 吧！",
+            "Super! 'pig' is so fun! Ruby 最喜欢听你大声说 pig 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'pig' means pig. 温柔的小熊猫 Mia 轻轻陪你读 pig~",
+            "Sweet~ Take a deep breath and say 'pig'. 抱着竹子跟 Mia 轻声念 pig 吧~",
+            "Lovely! 'pig' sounds so nice. Mia 觉得你念 pig 的时候真棒呀~"
           ]
         },
         {
@@ -182,6 +382,26 @@
             "Meow~ 'Duck' means 小鸭. duck 就是小鸭，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'duck' softly together! 跟着温柔的 Luna 一起念 duck~",
             "Meow~ Good job asking about 'duck'! 真棒，duck 的意思是小鸭哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'duck' means duck. 沉稳的小熊 Bruno 陪你把 duck 读准确！",
+            "Steady! Say 'duck' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 duck 吧！",
+            "Good job! 'duck' is duck. 记住 duck 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'duck'? 好奇宝宝 Ollie 告诉你，duck 就是 duck 哦！",
+            "Hoo! What a cool word 'duck'! 让我们像猫头鹰 Ollie 一样清亮地读出 duck！",
+            "Hoo-hoo! Look at 'duck'! 你能用 duck 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'duck' means duck! 活泼的小兔子 Ruby 和你一起欢呼念 duck！",
+            "Hop, hop! Say 'duck' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 duck 吧！",
+            "Super! 'duck' is so fun! Ruby 最喜欢听你大声说 duck 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'duck' means duck. 温柔的小熊猫 Mia 轻轻陪你读 duck~",
+            "Sweet~ Take a deep breath and say 'duck'. 抱着竹子跟 Mia 轻声念 duck 吧~",
+            "Lovely! 'duck' sounds so nice. Mia 觉得你念 duck 的时候真棒呀~"
           ]
         },
         {
@@ -198,6 +418,26 @@
             "Meow~ 'Sheep' means 绵羊. sheep 就是绵羊，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'sheep' softly together! 跟着温柔的 Luna 一起念 sheep~",
             "Meow~ Good job asking about 'sheep'! 真棒，sheep 的意思是绵羊哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'sheep' means sheep. 沉稳的小熊 Bruno 陪你把 sheep 读准确！",
+            "Steady! Say 'sheep' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 sheep 吧！",
+            "Good job! 'sheep' is sheep. 记住 sheep 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'sheep'? 好奇宝宝 Ollie 告诉你，sheep 就是 sheep 哦！",
+            "Hoo! What a cool word 'sheep'! 让我们像猫头鹰 Ollie 一样清亮地读出 sheep！",
+            "Hoo-hoo! Look at 'sheep'! 你能用 sheep 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'sheep' means sheep! 活泼的小兔子 Ruby 和你一起欢呼念 sheep！",
+            "Hop, hop! Say 'sheep' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 sheep 吧！",
+            "Super! 'sheep' is so fun! Ruby 最喜欢听你大声说 sheep 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'sheep' means sheep. 温柔的小熊猫 Mia 轻轻陪你读 sheep~",
+            "Sweet~ Take a deep breath and say 'sheep'. 抱着竹子跟 Mia 轻声念 sheep 吧~",
+            "Lovely! 'sheep' sounds so nice. Mia 觉得你念 sheep 的时候真棒呀~"
           ]
         },
         {
@@ -212,6 +452,26 @@
           "luna_variants": [
             "Meow~ 'It is a cow.' is today's key sentence. 今天的核心句型是 It is a cow.，跟我读一遍~",
             "Meow~ Speak 'It is a cow.' clearly and gently! 清晰温柔地说出 It is a cow. 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'it is a cow' means it is a cow. 沉稳的小熊 Bruno 陪你把 it is a cow 读准确！",
+            "Steady! Say 'it is a cow' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 it is a cow 吧！",
+            "Good job! 'it is a cow' is it is a cow. 记住 it is a cow 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'it is a cow'? 好奇宝宝 Ollie 告诉你，it is a cow 就是 it is a cow 哦！",
+            "Hoo! What a cool word 'it is a cow'! 让我们像猫头鹰 Ollie 一样清亮地读出 it is a cow！",
+            "Hoo-hoo! Look at 'it is a cow'! 你能用 it is a cow 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'it is a cow' means it is a cow! 活泼的小兔子 Ruby 和你一起欢呼念 it is a cow！",
+            "Hop, hop! Say 'it is a cow' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 it is a cow 吧！",
+            "Super! 'it is a cow' is so fun! Ruby 最喜欢听你大声说 it is a cow 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'it is a cow' means it is a cow. 温柔的小熊猫 Mia 轻轻陪你读 it is a cow~",
+            "Sweet~ Take a deep breath and say 'it is a cow'. 抱着竹子跟 Mia 轻声念 it is a cow 吧~",
+            "Lovely! 'it is a cow' sounds so nice. Mia 觉得你念 it is a cow 的时候真棒呀~"
           ]
         }
       ]
@@ -233,6 +493,26 @@
             "Meow~ 'Red' means 红色. red 就是红色，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'red' softly together! 跟着温柔的 Luna 一起念 red~",
             "Meow~ Good job asking about 'red'! 真棒，red 的意思是红色哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'red' means red. 沉稳的小熊 Bruno 陪你把 red 读准确！",
+            "Steady! Say 'red' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 red 吧！",
+            "Good job! 'red' is red. 记住 red 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'red'? 好奇宝宝 Ollie 告诉你，red 就是 red 哦！",
+            "Hoo! What a cool word 'red'! 让我们像猫头鹰 Ollie 一样清亮地读出 red！",
+            "Hoo-hoo! Look at 'red'! 你能用 red 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'red' means red! 活泼的小兔子 Ruby 和你一起欢呼念 red！",
+            "Hop, hop! Say 'red' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 red 吧！",
+            "Super! 'red' is so fun! Ruby 最喜欢听你大声说 red 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'red' means red. 温柔的小熊猫 Mia 轻轻陪你读 red~",
+            "Sweet~ Take a deep breath and say 'red'. 抱着竹子跟 Mia 轻声念 red 吧~",
+            "Lovely! 'red' sounds so nice. Mia 觉得你念 red 的时候真棒呀~"
           ]
         },
         {
@@ -249,6 +529,26 @@
             "Meow~ 'Blue' means 蓝色. blue 就是蓝色，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'blue' softly together! 跟着温柔的 Luna 一起念 blue~",
             "Meow~ Good job asking about 'blue'! 真棒，blue 的意思是蓝色哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'blue' means blue. 沉稳的小熊 Bruno 陪你把 blue 读准确！",
+            "Steady! Say 'blue' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 blue 吧！",
+            "Good job! 'blue' is blue. 记住 blue 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'blue'? 好奇宝宝 Ollie 告诉你，blue 就是 blue 哦！",
+            "Hoo! What a cool word 'blue'! 让我们像猫头鹰 Ollie 一样清亮地读出 blue！",
+            "Hoo-hoo! Look at 'blue'! 你能用 blue 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'blue' means blue! 活泼的小兔子 Ruby 和你一起欢呼念 blue！",
+            "Hop, hop! Say 'blue' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 blue 吧！",
+            "Super! 'blue' is so fun! Ruby 最喜欢听你大声说 blue 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'blue' means blue. 温柔的小熊猫 Mia 轻轻陪你读 blue~",
+            "Sweet~ Take a deep breath and say 'blue'. 抱着竹子跟 Mia 轻声念 blue 吧~",
+            "Lovely! 'blue' sounds so nice. Mia 觉得你念 blue 的时候真棒呀~"
           ]
         },
         {
@@ -265,6 +565,26 @@
             "Meow~ 'Yellow' means 黄色. yellow 就是黄色，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'yellow' softly together! 跟着温柔的 Luna 一起念 yellow~",
             "Meow~ Good job asking about 'yellow'! 真棒，yellow 的意思是黄色哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'yellow' means yellow. 沉稳的小熊 Bruno 陪你把 yellow 读准确！",
+            "Steady! Say 'yellow' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 yellow 吧！",
+            "Good job! 'yellow' is yellow. 记住 yellow 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'yellow'? 好奇宝宝 Ollie 告诉你，yellow 就是 yellow 哦！",
+            "Hoo! What a cool word 'yellow'! 让我们像猫头鹰 Ollie 一样清亮地读出 yellow！",
+            "Hoo-hoo! Look at 'yellow'! 你能用 yellow 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'yellow' means yellow! 活泼的小兔子 Ruby 和你一起欢呼念 yellow！",
+            "Hop, hop! Say 'yellow' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 yellow 吧！",
+            "Super! 'yellow' is so fun! Ruby 最喜欢听你大声说 yellow 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'yellow' means yellow. 温柔的小熊猫 Mia 轻轻陪你读 yellow~",
+            "Sweet~ Take a deep breath and say 'yellow'. 抱着竹子跟 Mia 轻声念 yellow 吧~",
+            "Lovely! 'yellow' sounds so nice. Mia 觉得你念 yellow 的时候真棒呀~"
           ]
         },
         {
@@ -281,6 +601,26 @@
             "Meow~ 'Green' means 绿色. green 就是绿色，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'green' softly together! 跟着温柔的 Luna 一起念 green~",
             "Meow~ Good job asking about 'green'! 真棒，green 的意思是绿色哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'green' means green. 沉稳的小熊 Bruno 陪你把 green 读准确！",
+            "Steady! Say 'green' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 green 吧！",
+            "Good job! 'green' is green. 记住 green 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'green'? 好奇宝宝 Ollie 告诉你，green 就是 green 哦！",
+            "Hoo! What a cool word 'green'! 让我们像猫头鹰 Ollie 一样清亮地读出 green！",
+            "Hoo-hoo! Look at 'green'! 你能用 green 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'green' means green! 活泼的小兔子 Ruby 和你一起欢呼念 green！",
+            "Hop, hop! Say 'green' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 green 吧！",
+            "Super! 'green' is so fun! Ruby 最喜欢听你大声说 green 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'green' means green. 温柔的小熊猫 Mia 轻轻陪你读 green~",
+            "Sweet~ Take a deep breath and say 'green'. 抱着竹子跟 Mia 轻声念 green 吧~",
+            "Lovely! 'green' sounds so nice. Mia 觉得你念 green 的时候真棒呀~"
           ]
         },
         {
@@ -295,6 +635,26 @@
           "luna_variants": [
             "Meow~ 'What color is it?' is today's key sentence. 今天的核心句型是 What color is it?，跟我读一遍~",
             "Meow~ Speak 'What color is it?' clearly and gently! 清晰温柔地说出 What color is it? 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'what color is it' means what color is it. 沉稳的小熊 Bruno 陪你把 what color is it 读准确！",
+            "Steady! Say 'what color is it' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 what color is it 吧！",
+            "Good job! 'what color is it' is what color is it. 记住 what color is it 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'what color is it'? 好奇宝宝 Ollie 告诉你，what color is it 就是 what color is it 哦！",
+            "Hoo! What a cool word 'what color is it'! 让我们像猫头鹰 Ollie 一样清亮地读出 what color is it！",
+            "Hoo-hoo! Look at 'what color is it'! 你能用 what color is it 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'what color is it' means what color is it! 活泼的小兔子 Ruby 和你一起欢呼念 what color is it！",
+            "Hop, hop! Say 'what color is it' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 what color is it 吧！",
+            "Super! 'what color is it' is so fun! Ruby 最喜欢听你大声说 what color is it 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'what color is it' means what color is it. 温柔的小熊猫 Mia 轻轻陪你读 what color is it~",
+            "Sweet~ Take a deep breath and say 'what color is it'. 抱着竹子跟 Mia 轻声念 what color is it 吧~",
+            "Lovely! 'what color is it' sounds so nice. Mia 觉得你念 what color is it 的时候真棒呀~"
           ]
         }
       ]
@@ -316,6 +676,26 @@
             "Meow~ 'One' means 一. one 就是一，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'one' softly together! 跟着温柔的 Luna 一起念 one~",
             "Meow~ Good job asking about 'one'! 真棒，one 的意思是一哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'one' means one. 沉稳的小熊 Bruno 陪你把 one 读准确！",
+            "Steady! Say 'one' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 one 吧！",
+            "Good job! 'one' is one. 记住 one 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'one'? 好奇宝宝 Ollie 告诉你，one 就是 one 哦！",
+            "Hoo! What a cool word 'one'! 让我们像猫头鹰 Ollie 一样清亮地读出 one！",
+            "Hoo-hoo! Look at 'one'! 你能用 one 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'one' means one! 活泼的小兔子 Ruby 和你一起欢呼念 one！",
+            "Hop, hop! Say 'one' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 one 吧！",
+            "Super! 'one' is so fun! Ruby 最喜欢听你大声说 one 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'one' means one. 温柔的小熊猫 Mia 轻轻陪你读 one~",
+            "Sweet~ Take a deep breath and say 'one'. 抱着竹子跟 Mia 轻声念 one 吧~",
+            "Lovely! 'one' sounds so nice. Mia 觉得你念 one 的时候真棒呀~"
           ]
         },
         {
@@ -332,6 +712,26 @@
             "Meow~ 'Two' means 二. two 就是二，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'two' softly together! 跟着温柔的 Luna 一起念 two~",
             "Meow~ Good job asking about 'two'! 真棒，two 的意思是二哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'two' means two. 沉稳的小熊 Bruno 陪你把 two 读准确！",
+            "Steady! Say 'two' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 two 吧！",
+            "Good job! 'two' is two. 记住 two 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'two'? 好奇宝宝 Ollie 告诉你，two 就是 two 哦！",
+            "Hoo! What a cool word 'two'! 让我们像猫头鹰 Ollie 一样清亮地读出 two！",
+            "Hoo-hoo! Look at 'two'! 你能用 two 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'two' means two! 活泼的小兔子 Ruby 和你一起欢呼念 two！",
+            "Hop, hop! Say 'two' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 two 吧！",
+            "Super! 'two' is so fun! Ruby 最喜欢听你大声说 two 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'two' means two. 温柔的小熊猫 Mia 轻轻陪你读 two~",
+            "Sweet~ Take a deep breath and say 'two'. 抱着竹子跟 Mia 轻声念 two 吧~",
+            "Lovely! 'two' sounds so nice. Mia 觉得你念 two 的时候真棒呀~"
           ]
         },
         {
@@ -348,6 +748,26 @@
             "Meow~ 'Three' means 三. three 就是三，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'three' softly together! 跟着温柔的 Luna 一起念 three~",
             "Meow~ Good job asking about 'three'! 真棒，three 的意思是三哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'three' means three. 沉稳的小熊 Bruno 陪你把 three 读准确！",
+            "Steady! Say 'three' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 three 吧！",
+            "Good job! 'three' is three. 记住 three 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'three'? 好奇宝宝 Ollie 告诉你，three 就是 three 哦！",
+            "Hoo! What a cool word 'three'! 让我们像猫头鹰 Ollie 一样清亮地读出 three！",
+            "Hoo-hoo! Look at 'three'! 你能用 three 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'three' means three! 活泼的小兔子 Ruby 和你一起欢呼念 three！",
+            "Hop, hop! Say 'three' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 three 吧！",
+            "Super! 'three' is so fun! Ruby 最喜欢听你大声说 three 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'three' means three. 温柔的小熊猫 Mia 轻轻陪你读 three~",
+            "Sweet~ Take a deep breath and say 'three'. 抱着竹子跟 Mia 轻声念 three 吧~",
+            "Lovely! 'three' sounds so nice. Mia 觉得你念 three 的时候真棒呀~"
           ]
         },
         {
@@ -364,6 +784,26 @@
             "Meow~ 'Four' means 四. four 就是四，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'four' softly together! 跟着温柔的 Luna 一起念 four~",
             "Meow~ Good job asking about 'four'! 真棒，four 的意思是四哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'four' means four. 沉稳的小熊 Bruno 陪你把 four 读准确！",
+            "Steady! Say 'four' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 four 吧！",
+            "Good job! 'four' is four. 记住 four 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'four'? 好奇宝宝 Ollie 告诉你，four 就是 four 哦！",
+            "Hoo! What a cool word 'four'! 让我们像猫头鹰 Ollie 一样清亮地读出 four！",
+            "Hoo-hoo! Look at 'four'! 你能用 four 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'four' means four! 活泼的小兔子 Ruby 和你一起欢呼念 four！",
+            "Hop, hop! Say 'four' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 four 吧！",
+            "Super! 'four' is so fun! Ruby 最喜欢听你大声说 four 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'four' means four. 温柔的小熊猫 Mia 轻轻陪你读 four~",
+            "Sweet~ Take a deep breath and say 'four'. 抱着竹子跟 Mia 轻声念 four 吧~",
+            "Lovely! 'four' sounds so nice. Mia 觉得你念 four 的时候真棒呀~"
           ]
         },
         {
@@ -378,6 +818,26 @@
           "luna_variants": [
             "Meow~ 'How many?' is today's key sentence. 今天的核心句型是 How many?，跟我读一遍~",
             "Meow~ Speak 'How many?' clearly and gently! 清晰温柔地说出 How many? 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'how many' means how many. 沉稳的小熊 Bruno 陪你把 how many 读准确！",
+            "Steady! Say 'how many' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 how many 吧！",
+            "Good job! 'how many' is how many. 记住 how many 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'how many'? 好奇宝宝 Ollie 告诉你，how many 就是 how many 哦！",
+            "Hoo! What a cool word 'how many'! 让我们像猫头鹰 Ollie 一样清亮地读出 how many！",
+            "Hoo-hoo! Look at 'how many'! 你能用 how many 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'how many' means how many! 活泼的小兔子 Ruby 和你一起欢呼念 how many！",
+            "Hop, hop! Say 'how many' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 how many 吧！",
+            "Super! 'how many' is so fun! Ruby 最喜欢听你大声说 how many 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'how many' means how many. 温柔的小熊猫 Mia 轻轻陪你读 how many~",
+            "Sweet~ Take a deep breath and say 'how many'. 抱着竹子跟 Mia 轻声念 how many 吧~",
+            "Lovely! 'how many' sounds so nice. Mia 觉得你念 how many 的时候真棒呀~"
           ]
         }
       ]
@@ -399,6 +859,26 @@
             "Meow~ 'Mom' means 妈妈. mom 就是妈妈，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'mom' softly together! 跟着温柔的 Luna 一起念 mom~",
             "Meow~ Good job asking about 'mom'! 真棒，mom 的意思是妈妈哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'mom' means mom. 沉稳的小熊 Bruno 陪你把 mom 读准确！",
+            "Steady! Say 'mom' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 mom 吧！",
+            "Good job! 'mom' is mom. 记住 mom 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'mom'? 好奇宝宝 Ollie 告诉你，mom 就是 mom 哦！",
+            "Hoo! What a cool word 'mom'! 让我们像猫头鹰 Ollie 一样清亮地读出 mom！",
+            "Hoo-hoo! Look at 'mom'! 你能用 mom 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'mom' means mom! 活泼的小兔子 Ruby 和你一起欢呼念 mom！",
+            "Hop, hop! Say 'mom' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 mom 吧！",
+            "Super! 'mom' is so fun! Ruby 最喜欢听你大声说 mom 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'mom' means mom. 温柔的小熊猫 Mia 轻轻陪你读 mom~",
+            "Sweet~ Take a deep breath and say 'mom'. 抱着竹子跟 Mia 轻声念 mom 吧~",
+            "Lovely! 'mom' sounds so nice. Mia 觉得你念 mom 的时候真棒呀~"
           ]
         },
         {
@@ -415,6 +895,26 @@
             "Meow~ 'Dad' means 爸爸. dad 就是爸爸，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'dad' softly together! 跟着温柔的 Luna 一起念 dad~",
             "Meow~ Good job asking about 'dad'! 真棒，dad 的意思是爸爸哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'dad' means dad. 沉稳的小熊 Bruno 陪你把 dad 读准确！",
+            "Steady! Say 'dad' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 dad 吧！",
+            "Good job! 'dad' is dad. 记住 dad 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'dad'? 好奇宝宝 Ollie 告诉你，dad 就是 dad 哦！",
+            "Hoo! What a cool word 'dad'! 让我们像猫头鹰 Ollie 一样清亮地读出 dad！",
+            "Hoo-hoo! Look at 'dad'! 你能用 dad 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'dad' means dad! 活泼的小兔子 Ruby 和你一起欢呼念 dad！",
+            "Hop, hop! Say 'dad' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 dad 吧！",
+            "Super! 'dad' is so fun! Ruby 最喜欢听你大声说 dad 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'dad' means dad. 温柔的小熊猫 Mia 轻轻陪你读 dad~",
+            "Sweet~ Take a deep breath and say 'dad'. 抱着竹子跟 Mia 轻声念 dad 吧~",
+            "Lovely! 'dad' sounds so nice. Mia 觉得你念 dad 的时候真棒呀~"
           ]
         },
         {
@@ -431,6 +931,26 @@
             "Meow~ 'Sister' means 姐姐. sister 就是姐姐，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'sister' softly together! 跟着温柔的 Luna 一起念 sister~",
             "Meow~ Good job asking about 'sister'! 真棒，sister 的意思是姐姐哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'sister' means sister. 沉稳的小熊 Bruno 陪你把 sister 读准确！",
+            "Steady! Say 'sister' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 sister 吧！",
+            "Good job! 'sister' is sister. 记住 sister 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'sister'? 好奇宝宝 Ollie 告诉你，sister 就是 sister 哦！",
+            "Hoo! What a cool word 'sister'! 让我们像猫头鹰 Ollie 一样清亮地读出 sister！",
+            "Hoo-hoo! Look at 'sister'! 你能用 sister 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'sister' means sister! 活泼的小兔子 Ruby 和你一起欢呼念 sister！",
+            "Hop, hop! Say 'sister' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 sister 吧！",
+            "Super! 'sister' is so fun! Ruby 最喜欢听你大声说 sister 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'sister' means sister. 温柔的小熊猫 Mia 轻轻陪你读 sister~",
+            "Sweet~ Take a deep breath and say 'sister'. 抱着竹子跟 Mia 轻声念 sister 吧~",
+            "Lovely! 'sister' sounds so nice. Mia 觉得你念 sister 的时候真棒呀~"
           ]
         },
         {
@@ -447,6 +967,26 @@
             "Meow~ 'Brother' means 哥哥. brother 就是哥哥，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'brother' softly together! 跟着温柔的 Luna 一起念 brother~",
             "Meow~ Good job asking about 'brother'! 真棒，brother 的意思是哥哥哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'brother' means brother. 沉稳的小熊 Bruno 陪你把 brother 读准确！",
+            "Steady! Say 'brother' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 brother 吧！",
+            "Good job! 'brother' is brother. 记住 brother 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'brother'? 好奇宝宝 Ollie 告诉你，brother 就是 brother 哦！",
+            "Hoo! What a cool word 'brother'! 让我们像猫头鹰 Ollie 一样清亮地读出 brother！",
+            "Hoo-hoo! Look at 'brother'! 你能用 brother 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'brother' means brother! 活泼的小兔子 Ruby 和你一起欢呼念 brother！",
+            "Hop, hop! Say 'brother' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 brother 吧！",
+            "Super! 'brother' is so fun! Ruby 最喜欢听你大声说 brother 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'brother' means brother. 温柔的小熊猫 Mia 轻轻陪你读 brother~",
+            "Sweet~ Take a deep breath and say 'brother'. 抱着竹子跟 Mia 轻声念 brother 吧~",
+            "Lovely! 'brother' sounds so nice. Mia 觉得你念 brother 的时候真棒呀~"
           ]
         },
         {
@@ -461,6 +1001,26 @@
           "luna_variants": [
             "Meow~ 'This is my mom.' is today's key sentence. 今天的核心句型是 This is my mom.，跟我读一遍~",
             "Meow~ Speak 'This is my mom.' clearly and gently! 清晰温柔地说出 This is my mom. 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'this is my mom' means this is my mom. 沉稳的小熊 Bruno 陪你把 this is my mom 读准确！",
+            "Steady! Say 'this is my mom' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 this is my mom 吧！",
+            "Good job! 'this is my mom' is this is my mom. 记住 this is my mom 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'this is my mom'? 好奇宝宝 Ollie 告诉你，this is my mom 就是 this is my mom 哦！",
+            "Hoo! What a cool word 'this is my mom'! 让我们像猫头鹰 Ollie 一样清亮地读出 this is my mom！",
+            "Hoo-hoo! Look at 'this is my mom'! 你能用 this is my mom 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'this is my mom' means this is my mom! 活泼的小兔子 Ruby 和你一起欢呼念 this is my mom！",
+            "Hop, hop! Say 'this is my mom' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 this is my mom 吧！",
+            "Super! 'this is my mom' is so fun! Ruby 最喜欢听你大声说 this is my mom 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'this is my mom' means this is my mom. 温柔的小熊猫 Mia 轻轻陪你读 this is my mom~",
+            "Sweet~ Take a deep breath and say 'this is my mom'. 抱着竹子跟 Mia 轻声念 this is my mom 吧~",
+            "Lovely! 'this is my mom' sounds so nice. Mia 觉得你念 this is my mom 的时候真棒呀~"
           ]
         }
       ]
@@ -482,6 +1042,26 @@
             "Meow~ 'Apple' means 苹果. apple 就是苹果，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'apple' softly together! 跟着温柔的 Luna 一起念 apple~",
             "Meow~ Good job asking about 'apple'! 真棒，apple 的意思是苹果哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'apple' means apple. 沉稳的小熊 Bruno 陪你把 apple 读准确！",
+            "Steady! Say 'apple' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 apple 吧！",
+            "Good job! 'apple' is apple. 记住 apple 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'apple'? 好奇宝宝 Ollie 告诉你，apple 就是 apple 哦！",
+            "Hoo! What a cool word 'apple'! 让我们像猫头鹰 Ollie 一样清亮地读出 apple！",
+            "Hoo-hoo! Look at 'apple'! 你能用 apple 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'apple' means apple! 活泼的小兔子 Ruby 和你一起欢呼念 apple！",
+            "Hop, hop! Say 'apple' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 apple 吧！",
+            "Super! 'apple' is so fun! Ruby 最喜欢听你大声说 apple 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'apple' means apple. 温柔的小熊猫 Mia 轻轻陪你读 apple~",
+            "Sweet~ Take a deep breath and say 'apple'. 抱着竹子跟 Mia 轻声念 apple 吧~",
+            "Lovely! 'apple' sounds so nice. Mia 觉得你念 apple 的时候真棒呀~"
           ]
         },
         {
@@ -498,6 +1078,26 @@
             "Meow~ 'Banana' means 香蕉. banana 就是香蕉，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'banana' softly together! 跟着温柔的 Luna 一起念 banana~",
             "Meow~ Good job asking about 'banana'! 真棒，banana 的意思是香蕉哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'banana' means banana. 沉稳的小熊 Bruno 陪你把 banana 读准确！",
+            "Steady! Say 'banana' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 banana 吧！",
+            "Good job! 'banana' is banana. 记住 banana 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'banana'? 好奇宝宝 Ollie 告诉你，banana 就是 banana 哦！",
+            "Hoo! What a cool word 'banana'! 让我们像猫头鹰 Ollie 一样清亮地读出 banana！",
+            "Hoo-hoo! Look at 'banana'! 你能用 banana 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'banana' means banana! 活泼的小兔子 Ruby 和你一起欢呼念 banana！",
+            "Hop, hop! Say 'banana' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 banana 吧！",
+            "Super! 'banana' is so fun! Ruby 最喜欢听你大声说 banana 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'banana' means banana. 温柔的小熊猫 Mia 轻轻陪你读 banana~",
+            "Sweet~ Take a deep breath and say 'banana'. 抱着竹子跟 Mia 轻声念 banana 吧~",
+            "Lovely! 'banana' sounds so nice. Mia 觉得你念 banana 的时候真棒呀~"
           ]
         },
         {
@@ -514,6 +1114,26 @@
             "Meow~ 'Grape' means 葡萄. grape 就是葡萄，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'grape' softly together! 跟着温柔的 Luna 一起念 grape~",
             "Meow~ Good job asking about 'grape'! 真棒，grape 的意思是葡萄哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'grape' means grape. 沉稳的小熊 Bruno 陪你把 grape 读准确！",
+            "Steady! Say 'grape' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 grape 吧！",
+            "Good job! 'grape' is grape. 记住 grape 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'grape'? 好奇宝宝 Ollie 告诉你，grape 就是 grape 哦！",
+            "Hoo! What a cool word 'grape'! 让我们像猫头鹰 Ollie 一样清亮地读出 grape！",
+            "Hoo-hoo! Look at 'grape'! 你能用 grape 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'grape' means grape! 活泼的小兔子 Ruby 和你一起欢呼念 grape！",
+            "Hop, hop! Say 'grape' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 grape 吧！",
+            "Super! 'grape' is so fun! Ruby 最喜欢听你大声说 grape 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'grape' means grape. 温柔的小熊猫 Mia 轻轻陪你读 grape~",
+            "Sweet~ Take a deep breath and say 'grape'. 抱着竹子跟 Mia 轻声念 grape 吧~",
+            "Lovely! 'grape' sounds so nice. Mia 觉得你念 grape 的时候真棒呀~"
           ]
         },
         {
@@ -530,6 +1150,26 @@
             "Meow~ 'Orange' means 橙子. orange 就是橙子，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'orange' softly together! 跟着温柔的 Luna 一起念 orange~",
             "Meow~ Good job asking about 'orange'! 真棒，orange 的意思是橙子哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'orange' means orange. 沉稳的小熊 Bruno 陪你把 orange 读准确！",
+            "Steady! Say 'orange' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 orange 吧！",
+            "Good job! 'orange' is orange. 记住 orange 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'orange'? 好奇宝宝 Ollie 告诉你，orange 就是 orange 哦！",
+            "Hoo! What a cool word 'orange'! 让我们像猫头鹰 Ollie 一样清亮地读出 orange！",
+            "Hoo-hoo! Look at 'orange'! 你能用 orange 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'orange' means orange! 活泼的小兔子 Ruby 和你一起欢呼念 orange！",
+            "Hop, hop! Say 'orange' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 orange 吧！",
+            "Super! 'orange' is so fun! Ruby 最喜欢听你大声说 orange 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'orange' means orange. 温柔的小熊猫 Mia 轻轻陪你读 orange~",
+            "Sweet~ Take a deep breath and say 'orange'. 抱着竹子跟 Mia 轻声念 orange 吧~",
+            "Lovely! 'orange' sounds so nice. Mia 觉得你念 orange 的时候真棒呀~"
           ]
         },
         {
@@ -544,6 +1184,26 @@
           "luna_variants": [
             "Meow~ 'I like apples.' is today's key sentence. 今天的核心句型是 I like apples.，跟我读一遍~",
             "Meow~ Speak 'I like apples.' clearly and gently! 清晰温柔地说出 I like apples. 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'i like apples' means i like apples. 沉稳的小熊 Bruno 陪你把 i like apples 读准确！",
+            "Steady! Say 'i like apples' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 i like apples 吧！",
+            "Good job! 'i like apples' is i like apples. 记住 i like apples 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'i like apples'? 好奇宝宝 Ollie 告诉你，i like apples 就是 i like apples 哦！",
+            "Hoo! What a cool word 'i like apples'! 让我们像猫头鹰 Ollie 一样清亮地读出 i like apples！",
+            "Hoo-hoo! Look at 'i like apples'! 你能用 i like apples 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'i like apples' means i like apples! 活泼的小兔子 Ruby 和你一起欢呼念 i like apples！",
+            "Hop, hop! Say 'i like apples' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 i like apples 吧！",
+            "Super! 'i like apples' is so fun! Ruby 最喜欢听你大声说 i like apples 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'i like apples' means i like apples. 温柔的小熊猫 Mia 轻轻陪你读 i like apples~",
+            "Sweet~ Take a deep breath and say 'i like apples'. 抱着竹子跟 Mia 轻声念 i like apples 吧~",
+            "Lovely! 'i like apples' sounds so nice. Mia 觉得你念 i like apples 的时候真棒呀~"
           ]
         }
       ]
@@ -565,6 +1225,26 @@
             "Meow~ 'Book' means 书本. book 就是书本，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'book' softly together! 跟着温柔的 Luna 一起念 book~",
             "Meow~ Good job asking about 'book'! 真棒，book 的意思是书本哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'book' means book. 沉稳的小熊 Bruno 陪你把 book 读准确！",
+            "Steady! Say 'book' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 book 吧！",
+            "Good job! 'book' is book. 记住 book 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'book'? 好奇宝宝 Ollie 告诉你，book 就是 book 哦！",
+            "Hoo! What a cool word 'book'! 让我们像猫头鹰 Ollie 一样清亮地读出 book！",
+            "Hoo-hoo! Look at 'book'! 你能用 book 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'book' means book! 活泼的小兔子 Ruby 和你一起欢呼念 book！",
+            "Hop, hop! Say 'book' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 book 吧！",
+            "Super! 'book' is so fun! Ruby 最喜欢听你大声说 book 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'book' means book. 温柔的小熊猫 Mia 轻轻陪你读 book~",
+            "Sweet~ Take a deep breath and say 'book'. 抱着竹子跟 Mia 轻声念 book 吧~",
+            "Lovely! 'book' sounds so nice. Mia 觉得你念 book 的时候真棒呀~"
           ]
         },
         {
@@ -581,6 +1261,26 @@
             "Meow~ 'Pen' means 钢笔. pen 就是钢笔，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'pen' softly together! 跟着温柔的 Luna 一起念 pen~",
             "Meow~ Good job asking about 'pen'! 真棒，pen 的意思是钢笔哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'pen' means pen. 沉稳的小熊 Bruno 陪你把 pen 读准确！",
+            "Steady! Say 'pen' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 pen 吧！",
+            "Good job! 'pen' is pen. 记住 pen 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'pen'? 好奇宝宝 Ollie 告诉你，pen 就是 pen 哦！",
+            "Hoo! What a cool word 'pen'! 让我们像猫头鹰 Ollie 一样清亮地读出 pen！",
+            "Hoo-hoo! Look at 'pen'! 你能用 pen 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'pen' means pen! 活泼的小兔子 Ruby 和你一起欢呼念 pen！",
+            "Hop, hop! Say 'pen' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 pen 吧！",
+            "Super! 'pen' is so fun! Ruby 最喜欢听你大声说 pen 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'pen' means pen. 温柔的小熊猫 Mia 轻轻陪你读 pen~",
+            "Sweet~ Take a deep breath and say 'pen'. 抱着竹子跟 Mia 轻声念 pen 吧~",
+            "Lovely! 'pen' sounds so nice. Mia 觉得你念 pen 的时候真棒呀~"
           ]
         },
         {
@@ -597,6 +1297,26 @@
             "Meow~ 'Desk' means 课桌. desk 就是课桌，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'desk' softly together! 跟着温柔的 Luna 一起念 desk~",
             "Meow~ Good job asking about 'desk'! 真棒，desk 的意思是课桌哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'desk' means desk. 沉稳的小熊 Bruno 陪你把 desk 读准确！",
+            "Steady! Say 'desk' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 desk 吧！",
+            "Good job! 'desk' is desk. 记住 desk 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'desk'? 好奇宝宝 Ollie 告诉你，desk 就是 desk 哦！",
+            "Hoo! What a cool word 'desk'! 让我们像猫头鹰 Ollie 一样清亮地读出 desk！",
+            "Hoo-hoo! Look at 'desk'! 你能用 desk 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'desk' means desk! 活泼的小兔子 Ruby 和你一起欢呼念 desk！",
+            "Hop, hop! Say 'desk' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 desk 吧！",
+            "Super! 'desk' is so fun! Ruby 最喜欢听你大声说 desk 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'desk' means desk. 温柔的小熊猫 Mia 轻轻陪你读 desk~",
+            "Sweet~ Take a deep breath and say 'desk'. 抱着竹子跟 Mia 轻声念 desk 吧~",
+            "Lovely! 'desk' sounds so nice. Mia 觉得你念 desk 的时候真棒呀~"
           ]
         },
         {
@@ -613,6 +1333,26 @@
             "Meow~ 'Bag' means 书包. bag 就是书包，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'bag' softly together! 跟着温柔的 Luna 一起念 bag~",
             "Meow~ Good job asking about 'bag'! 真棒，bag 的意思是书包哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'bag' means bag. 沉稳的小熊 Bruno 陪你把 bag 读准确！",
+            "Steady! Say 'bag' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 bag 吧！",
+            "Good job! 'bag' is bag. 记住 bag 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'bag'? 好奇宝宝 Ollie 告诉你，bag 就是 bag 哦！",
+            "Hoo! What a cool word 'bag'! 让我们像猫头鹰 Ollie 一样清亮地读出 bag！",
+            "Hoo-hoo! Look at 'bag'! 你能用 bag 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'bag' means bag! 活泼的小兔子 Ruby 和你一起欢呼念 bag！",
+            "Hop, hop! Say 'bag' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 bag 吧！",
+            "Super! 'bag' is so fun! Ruby 最喜欢听你大声说 bag 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'bag' means bag. 温柔的小熊猫 Mia 轻轻陪你读 bag~",
+            "Sweet~ Take a deep breath and say 'bag'. 抱着竹子跟 Mia 轻声念 bag 吧~",
+            "Lovely! 'bag' sounds so nice. Mia 觉得你念 bag 的时候真棒呀~"
           ]
         },
         {
@@ -627,6 +1367,26 @@
           "luna_variants": [
             "Meow~ 'I have a book.' is today's key sentence. 今天的核心句型是 I have a book.，跟我读一遍~",
             "Meow~ Speak 'I have a book.' clearly and gently! 清晰温柔地说出 I have a book. 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'i have a book' means i have a book. 沉稳的小熊 Bruno 陪你把 i have a book 读准确！",
+            "Steady! Say 'i have a book' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 i have a book 吧！",
+            "Good job! 'i have a book' is i have a book. 记住 i have a book 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'i have a book'? 好奇宝宝 Ollie 告诉你，i have a book 就是 i have a book 哦！",
+            "Hoo! What a cool word 'i have a book'! 让我们像猫头鹰 Ollie 一样清亮地读出 i have a book！",
+            "Hoo-hoo! Look at 'i have a book'! 你能用 i have a book 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'i have a book' means i have a book! 活泼的小兔子 Ruby 和你一起欢呼念 i have a book！",
+            "Hop, hop! Say 'i have a book' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 i have a book 吧！",
+            "Super! 'i have a book' is so fun! Ruby 最喜欢听你大声说 i have a book 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'i have a book' means i have a book. 温柔的小熊猫 Mia 轻轻陪你读 i have a book~",
+            "Sweet~ Take a deep breath and say 'i have a book'. 抱着竹子跟 Mia 轻声念 i have a book 吧~",
+            "Lovely! 'i have a book' sounds so nice. Mia 觉得你念 i have a book 的时候真棒呀~"
           ]
         }
       ]
@@ -648,6 +1408,26 @@
             "Meow~ 'Sunny' means 晴天. sunny 就是晴天，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'sunny' softly together! 跟着温柔的 Luna 一起念 sunny~",
             "Meow~ Good job asking about 'sunny'! 真棒，sunny 的意思是晴天哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'sunny' means sunny. 沉稳的小熊 Bruno 陪你把 sunny 读准确！",
+            "Steady! Say 'sunny' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 sunny 吧！",
+            "Good job! 'sunny' is sunny. 记住 sunny 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'sunny'? 好奇宝宝 Ollie 告诉你，sunny 就是 sunny 哦！",
+            "Hoo! What a cool word 'sunny'! 让我们像猫头鹰 Ollie 一样清亮地读出 sunny！",
+            "Hoo-hoo! Look at 'sunny'! 你能用 sunny 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'sunny' means sunny! 活泼的小兔子 Ruby 和你一起欢呼念 sunny！",
+            "Hop, hop! Say 'sunny' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 sunny 吧！",
+            "Super! 'sunny' is so fun! Ruby 最喜欢听你大声说 sunny 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'sunny' means sunny. 温柔的小熊猫 Mia 轻轻陪你读 sunny~",
+            "Sweet~ Take a deep breath and say 'sunny'. 抱着竹子跟 Mia 轻声念 sunny 吧~",
+            "Lovely! 'sunny' sounds so nice. Mia 觉得你念 sunny 的时候真棒呀~"
           ]
         },
         {
@@ -664,6 +1444,26 @@
             "Meow~ 'Rainy' means 下雨. rainy 就是下雨，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'rainy' softly together! 跟着温柔的 Luna 一起念 rainy~",
             "Meow~ Good job asking about 'rainy'! 真棒，rainy 的意思是下雨哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'rainy' means rainy. 沉稳的小熊 Bruno 陪你把 rainy 读准确！",
+            "Steady! Say 'rainy' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 rainy 吧！",
+            "Good job! 'rainy' is rainy. 记住 rainy 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'rainy'? 好奇宝宝 Ollie 告诉你，rainy 就是 rainy 哦！",
+            "Hoo! What a cool word 'rainy'! 让我们像猫头鹰 Ollie 一样清亮地读出 rainy！",
+            "Hoo-hoo! Look at 'rainy'! 你能用 rainy 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'rainy' means rainy! 活泼的小兔子 Ruby 和你一起欢呼念 rainy！",
+            "Hop, hop! Say 'rainy' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 rainy 吧！",
+            "Super! 'rainy' is so fun! Ruby 最喜欢听你大声说 rainy 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'rainy' means rainy. 温柔的小熊猫 Mia 轻轻陪你读 rainy~",
+            "Sweet~ Take a deep breath and say 'rainy'. 抱着竹子跟 Mia 轻声念 rainy 吧~",
+            "Lovely! 'rainy' sounds so nice. Mia 觉得你念 rainy 的时候真棒呀~"
           ]
         },
         {
@@ -680,6 +1480,26 @@
             "Meow~ 'Windy' means 刮风. windy 就是刮风，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'windy' softly together! 跟着温柔的 Luna 一起念 windy~",
             "Meow~ Good job asking about 'windy'! 真棒，windy 的意思是刮风哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'windy' means windy. 沉稳的小熊 Bruno 陪你把 windy 读准确！",
+            "Steady! Say 'windy' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 windy 吧！",
+            "Good job! 'windy' is windy. 记住 windy 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'windy'? 好奇宝宝 Ollie 告诉你，windy 就是 windy 哦！",
+            "Hoo! What a cool word 'windy'! 让我们像猫头鹰 Ollie 一样清亮地读出 windy！",
+            "Hoo-hoo! Look at 'windy'! 你能用 windy 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'windy' means windy! 活泼的小兔子 Ruby 和你一起欢呼念 windy！",
+            "Hop, hop! Say 'windy' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 windy 吧！",
+            "Super! 'windy' is so fun! Ruby 最喜欢听你大声说 windy 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'windy' means windy. 温柔的小熊猫 Mia 轻轻陪你读 windy~",
+            "Sweet~ Take a deep breath and say 'windy'. 抱着竹子跟 Mia 轻声念 windy 吧~",
+            "Lovely! 'windy' sounds so nice. Mia 觉得你念 windy 的时候真棒呀~"
           ]
         },
         {
@@ -696,6 +1516,26 @@
             "Meow~ 'Cloudy' means 多云. cloudy 就是多云，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'cloudy' softly together! 跟着温柔的 Luna 一起念 cloudy~",
             "Meow~ Good job asking about 'cloudy'! 真棒，cloudy 的意思是多云哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'cloudy' means cloudy. 沉稳的小熊 Bruno 陪你把 cloudy 读准确！",
+            "Steady! Say 'cloudy' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 cloudy 吧！",
+            "Good job! 'cloudy' is cloudy. 记住 cloudy 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'cloudy'? 好奇宝宝 Ollie 告诉你，cloudy 就是 cloudy 哦！",
+            "Hoo! What a cool word 'cloudy'! 让我们像猫头鹰 Ollie 一样清亮地读出 cloudy！",
+            "Hoo-hoo! Look at 'cloudy'! 你能用 cloudy 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'cloudy' means cloudy! 活泼的小兔子 Ruby 和你一起欢呼念 cloudy！",
+            "Hop, hop! Say 'cloudy' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 cloudy 吧！",
+            "Super! 'cloudy' is so fun! Ruby 最喜欢听你大声说 cloudy 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'cloudy' means cloudy. 温柔的小熊猫 Mia 轻轻陪你读 cloudy~",
+            "Sweet~ Take a deep breath and say 'cloudy'. 抱着竹子跟 Mia 轻声念 cloudy 吧~",
+            "Lovely! 'cloudy' sounds so nice. Mia 觉得你念 cloudy 的时候真棒呀~"
           ]
         },
         {
@@ -710,6 +1550,26 @@
           "luna_variants": [
             "Meow~ 'It is sunny.' is today's key sentence. 今天的核心句型是 It is sunny.，跟我读一遍~",
             "Meow~ Speak 'It is sunny.' clearly and gently! 清晰温柔地说出 It is sunny. 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'it is sunny' means it is sunny. 沉稳的小熊 Bruno 陪你把 it is sunny 读准确！",
+            "Steady! Say 'it is sunny' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 it is sunny 吧！",
+            "Good job! 'it is sunny' is it is sunny. 记住 it is sunny 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'it is sunny'? 好奇宝宝 Ollie 告诉你，it is sunny 就是 it is sunny 哦！",
+            "Hoo! What a cool word 'it is sunny'! 让我们像猫头鹰 Ollie 一样清亮地读出 it is sunny！",
+            "Hoo-hoo! Look at 'it is sunny'! 你能用 it is sunny 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'it is sunny' means it is sunny! 活泼的小兔子 Ruby 和你一起欢呼念 it is sunny！",
+            "Hop, hop! Say 'it is sunny' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 it is sunny 吧！",
+            "Super! 'it is sunny' is so fun! Ruby 最喜欢听你大声说 it is sunny 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'it is sunny' means it is sunny. 温柔的小熊猫 Mia 轻轻陪你读 it is sunny~",
+            "Sweet~ Take a deep breath and say 'it is sunny'. 抱着竹子跟 Mia 轻声念 it is sunny 吧~",
+            "Lovely! 'it is sunny' sounds so nice. Mia 觉得你念 it is sunny 的时候真棒呀~"
           ]
         }
       ]
@@ -731,6 +1591,26 @@
             "Meow~ 'Ball' means 球. ball 就是球，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'ball' softly together! 跟着温柔的 Luna 一起念 ball~",
             "Meow~ Good job asking about 'ball'! 真棒，ball 的意思是球哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'ball' means ball. 沉稳的小熊 Bruno 陪你把 ball 读准确！",
+            "Steady! Say 'ball' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 ball 吧！",
+            "Good job! 'ball' is ball. 记住 ball 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'ball'? 好奇宝宝 Ollie 告诉你，ball 就是 ball 哦！",
+            "Hoo! What a cool word 'ball'! 让我们像猫头鹰 Ollie 一样清亮地读出 ball！",
+            "Hoo-hoo! Look at 'ball'! 你能用 ball 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'ball' means ball! 活泼的小兔子 Ruby 和你一起欢呼念 ball！",
+            "Hop, hop! Say 'ball' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 ball 吧！",
+            "Super! 'ball' is so fun! Ruby 最喜欢听你大声说 ball 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'ball' means ball. 温柔的小熊猫 Mia 轻轻陪你读 ball~",
+            "Sweet~ Take a deep breath and say 'ball'. 抱着竹子跟 Mia 轻声念 ball 吧~",
+            "Lovely! 'ball' sounds so nice. Mia 觉得你念 ball 的时候真棒呀~"
           ]
         },
         {
@@ -747,6 +1627,26 @@
             "Meow~ 'Car' means 小汽车. car 就是小汽车，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'car' softly together! 跟着温柔的 Luna 一起念 car~",
             "Meow~ Good job asking about 'car'! 真棒，car 的意思是小汽车哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'car' means car. 沉稳的小熊 Bruno 陪你把 car 读准确！",
+            "Steady! Say 'car' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 car 吧！",
+            "Good job! 'car' is car. 记住 car 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'car'? 好奇宝宝 Ollie 告诉你，car 就是 car 哦！",
+            "Hoo! What a cool word 'car'! 让我们像猫头鹰 Ollie 一样清亮地读出 car！",
+            "Hoo-hoo! Look at 'car'! 你能用 car 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'car' means car! 活泼的小兔子 Ruby 和你一起欢呼念 car！",
+            "Hop, hop! Say 'car' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 car 吧！",
+            "Super! 'car' is so fun! Ruby 最喜欢听你大声说 car 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'car' means car. 温柔的小熊猫 Mia 轻轻陪你读 car~",
+            "Sweet~ Take a deep breath and say 'car'. 抱着竹子跟 Mia 轻声念 car 吧~",
+            "Lovely! 'car' sounds so nice. Mia 觉得你念 car 的时候真棒呀~"
           ]
         },
         {
@@ -763,6 +1663,26 @@
             "Meow~ 'Doll' means 洋娃娃. doll 就是洋娃娃，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'doll' softly together! 跟着温柔的 Luna 一起念 doll~",
             "Meow~ Good job asking about 'doll'! 真棒，doll 的意思是洋娃娃哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'doll' means doll. 沉稳的小熊 Bruno 陪你把 doll 读准确！",
+            "Steady! Say 'doll' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 doll 吧！",
+            "Good job! 'doll' is doll. 记住 doll 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'doll'? 好奇宝宝 Ollie 告诉你，doll 就是 doll 哦！",
+            "Hoo! What a cool word 'doll'! 让我们像猫头鹰 Ollie 一样清亮地读出 doll！",
+            "Hoo-hoo! Look at 'doll'! 你能用 doll 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'doll' means doll! 活泼的小兔子 Ruby 和你一起欢呼念 doll！",
+            "Hop, hop! Say 'doll' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 doll 吧！",
+            "Super! 'doll' is so fun! Ruby 最喜欢听你大声说 doll 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'doll' means doll. 温柔的小熊猫 Mia 轻轻陪你读 doll~",
+            "Sweet~ Take a deep breath and say 'doll'. 抱着竹子跟 Mia 轻声念 doll 吧~",
+            "Lovely! 'doll' sounds so nice. Mia 觉得你念 doll 的时候真棒呀~"
           ]
         },
         {
@@ -779,6 +1699,26 @@
             "Meow~ 'Kite' means 风筝. kite 就是风筝，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'kite' softly together! 跟着温柔的 Luna 一起念 kite~",
             "Meow~ Good job asking about 'kite'! 真棒，kite 的意思是风筝哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'kite' means kite. 沉稳的小熊 Bruno 陪你把 kite 读准确！",
+            "Steady! Say 'kite' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 kite 吧！",
+            "Good job! 'kite' is kite. 记住 kite 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'kite'? 好奇宝宝 Ollie 告诉你，kite 就是 kite 哦！",
+            "Hoo! What a cool word 'kite'! 让我们像猫头鹰 Ollie 一样清亮地读出 kite！",
+            "Hoo-hoo! Look at 'kite'! 你能用 kite 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'kite' means kite! 活泼的小兔子 Ruby 和你一起欢呼念 kite！",
+            "Hop, hop! Say 'kite' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 kite 吧！",
+            "Super! 'kite' is so fun! Ruby 最喜欢听你大声说 kite 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'kite' means kite. 温柔的小熊猫 Mia 轻轻陪你读 kite~",
+            "Sweet~ Take a deep breath and say 'kite'. 抱着竹子跟 Mia 轻声念 kite 吧~",
+            "Lovely! 'kite' sounds so nice. Mia 觉得你念 kite 的时候真棒呀~"
           ]
         },
         {
@@ -793,6 +1733,26 @@
           "luna_variants": [
             "Meow~ 'Can I play?' is today's key sentence. 今天的核心句型是 Can I play?，跟我读一遍~",
             "Meow~ Speak 'Can I play?' clearly and gently! 清晰温柔地说出 Can I play? 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'can i play' means can i play. 沉稳的小熊 Bruno 陪你把 can i play 读准确！",
+            "Steady! Say 'can i play' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 can i play 吧！",
+            "Good job! 'can i play' is can i play. 记住 can i play 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'can i play'? 好奇宝宝 Ollie 告诉你，can i play 就是 can i play 哦！",
+            "Hoo! What a cool word 'can i play'! 让我们像猫头鹰 Ollie 一样清亮地读出 can i play！",
+            "Hoo-hoo! Look at 'can i play'! 你能用 can i play 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'can i play' means can i play! 活泼的小兔子 Ruby 和你一起欢呼念 can i play！",
+            "Hop, hop! Say 'can i play' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 can i play 吧！",
+            "Super! 'can i play' is so fun! Ruby 最喜欢听你大声说 can i play 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'can i play' means can i play. 温柔的小熊猫 Mia 轻轻陪你读 can i play~",
+            "Sweet~ Take a deep breath and say 'can i play'. 抱着竹子跟 Mia 轻声念 can i play 吧~",
+            "Lovely! 'can i play' sounds so nice. Mia 觉得你念 can i play 的时候真棒呀~"
           ]
         }
       ]
@@ -814,6 +1774,26 @@
             "Meow~ 'Eye' means 眼睛. eye 就是眼睛，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'eye' softly together! 跟着温柔的 Luna 一起念 eye~",
             "Meow~ Good job asking about 'eye'! 真棒，eye 的意思是眼睛哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'eye' means eye. 沉稳的小熊 Bruno 陪你把 eye 读准确！",
+            "Steady! Say 'eye' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 eye 吧！",
+            "Good job! 'eye' is eye. 记住 eye 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'eye'? 好奇宝宝 Ollie 告诉你，eye 就是 eye 哦！",
+            "Hoo! What a cool word 'eye'! 让我们像猫头鹰 Ollie 一样清亮地读出 eye！",
+            "Hoo-hoo! Look at 'eye'! 你能用 eye 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'eye' means eye! 活泼的小兔子 Ruby 和你一起欢呼念 eye！",
+            "Hop, hop! Say 'eye' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 eye 吧！",
+            "Super! 'eye' is so fun! Ruby 最喜欢听你大声说 eye 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'eye' means eye. 温柔的小熊猫 Mia 轻轻陪你读 eye~",
+            "Sweet~ Take a deep breath and say 'eye'. 抱着竹子跟 Mia 轻声念 eye 吧~",
+            "Lovely! 'eye' sounds so nice. Mia 觉得你念 eye 的时候真棒呀~"
           ]
         },
         {
@@ -830,6 +1810,26 @@
             "Meow~ 'Ear' means 耳朵. ear 就是耳朵，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'ear' softly together! 跟着温柔的 Luna 一起念 ear~",
             "Meow~ Good job asking about 'ear'! 真棒，ear 的意思是耳朵哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'ear' means ear. 沉稳的小熊 Bruno 陪你把 ear 读准确！",
+            "Steady! Say 'ear' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 ear 吧！",
+            "Good job! 'ear' is ear. 记住 ear 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'ear'? 好奇宝宝 Ollie 告诉你，ear 就是 ear 哦！",
+            "Hoo! What a cool word 'ear'! 让我们像猫头鹰 Ollie 一样清亮地读出 ear！",
+            "Hoo-hoo! Look at 'ear'! 你能用 ear 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'ear' means ear! 活泼的小兔子 Ruby 和你一起欢呼念 ear！",
+            "Hop, hop! Say 'ear' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 ear 吧！",
+            "Super! 'ear' is so fun! Ruby 最喜欢听你大声说 ear 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'ear' means ear. 温柔的小熊猫 Mia 轻轻陪你读 ear~",
+            "Sweet~ Take a deep breath and say 'ear'. 抱着竹子跟 Mia 轻声念 ear 吧~",
+            "Lovely! 'ear' sounds so nice. Mia 觉得你念 ear 的时候真棒呀~"
           ]
         },
         {
@@ -846,6 +1846,26 @@
             "Meow~ 'Nose' means 鼻子. nose 就是鼻子，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'nose' softly together! 跟着温柔的 Luna 一起念 nose~",
             "Meow~ Good job asking about 'nose'! 真棒，nose 的意思是鼻子哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'nose' means nose. 沉稳的小熊 Bruno 陪你把 nose 读准确！",
+            "Steady! Say 'nose' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 nose 吧！",
+            "Good job! 'nose' is nose. 记住 nose 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'nose'? 好奇宝宝 Ollie 告诉你，nose 就是 nose 哦！",
+            "Hoo! What a cool word 'nose'! 让我们像猫头鹰 Ollie 一样清亮地读出 nose！",
+            "Hoo-hoo! Look at 'nose'! 你能用 nose 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'nose' means nose! 活泼的小兔子 Ruby 和你一起欢呼念 nose！",
+            "Hop, hop! Say 'nose' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 nose 吧！",
+            "Super! 'nose' is so fun! Ruby 最喜欢听你大声说 nose 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'nose' means nose. 温柔的小熊猫 Mia 轻轻陪你读 nose~",
+            "Sweet~ Take a deep breath and say 'nose'. 抱着竹子跟 Mia 轻声念 nose 吧~",
+            "Lovely! 'nose' sounds so nice. Mia 觉得你念 nose 的时候真棒呀~"
           ]
         },
         {
@@ -862,6 +1882,26 @@
             "Meow~ 'Hand' means 小手. hand 就是小手，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'hand' softly together! 跟着温柔的 Luna 一起念 hand~",
             "Meow~ Good job asking about 'hand'! 真棒，hand 的意思是小手哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'hand' means hand. 沉稳的小熊 Bruno 陪你把 hand 读准确！",
+            "Steady! Say 'hand' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 hand 吧！",
+            "Good job! 'hand' is hand. 记住 hand 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'hand'? 好奇宝宝 Ollie 告诉你，hand 就是 hand 哦！",
+            "Hoo! What a cool word 'hand'! 让我们像猫头鹰 Ollie 一样清亮地读出 hand！",
+            "Hoo-hoo! Look at 'hand'! 你能用 hand 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'hand' means hand! 活泼的小兔子 Ruby 和你一起欢呼念 hand！",
+            "Hop, hop! Say 'hand' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 hand 吧！",
+            "Super! 'hand' is so fun! Ruby 最喜欢听你大声说 hand 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'hand' means hand. 温柔的小熊猫 Mia 轻轻陪你读 hand~",
+            "Sweet~ Take a deep breath and say 'hand'. 抱着竹子跟 Mia 轻声念 hand 吧~",
+            "Lovely! 'hand' sounds so nice. Mia 觉得你念 hand 的时候真棒呀~"
           ]
         },
         {
@@ -876,6 +1916,26 @@
           "luna_variants": [
             "Meow~ 'Touch your nose.' is today's key sentence. 今天的核心句型是 Touch your nose.，跟我读一遍~",
             "Meow~ Speak 'Touch your nose.' clearly and gently! 清晰温柔地说出 Touch your nose. 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'touch your nose' means touch your nose. 沉稳的小熊 Bruno 陪你把 touch your nose 读准确！",
+            "Steady! Say 'touch your nose' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 touch your nose 吧！",
+            "Good job! 'touch your nose' is touch your nose. 记住 touch your nose 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'touch your nose'? 好奇宝宝 Ollie 告诉你，touch your nose 就是 touch your nose 哦！",
+            "Hoo! What a cool word 'touch your nose'! 让我们像猫头鹰 Ollie 一样清亮地读出 touch your nose！",
+            "Hoo-hoo! Look at 'touch your nose'! 你能用 touch your nose 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'touch your nose' means touch your nose! 活泼的小兔子 Ruby 和你一起欢呼念 touch your nose！",
+            "Hop, hop! Say 'touch your nose' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 touch your nose 吧！",
+            "Super! 'touch your nose' is so fun! Ruby 最喜欢听你大声说 touch your nose 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'touch your nose' means touch your nose. 温柔的小熊猫 Mia 轻轻陪你读 touch your nose~",
+            "Sweet~ Take a deep breath and say 'touch your nose'. 抱着竹子跟 Mia 轻声念 touch your nose 吧~",
+            "Lovely! 'touch your nose' sounds so nice. Mia 觉得你念 touch your nose 的时候真棒呀~"
           ]
         }
       ]
@@ -897,6 +1957,26 @@
             "Meow~ 'Moon' means 月亮. moon 就是月亮，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'moon' softly together! 跟着温柔的 Luna 一起念 moon~",
             "Meow~ Good job asking about 'moon'! 真棒，moon 的意思是月亮哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'moon' means moon. 沉稳的小熊 Bruno 陪你把 moon 读准确！",
+            "Steady! Say 'moon' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 moon 吧！",
+            "Good job! 'moon' is moon. 记住 moon 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'moon'? 好奇宝宝 Ollie 告诉你，moon 就是 moon 哦！",
+            "Hoo! What a cool word 'moon'! 让我们像猫头鹰 Ollie 一样清亮地读出 moon！",
+            "Hoo-hoo! Look at 'moon'! 你能用 moon 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'moon' means moon! 活泼的小兔子 Ruby 和你一起欢呼念 moon！",
+            "Hop, hop! Say 'moon' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 moon 吧！",
+            "Super! 'moon' is so fun! Ruby 最喜欢听你大声说 moon 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'moon' means moon. 温柔的小熊猫 Mia 轻轻陪你读 moon~",
+            "Sweet~ Take a deep breath and say 'moon'. 抱着竹子跟 Mia 轻声念 moon 吧~",
+            "Lovely! 'moon' sounds so nice. Mia 觉得你念 moon 的时候真棒呀~"
           ]
         },
         {
@@ -913,6 +1993,26 @@
             "Meow~ 'Star' means 星星. star 就是星星，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'star' softly together! 跟着温柔的 Luna 一起念 star~",
             "Meow~ Good job asking about 'star'! 真棒，star 的意思是星星哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'star' means star. 沉稳的小熊 Bruno 陪你把 star 读准确！",
+            "Steady! Say 'star' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 star 吧！",
+            "Good job! 'star' is star. 记住 star 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'star'? 好奇宝宝 Ollie 告诉你，star 就是 star 哦！",
+            "Hoo! What a cool word 'star'! 让我们像猫头鹰 Ollie 一样清亮地读出 star！",
+            "Hoo-hoo! Look at 'star'! 你能用 star 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'star' means star! 活泼的小兔子 Ruby 和你一起欢呼念 star！",
+            "Hop, hop! Say 'star' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 star 吧！",
+            "Super! 'star' is so fun! Ruby 最喜欢听你大声说 star 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'star' means star. 温柔的小熊猫 Mia 轻轻陪你读 star~",
+            "Sweet~ Take a deep breath and say 'star'. 抱着竹子跟 Mia 轻声念 star 吧~",
+            "Lovely! 'star' sounds so nice. Mia 觉得你念 star 的时候真棒呀~"
           ]
         },
         {
@@ -929,6 +2029,26 @@
             "Meow~ 'Bed' means 小床. bed 就是小床，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'bed' softly together! 跟着温柔的 Luna 一起念 bed~",
             "Meow~ Good job asking about 'bed'! 真棒，bed 的意思是小床哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'bed' means bed. 沉稳的小熊 Bruno 陪你把 bed 读准确！",
+            "Steady! Say 'bed' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 bed 吧！",
+            "Good job! 'bed' is bed. 记住 bed 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'bed'? 好奇宝宝 Ollie 告诉你，bed 就是 bed 哦！",
+            "Hoo! What a cool word 'bed'! 让我们像猫头鹰 Ollie 一样清亮地读出 bed！",
+            "Hoo-hoo! Look at 'bed'! 你能用 bed 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'bed' means bed! 活泼的小兔子 Ruby 和你一起欢呼念 bed！",
+            "Hop, hop! Say 'bed' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 bed 吧！",
+            "Super! 'bed' is so fun! Ruby 最喜欢听你大声说 bed 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'bed' means bed. 温柔的小熊猫 Mia 轻轻陪你读 bed~",
+            "Sweet~ Take a deep breath and say 'bed'. 抱着竹子跟 Mia 轻声念 bed 吧~",
+            "Lovely! 'bed' sounds so nice. Mia 觉得你念 bed 的时候真棒呀~"
           ]
         },
         {
@@ -945,6 +2065,26 @@
             "Meow~ 'Sleep' means 睡觉. sleep 就是睡觉，跟 Luna 轻声读一遍吧~",
             "Meow~ Let's say 'sleep' softly together! 跟着温柔的 Luna 一起念 sleep~",
             "Meow~ Good job asking about 'sleep'! 真棒，sleep 的意思是睡觉哦~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'sleep' means sleep. 沉稳的小熊 Bruno 陪你把 sleep 读准确！",
+            "Steady! Say 'sleep' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 sleep 吧！",
+            "Good job! 'sleep' is sleep. 记住 sleep 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'sleep'? 好奇宝宝 Ollie 告诉你，sleep 就是 sleep 哦！",
+            "Hoo! What a cool word 'sleep'! 让我们像猫头鹰 Ollie 一样清亮地读出 sleep！",
+            "Hoo-hoo! Look at 'sleep'! 你能用 sleep 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'sleep' means sleep! 活泼的小兔子 Ruby 和你一起欢呼念 sleep！",
+            "Hop, hop! Say 'sleep' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 sleep 吧！",
+            "Super! 'sleep' is so fun! Ruby 最喜欢听你大声说 sleep 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'sleep' means sleep. 温柔的小熊猫 Mia 轻轻陪你读 sleep~",
+            "Sweet~ Take a deep breath and say 'sleep'. 抱着竹子跟 Mia 轻声念 sleep 吧~",
+            "Lovely! 'sleep' sounds so nice. Mia 觉得你念 sleep 的时候真棒呀~"
           ]
         },
         {
@@ -959,6 +2099,26 @@
           "luna_variants": [
             "Meow~ 'Good night, moon.' is today's key sentence. 今天的核心句型是 Good night, moon.，跟我读一遍~",
             "Meow~ Speak 'Good night, moon.' clearly and gently! 清晰温柔地说出 Good night, moon. 吧~"
+          ],
+          "bruno_variants": [
+            "Hmm~ 'good night, moon' means good night, moon. 沉稳的小熊 Bruno 陪你把 good night, moon 读准确！",
+            "Steady! Say 'good night, moon' slowly with Bruno. 跟着 Bruno 稳稳地念一遍 good night, moon 吧！",
+            "Good job! 'good night, moon' is good night, moon. 记住 good night, moon 的发音，我们一步步来！"
+          ],
+          "ollie_variants": [
+            "Hoo-hoo! Do you know 'good night, moon'? 好奇宝宝 Ollie 告诉你，good night, moon 就是 good night, moon 哦！",
+            "Hoo! What a cool word 'good night, moon'! 让我们像猫头鹰 Ollie 一样清亮地读出 good night, moon！",
+            "Hoo-hoo! Look at 'good night, moon'! 你能用 good night, moon 造个小句子问问 Ollie 吗？"
+          ],
+          "ruby_variants": [
+            "Yay! 'good night, moon' means good night, moon! 活泼的小兔子 Ruby 和你一起欢呼念 good night, moon！",
+            "Hop, hop! Say 'good night, moon' brightly! 跟着 Ruby 蹦蹦跳跳读一遍 good night, moon 吧！",
+            "Super! 'good night, moon' is so fun! Ruby 最喜欢听你大声说 good night, moon 啦！"
+          ],
+          "mia_variants": [
+            "Aww~ 'good night, moon' means good night, moon. 温柔的小熊猫 Mia 轻轻陪你读 good night, moon~",
+            "Sweet~ Take a deep breath and say 'good night, moon'. 抱着竹子跟 Mia 轻声念 good night, moon 吧~",
+            "Lovely! 'good night, moon' sounds so nice. Mia 觉得你念 good night, moon 的时候真棒呀~"
           ]
         }
       ]

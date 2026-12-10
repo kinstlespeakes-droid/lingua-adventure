@@ -4,6 +4,9 @@ import 'package:lingua_adventure_app/core/api/api_client.dart';
 import 'package:lingua_adventure_app/core/storage/homework_storage_service.dart';
 import 'package:lingua_adventure_app/core/storage/progress_storage_service.dart';
 import 'package:lingua_adventure_app/core/storage/secure_storage_service.dart';
+import 'package:lingua_adventure_app/core/storage/star_ledger_service.dart';
+import 'package:lingua_adventure_app/features/album/word_album_page.dart';
+import 'package:lingua_adventure_app/features/album/word_album_service.dart';
 import 'package:lingua_adventure_app/features/character/character_provider.dart';
 import 'package:lingua_adventure_app/features/dialogue/dialogue_page.dart';
 import 'package:lingua_adventure_app/features/dialogue/dialogue_storage_service.dart';
@@ -15,7 +18,9 @@ import 'package:lingua_adventure_app/features/lesson/lesson_player_page.dart';
 import 'package:lingua_adventure_app/features/lesson/replay_storage_service.dart';
 import 'package:lingua_adventure_app/features/lesson/vtt_parser.dart';
 import 'package:lingua_adventure_app/features/parent/parent_report_page.dart';
+import 'package:lingua_adventure_app/features/quests/daily_quests_service.dart';
 import 'package:lingua_adventure_app/features/replay/replay_page.dart';
+import 'package:lingua_adventure_app/features/star_zone/star_zone_page.dart';
 import 'package:lingua_adventure_app/main.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,6 +104,51 @@ class _FakeReplayStorage implements ReplayStorage {
   @override
   Future<void> saveClips(List<LocalReplayClip> clips) async {
     _clips = List<LocalReplayClip>.from(clips);
+  }
+}
+
+class _FakeStarLedgerStorage implements StarLedgerStorage {
+  StarLedgerState _state = StarLedgerState.initial();
+
+  @override
+  StarLedgerState loadState() => _state;
+
+  @override
+  Future<void> saveState(StarLedgerState state) async {
+    _state = state;
+  }
+}
+
+class _FakeWordAlbumStorage implements WordAlbumStorage {
+  WordAlbumState _state = const WordAlbumState(
+    collectedWords: {},
+    completedLessonAlbums: {},
+  );
+
+  @override
+  WordAlbumState loadState() => _state;
+
+  @override
+  Future<void> saveState(WordAlbumState state) async {
+    _state = state;
+  }
+}
+
+class _FakeDailyQuestsStorage implements DailyQuestsStorage {
+  DailyQuestsState _state = DailyQuestsState(
+    dateKey: todayDateKey(),
+    quests: buildDailyQuestsForDate(todayDateKey()),
+    rewardClaimedToday: false,
+    streakDays: 0,
+    lastCompletedDate: null,
+  );
+
+  @override
+  DailyQuestsState loadState() => _state;
+
+  @override
+  Future<void> saveState(DailyQuestsState state) async {
+    _state = state;
   }
 }
 
@@ -411,6 +461,9 @@ Milo waves his hand.
           tokenStorageProvider.overrideWithValue(fakeTokens),
           progressStorageProvider.overrideWithValue(fakeProgress),
           characterStorageProvider.overrideWithValue(_FakeCharacterStorage()),
+          starLedgerStorageProvider.overrideWithValue(_FakeStarLedgerStorage()),
+          wordAlbumStorageProvider.overrideWithValue(_FakeWordAlbumStorage()),
+          dailyQuestsStorageProvider.overrideWithValue(_FakeDailyQuestsStorage()),
           apiClientProvider.overrideWithValue(
             _FakeApiClient(tokenStorage: fakeTokens),
           ),
@@ -468,6 +521,9 @@ Milo waves his hand.
           progressStorageProvider.overrideWithValue(fakeProgress),
           homeworkStorageProvider.overrideWithValue(fakeHw),
           characterStorageProvider.overrideWithValue(_FakeCharacterStorage()),
+          starLedgerStorageProvider.overrideWithValue(_FakeStarLedgerStorage()),
+          wordAlbumStorageProvider.overrideWithValue(_FakeWordAlbumStorage()),
+          dailyQuestsStorageProvider.overrideWithValue(_FakeDailyQuestsStorage()),
           apiClientProvider.overrideWithValue(
             _FakeApiClient(tokenStorage: fakeTokens),
           ),
@@ -477,7 +533,7 @@ Milo waves his hand.
     );
 
     await tester.pumpAndSettle();
-    expect(find.text('Hi，小朋友！'), findsOneWidget);
+    expect(find.text('Hi，小朋友，今天继续去农场吧！'), findsOneWidget);
     expect(find.text('▶ 开始学习'), findsOneWidget);
     expect(find.text('Level 1 - Starter'), findsOneWidget);
     expect(find.text('即将上线'), findsOneWidget);
@@ -525,6 +581,9 @@ Milo waves his hand.
           progressStorageProvider.overrideWithValue(fakeProgress),
           homeworkStorageProvider.overrideWithValue(_FakeHomeworkStorage()),
           characterStorageProvider.overrideWithValue(_FakeCharacterStorage()),
+          starLedgerStorageProvider.overrideWithValue(_FakeStarLedgerStorage()),
+          wordAlbumStorageProvider.overrideWithValue(_FakeWordAlbumStorage()),
+          dailyQuestsStorageProvider.overrideWithValue(_FakeDailyQuestsStorage()),
           apiClientProvider.overrideWithValue(
             _FakeApiClient(tokenStorage: fakeTokens),
           ),
@@ -653,6 +712,8 @@ Milo waves his hand.
           tokenStorageProvider.overrideWithValue(fakeTokens),
           characterStorageProvider.overrideWithValue(fakeChar),
           dialogueStorageProvider.overrideWithValue(fakeDialogue),
+          starLedgerStorageProvider.overrideWithValue(_FakeStarLedgerStorage()),
+          dailyQuestsStorageProvider.overrideWithValue(_FakeDailyQuestsStorage()),
           apiClientProvider.overrideWithValue(
             _FakeApiClient(tokenStorage: fakeTokens),
           ),
@@ -704,6 +765,9 @@ Milo waves his hand.
           tokenStorageProvider.overrideWithValue(fakeTokens),
           homeworkStorageProvider.overrideWithValue(fakeHw),
           characterStorageProvider.overrideWithValue(fakeChar),
+          starLedgerStorageProvider.overrideWithValue(_FakeStarLedgerStorage()),
+          wordAlbumStorageProvider.overrideWithValue(_FakeWordAlbumStorage()),
+          dailyQuestsStorageProvider.overrideWithValue(_FakeDailyQuestsStorage()),
           apiClientProvider.overrideWithValue(
             _FakeApiClient(tokenStorage: fakeTokens),
           ),
@@ -840,6 +904,9 @@ Milo waves his hand.
           ),
           progressStorageProvider.overrideWithValue(fakeProgress),
           homeworkStorageProvider.overrideWithValue(fakeHw),
+          characterStorageProvider.overrideWithValue(_FakeCharacterStorage()),
+          starLedgerStorageProvider.overrideWithValue(_FakeStarLedgerStorage()),
+          wordAlbumStorageProvider.overrideWithValue(_FakeWordAlbumStorage()),
           replayStorageProvider.overrideWithValue(_FakeReplayStorage()),
         ],
         child: const MaterialApp(home: ParentReportPage()),
@@ -854,5 +921,94 @@ Milo waves his hand.
     expect(find.text('0 题'), findsOneWidget);
     // No pronunciation records yet -> section must not be shown
     expect(find.text('🎤 发音跟读记录'), findsNothing);
+  });
+
+  testWidgets('StarZonePage shows balance and unlocks Bruno when stars >= 30',
+      (tester) async {
+    final fakeTokens = _FakeTokenStorage(valid: true);
+    final fakeHw = _FakeHomeworkStorage();
+    await fakeHw.saveState(
+      const HomeworkState(
+        completedCount: 3,
+        totalCount: 3,
+        lastScore: 100,
+        earnedStars: 5,
+        totalStars: 30,
+        starsRewarded: true,
+        wrongItems: [],
+        completedLessonIds: ['L1_02'],
+      ),
+    );
+    final fakeLedger = _FakeStarLedgerStorage();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(fakeTokens),
+          apiClientProvider.overrideWithValue(
+            _FakeApiClient(tokenStorage: fakeTokens),
+          ),
+          homeworkStorageProvider.overrideWithValue(fakeHw),
+          characterStorageProvider.overrideWithValue(_FakeCharacterStorage()),
+          starLedgerStorageProvider.overrideWithValue(fakeLedger),
+        ],
+        child: const MaterialApp(home: StarZonePage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('当前余额：⭐ 30 颗星星'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('buy_char_bruno')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('buy_char_bruno')));
+    await tester.pumpAndSettle();
+
+    expect(fakeHw.loadState().totalStars, 0);
+    expect(fakeLedger.loadState().unlockedItems.contains('bruno'), isTrue);
+    expect(fakeLedger.loadState().todaySpent, 30);
+  });
+
+  testWidgets('WordAlbumPage lights up completed lesson cards and flips on tap',
+      (tester) async {
+    final fakeTokens = _FakeTokenStorage(valid: true);
+    final fakeHw = _FakeHomeworkStorage();
+    final fakeProgress = _FakeProgressStorage();
+    await fakeProgress.saveProgress(
+      'L1_01',
+      const LessonProgressData(
+        currentStep: 5,
+        playSeconds: 600,
+        completedInteractions: [],
+        status: 'completed',
+        updatedAt: '2026-12-10T10:00:00Z',
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(fakeTokens),
+          apiClientProvider.overrideWithValue(
+            _FakeApiClient(tokenStorage: fakeTokens),
+          ),
+          progressStorageProvider.overrideWithValue(fakeProgress),
+          homeworkStorageProvider.overrideWithValue(fakeHw),
+          characterStorageProvider.overrideWithValue(_FakeCharacterStorage()),
+          starLedgerStorageProvider.overrideWithValue(_FakeStarLedgerStorage()),
+          wordAlbumStorageProvider.overrideWithValue(_FakeWordAlbumStorage()),
+          dailyQuestsStorageProvider.overrideWithValue(_FakeDailyQuestsStorage()),
+        ],
+        child: const MaterialApp(home: WordAlbumPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('hello'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('album_card_L1_01_hello')));
+    await tester.pumpAndSettle();
+    expect(find.text('你好'), findsOneWidget);
   });
 }

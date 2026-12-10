@@ -3,9 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/storage/star_ledger_service.dart';
 import 'character_provider.dart';
 
-/// Vector CustomPainter avatar supporting Milo (lion) & Luna (cat) with 3 moods.
+/// Vector CustomPainter avatar supporting all 6 teachers (Milo, Luna, Bruno, Ollie, Ruby, Mia) with 3 moods.
 class CharacterAvatar extends StatelessWidget {
   const CharacterAvatar({
     super.key,
@@ -20,9 +21,7 @@ class CharacterAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = character == CharacterId.luna
-        ? const Color(0xFFAB47BC)
-        : const Color(0xFFFF7043);
+    final meta = characterRoster[character]!;
 
     return Container(
       width: size,
@@ -30,27 +29,44 @@ class CharacterAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         shape: BoxShape.circle,
-        border: Border.all(color: borderColor, width: 3),
+        border: Border.all(color: meta.accentColor, width: 3),
       ),
       child: ClipOval(
         child: CustomPaint(
-          painter: character == CharacterId.luna
-              ? _LunaCatPainter(mood: mood)
-              : _MiloLionPainter(mood: mood),
+          painter: _painterFor(character, mood),
         ),
       ),
     );
   }
+
+  CustomPainter _painterFor(CharacterId id, CharacterMood m) {
+    switch (id) {
+      case CharacterId.luna:
+        return _LunaCatPainter(mood: m);
+      case CharacterId.bruno:
+        return _BrunoBearPainter(mood: m);
+      case CharacterId.ollie:
+        return _OllieOwlPainter(mood: m);
+      case CharacterId.ruby:
+        return _RubyBunnyPainter(mood: m);
+      case CharacterId.mia:
+        return _MiaPandaPainter(mood: m);
+      case CharacterId.milo:
+        return _MiloLionPainter(mood: m);
+    }
+  }
 }
 
-/// Compact Milo / Luna pill toggle switch.
+/// Teacher switcher pill: Milo / Luna quick toggle + 4 more unlockable teachers picker.
 class CharacterToggleSwitch extends ConsumerWidget {
   const CharacterToggleSwitch({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final charState = ref.watch(characterProvider);
+    final ledger = ref.watch(starLedgerProvider);
     final isMilo = charState.selected == CharacterId.milo;
+    final isLuna = charState.selected == CharacterId.luna;
 
     return Container(
       key: const Key('character_toggle_switch'),
@@ -76,14 +92,88 @@ class CharacterToggleSwitch extends ConsumerWidget {
           _buildOption(
             key: const Key('switch_luna'),
             label: '🐱 Luna',
-            active: !isMilo,
+            active: isLuna,
             activeColor: const Color(0xFFAB47BC),
             onTap: () => ref
                 .read(characterProvider.notifier)
                 .selectCharacter(CharacterId.luna),
           ),
+          const SizedBox(width: 4),
+          _buildOption(
+            key: const Key('switch_more_teachers'),
+            label: (!isMilo && !isLuna)
+                ? '${charState.meta.emoji} ${charState.meta.name}'
+                : '🐾 全部6位',
+            active: !isMilo && !isLuna,
+            activeColor: charState.meta.accentColor,
+            onTap: () => _showAllTeachersDialog(context, ref, ledger.unlockedItems),
+          ),
         ],
       ),
+    );
+  }
+
+  Future<void> _showAllTeachersDialog(
+    BuildContext context,
+    WidgetRef ref,
+    List<String> unlockedItems,
+  ) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+          ),
+          title: const Text(
+            '选择你的英语老师',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+          ),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: characterRoster.values.map((meta) {
+                final unlocked = meta.unlockStars == 0 ||
+                    unlockedItems.contains(meta.idString);
+                return ListTile(
+                  leading: CharacterAvatar(character: meta.id, size: 44),
+                  title: Text(
+                    '${meta.name} ${meta.animalZh} (${meta.personalityZh})',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  subtitle: Text(
+                    unlocked
+                        ? meta.voiceDesc
+                        : '🔒 需要 ${meta.unlockStars} 颗星解锁（去星星专区解锁）',
+                    style: const TextStyle(fontSize: 15),
+                  ),
+                  trailing: unlocked
+                      ? const Icon(Icons.check_circle, color: Color(0xFF66BB6A))
+                      : const Icon(Icons.lock, color: Color(0xFF9E9E9E)),
+                  onTap: unlocked
+                      ? () {
+                          ref
+                              .read(characterProvider.notifier)
+                              .selectCharacter(meta.id);
+                          Navigator.of(ctx).pop();
+                        }
+                      : null,
+                );
+              }).toList(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('关闭', style: TextStyle(fontSize: 18)),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -327,4 +417,178 @@ void _drawMoodEyesAndMouth(
       ..quadraticBezierTo(w * 0.50, h * 0.72, w * 0.58, h * 0.65);
     canvas.drawPath(smile, mouthPaint);
   }
+}
+
+class _BrunoBearPainter extends CustomPainter {
+  const _BrunoBearPainter({required this.mood});
+  final CharacterMood mood;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()..color = const Color(0xFFEFEBE9),
+    );
+    final fur = Paint()..color = const Color(0xFF8D6E63);
+    final innerEar = Paint()..color = const Color(0xFFD7CCC8);
+    // Ears
+    canvas.drawCircle(Offset(w * 0.25, h * 0.26), w * 0.13, fur);
+    canvas.drawCircle(Offset(w * 0.75, h * 0.26), w * 0.13, fur);
+    canvas.drawCircle(Offset(w * 0.25, h * 0.26), w * 0.07, innerEar);
+    canvas.drawCircle(Offset(w * 0.75, h * 0.26), w * 0.07, innerEar);
+    // Head
+    canvas.drawCircle(Offset(w * 0.50, h * 0.54), w * 0.34, fur);
+    // Snout
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(w * 0.50, h * 0.63),
+        width: w * 0.34,
+        height: h * 0.22,
+      ),
+      Paint()..color = const Color(0xFFFFE0B2),
+    );
+    _drawMoodEyesAndMouth(canvas, w, h, mood, isLuna: false);
+  }
+
+  @override
+  bool shouldRepaint(covariant _BrunoBearPainter old) => old.mood != mood;
+}
+
+class _OllieOwlPainter extends CustomPainter {
+  const _OllieOwlPainter({required this.mood});
+  final CharacterMood mood;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()..color = const Color(0xFFE8EAF6),
+    );
+    final feathers = Paint()..color = const Color(0xFF5C6BC0);
+    // Ear tufts
+    final leftTuft = Path()
+      ..moveTo(w * 0.22, h * 0.35)
+      ..lineTo(w * 0.18, h * 0.14)
+      ..lineTo(w * 0.36, h * 0.26)
+      ..close();
+    final rightTuft = Path()
+      ..moveTo(w * 0.78, h * 0.35)
+      ..lineTo(w * 0.82, h * 0.14)
+      ..lineTo(w * 0.64, h * 0.26)
+      ..close();
+    canvas.drawPath(leftTuft, feathers);
+    canvas.drawPath(rightTuft, feathers);
+    // Head
+    canvas.drawCircle(Offset(w * 0.50, h * 0.54), w * 0.35, feathers);
+    // Owl eye rings
+    final ringPaint = Paint()..color = Colors.white;
+    canvas.drawCircle(Offset(w * 0.36, h * 0.48), w * 0.13, ringPaint);
+    canvas.drawCircle(Offset(w * 0.64, h * 0.48), w * 0.13, ringPaint);
+    _drawMoodEyesAndMouth(canvas, w, h, mood, isLuna: false);
+    // Orange beak
+    final beak = Path()
+      ..moveTo(w * 0.45, h * 0.54)
+      ..lineTo(w * 0.55, h * 0.54)
+      ..lineTo(w * 0.50, h * 0.63)
+      ..close();
+    canvas.drawPath(beak, Paint()..color = const Color(0xFFFFB300));
+  }
+
+  @override
+  bool shouldRepaint(covariant _OllieOwlPainter old) => old.mood != mood;
+}
+
+class _RubyBunnyPainter extends CustomPainter {
+  const _RubyBunnyPainter({required this.mood});
+  final CharacterMood mood;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()..color = const Color(0xFFFCE4EC),
+    );
+    final fur = Paint()..color = Colors.white;
+    final inner = Paint()..color = const Color(0xFFF48FB1);
+    // Tall bunny ears
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w * 0.36, h * 0.22), width: w * 0.16, height: h * 0.34),
+      fur,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w * 0.64, h * 0.22), width: w * 0.16, height: h * 0.34),
+      fur,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w * 0.36, h * 0.22), width: w * 0.08, height: h * 0.22),
+      inner,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w * 0.64, h * 0.22), width: w * 0.08, height: h * 0.22),
+      inner,
+    );
+    // Head
+    canvas.drawCircle(Offset(w * 0.50, h * 0.58), w * 0.32, fur);
+    // Pink cheeks
+    final cheek = Paint()..color = const Color(0xFFF8BBD0);
+    canvas.drawCircle(Offset(w * 0.30, h * 0.60), w * 0.06, cheek);
+    canvas.drawCircle(Offset(w * 0.70, h * 0.60), w * 0.06, cheek);
+    _drawMoodEyesAndMouth(canvas, w, h, mood, isLuna: true);
+  }
+
+  @override
+  bool shouldRepaint(covariant _RubyBunnyPainter old) => old.mood != mood;
+}
+
+class _MiaPandaPainter extends CustomPainter {
+  const _MiaPandaPainter({required this.mood});
+  final CharacterMood mood;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()..color = const Color(0xFFE0F2F1),
+    );
+    final dark = Paint()..color = const Color(0xFF263238);
+    // Round black ears
+    canvas.drawCircle(Offset(w * 0.26, h * 0.27), w * 0.12, dark);
+    canvas.drawCircle(Offset(w * 0.74, h * 0.27), w * 0.12, dark);
+    // White face
+    canvas.drawCircle(Offset(w * 0.50, h * 0.54), w * 0.34, Paint()..color = Colors.white);
+    // Eye patches
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w * 0.36, h * 0.48), width: w * 0.16, height: h * 0.13),
+      dark,
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w * 0.64, h * 0.48), width: w * 0.16, height: h * 0.13),
+      dark,
+    );
+    // White eye dots + smile
+    final eyeWhite = Paint()..color = Colors.white;
+    canvas.drawCircle(Offset(w * 0.36, h * 0.47), w * 0.035, eyeWhite);
+    canvas.drawCircle(Offset(w * 0.64, h * 0.47), w * 0.035, eyeWhite);
+    canvas.drawCircle(Offset(w * 0.50, h * 0.58), w * 0.04, dark);
+    final mouthPaint = Paint()
+      ..color = const Color(0xFF26A69A)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round;
+    final smile = Path()
+      ..moveTo(w * 0.42, h * 0.65)
+      ..quadraticBezierTo(w * 0.50, h * 0.72, w * 0.58, h * 0.65);
+    canvas.drawPath(smile, mouthPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _MiaPandaPainter old) => old.mood != mood;
 }

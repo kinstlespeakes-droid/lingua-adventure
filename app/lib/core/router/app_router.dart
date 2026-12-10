@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/album/word_album_page.dart';
 import '../../features/auth/auth_provider.dart';
 import '../../features/auth/login_page.dart';
 import '../../features/dialogue/dialogue_page.dart';
@@ -10,6 +11,10 @@ import '../../features/lesson/lesson_list_page.dart';
 import '../../features/lesson/lesson_player_page.dart';
 import '../../features/parent/parent_report_page.dart';
 import '../../features/replay/replay_page.dart';
+import '../../features/star_zone/castle_page.dart';
+import '../../features/star_zone/drawing_page.dart';
+import '../../features/star_zone/pet_page.dart';
+import '../../features/star_zone/star_zone_page.dart';
 
 /// Application GoRouter with JWT route guard backed by SecureStorage.
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -68,6 +73,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/parent-report',
         builder: (context, state) => const ParentReportPage(),
+      ),
+      GoRoute(
+        path: '/star-zone',
+        builder: (context, state) => const StarZonePage(),
+      ),
+      GoRoute(
+        path: '/album',
+        builder: (context, state) => const WordAlbumPage(),
+      ),
+      GoRoute(
+        path: '/drawing',
+        builder: (context, state) => const DrawingPage(),
+      ),
+      GoRoute(
+        path: '/pet',
+        builder: (context, state) => const PetPage(),
+      ),
+      GoRoute(
+        path: '/castle',
+        builder: (context, state) => const CastlePage(),
       ),
     ],
   );

@@ -10,6 +10,7 @@ import '../character/character_provider.dart';
 import '../game/word_match_game_page.dart';
 import '../lesson/lesson_models.dart';
 import '../lesson/lesson_provider.dart';
+import '../quests/daily_quests_service.dart';
 
 /// Kid-friendly (ages 6-12) high-saturation cartoon landscape tablet home page.
 class HomePage extends ConsumerStatefulWidget {
@@ -23,7 +24,6 @@ class _HomePageState extends ConsumerState<HomePage> {
   int _selectedTab = 0;
 
   // Warm candy-palette constants
-  static const Color _bgCream = Color(0xFFFFF8E7);
   static const Color _topBarColor = Color(0xFFFFE082);
   static const Color _orangeMain = Color(0xFFFF7043);
   static const Color _orangeDeep = Color(0xFFE64A19);
@@ -39,17 +39,24 @@ class _HomePageState extends ConsumerState<HomePage> {
     final progressStorage = ref.watch(progressStorageProvider);
 
     return Scaffold(
-      backgroundColor: _bgCream,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildTopBar(context),
-            Expanded(
-              child: _buildTabBody(context, levelsAsync, progressStorage),
+      backgroundColor: const Color(0xFFE1F5FE),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(painter: _SkyMeadowBackgroundPainter()),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                _buildTopBar(context),
+                Expanded(
+                  child: _buildTabBody(context, levelsAsync, progressStorage),
+                ),
+                _buildBottomNavBar(),
+              ],
             ),
-            _buildBottomNavBar(),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -72,37 +79,62 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       child: Row(
         children: [
-          // Tappable Milo / Luna Avatar -> Free Dialogue Page
+          // Tappable Milo & Luna Dual Avatars -> Free Dialogue Page
           InkWell(
             key: const Key('home_avatar_dialogue_entry'),
             borderRadius: BorderRadius.circular(32),
             onTap: () => context.push('/dialogue?lesson_id=L1_02'),
-            child: Stack(
-              clipBehavior: Clip.none,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                CharacterAvatar(
-                  character: charState.selected,
-                  mood: charState.mood,
-                  size: 56,
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    CharacterAvatar(
+                      character: CharacterId.milo,
+                      mood: charState.selected == CharacterId.milo
+                          ? charState.mood
+                          : CharacterMood.happy,
+                      size: 54,
+                    ),
+                    const Positioned(
+                      right: -4,
+                      top: -4,
+                      child: Text('👋', style: TextStyle(fontSize: 16)),
+                    ),
+                  ],
                 ),
-                Positioned(
-                  right: -6,
-                  bottom: -4,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
+                const SizedBox(width: 6),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    CharacterAvatar(
+                      character: CharacterId.luna,
+                      mood: charState.selected == CharacterId.luna
+                          ? charState.mood
+                          : CharacterMood.happy,
+                      size: 54,
                     ),
-                    decoration: BoxDecoration(
-                      color: _blueMain,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white, width: 1.5),
+                    Positioned(
+                      right: -6,
+                      bottom: -4,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _blueMain,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        child: const Text(
+                          '💬',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ),
                     ),
-                    child: const Text(
-                      '💬',
-                      style: TextStyle(fontSize: 12),
-                    ),
-                  ),
+                  ],
                 ),
               ],
             ),
@@ -114,9 +146,11 @@ class _HomePageState extends ConsumerState<HomePage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'Hi，小朋友！',
+                  'Hi，小朋友，今天继续去农场吧！',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 22,
                     fontWeight: FontWeight.w900,
                     color: _inkDark,
                     height: 1.15,
@@ -128,7 +162,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 18,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF6D4C41),
                   ),
@@ -350,7 +384,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 child: _buildQuickActionCard(
                   key: const Key('quick_homework'),
                   icon: Icons.edit_note_rounded,
-                  emoji: '📝',
+                  emoji: '✏️📓',
                   title: '我的作业',
                   subtitle: hwSubtitle,
                   gradientColors: const [Color(0xFF42A5F5), _blueDeep],
@@ -362,15 +396,11 @@ class _HomePageState extends ConsumerState<HomePage> {
                 child: _buildQuickActionCard(
                   key: const Key('quick_stars'),
                   icon: Icons.star_rounded,
-                  emoji: '⭐',
+                  emoji: '⭐🏆',
                   title: '我的星星',
-                  subtitle: '已获得 $totalStars 颗',
+                  subtitle: '已获得 $totalStars 颗 · 去专区',
                   gradientColors: const [Color(0xFFFFB300), Color(0xFFFB8C00)],
-                  onTap: () => _showFunDialog(
-                    context,
-                    title: '⭐ 我的星星',
-                    message: '太棒啦！你已经攒了 $totalStars 颗冒险星星，多开口跟读还能获得更多星星哦！',
-                  ),
+                  onTap: () => context.push('/star-zone'),
                 ),
               ),
               const SizedBox(height: 10),
@@ -378,9 +408,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                 child: _buildQuickActionCard(
                   key: const Key('quick_all_lessons'),
                   icon: Icons.menu_book_rounded,
-                  emoji: '📚',
+                  emoji: '📖🌈',
                   title: '浏览全部课程',
-                  subtitle: '查看完整课表',
+                  subtitle: '今日任务 ${ref.watch(dailyQuestsProvider).completedCount}/3 · 点看课表',
                   gradientColors: const [Color(0xFF66BB6A), Color(0xFF2E7D32)],
                   onTap: () => context.push('/lessons'),
                 ),
@@ -629,7 +659,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(26)),
                 child: CustomPaint(
-                  painter: _FarmScenePainter(),
+                  painter: _FarmScenePainter(completedCount: completedCount),
                   child: const Align(
                     alignment: Alignment.topLeft,
                     child: Padding(
@@ -645,9 +675,9 @@ class _HomePageState extends ConsumerState<HomePage> {
                             vertical: 4,
                           ),
                           child: Text(
-                            '启蒙冒险',
+                            '🗺️ 冒险地图 · 🐥农场',
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 17,
                               fontWeight: FontWeight.w900,
                               color: _orangeDeep,
                             ),
@@ -709,12 +739,12 @@ class _HomePageState extends ConsumerState<HomePage> {
       key: const Key('level_l2_locked_card'),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFFCFD8DC), Color(0xFFB0BEC5)],
+          colors: [Color(0xFF81D4FA), Color(0xFF4FC3F7)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: const Color(0xFF90A4AE), width: 2),
+        border: Border.all(color: const Color(0xFF29B6F6), width: 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -731,15 +761,15 @@ class _HomePageState extends ConsumerState<HomePage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(12),
                         decoration: const BoxDecoration(
-                          color: Colors.white70,
+                          color: Colors.white,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.lock_rounded,
-                          size: 40,
-                          color: Color(0xFF546E7A),
+                          size: 38,
+                          color: Color(0xFFFFB300),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -749,7 +779,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF546E7A),
+                          color: const Color(0xFF0288D1),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: const Text(
@@ -768,7 +798,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -780,26 +810,28 @@ class _HomePageState extends ConsumerState<HomePage> {
                   style: TextStyle(
                     fontSize: 23,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF37474F),
+                    color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(10),
                   child: const LinearProgressIndicator(
                     value: 0,
                     minHeight: 10,
                     backgroundColor: Colors.white54,
-                    valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF78909C)),
+                    valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFFCA28)),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
-                  '$l2Count/12 课',
+                  '$l2Count/12 课 · 学完 Level 1 就能打开哦！',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF455A64),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
                   ),
                 ),
               ],
@@ -891,10 +923,10 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Widget _buildBottomNavBar() {
     const items = [
-      (icon: Icons.school_rounded, label: '学习'),
-      (icon: Icons.sports_esports_rounded, label: '游戏'),
-      (icon: Icons.face_rounded, label: '我的'),
-      (icon: Icons.admin_panel_settings_rounded, label: '家长'),
+      (icon: Icons.school_rounded, label: '📚 学习'),
+      (icon: Icons.sports_esports_rounded, label: '🎮 游戏'),
+      (icon: Icons.face_rounded, label: '🌟 我的'),
+      (icon: Icons.admin_panel_settings_rounded, label: '👨‍👩‍👧 家长'),
     ];
 
     return Container(
@@ -1070,40 +1102,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  Future<void> _showFunDialog(
-    BuildContext context, {
-    required String title,
-    required String message,
-  }) {
-    return showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(
-          title,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
-        ),
-        content: Text(
-          message,
-          style: const TextStyle(fontSize: 18),
-        ),
-        actions: [
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: _orangeMain,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-              ),
-            ),
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('知道啦', style: TextStyle(fontSize: 18)),
-          ),
-        ],
-      ),
-    );
-  }
-
   Future<void> _showParentGateDialog(BuildContext context) {
     var verified = false;
     String? errorHint;
@@ -1255,8 +1253,42 @@ class _ContinueTarget {
   final bool isReview;
 }
 
-/// Draws sunny cartoon farm hills for Level 1 cover.
+/// Soft blue sky, fluffy clouds, and green meadow background for Home.
+class _SkyMeadowBackgroundPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()..color = const Color(0xFFE1F5FE),
+    );
+    final cloud = Paint()..color = Colors.white70;
+    canvas.drawCircle(Offset(w * 0.15, h * 0.18), 38, cloud);
+    canvas.drawCircle(Offset(w * 0.19, h * 0.17), 44, cloud);
+    canvas.drawCircle(Offset(w * 0.23, h * 0.19), 34, cloud);
+    canvas.drawCircle(Offset(w * 0.78, h * 0.15), 40, cloud);
+    canvas.drawCircle(Offset(w * 0.83, h * 0.16), 34, cloud);
+
+    final meadow = Path()
+      ..moveTo(0, h * 0.74)
+      ..quadraticBezierTo(w * 0.45, h * 0.66, w, h * 0.76)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(meadow, Paint()..color = const Color(0xFFDCEDC8));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Draws sunny adventure map with winding trail and 12 lesson flags for Level 1 cover.
 class _FarmScenePainter extends CustomPainter {
+  const _FarmScenePainter({required this.completedCount});
+
+  final int completedCount;
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
@@ -1269,84 +1301,108 @@ class _FarmScenePainter extends CustomPainter {
     );
     // Sun
     canvas.drawCircle(
-      Offset(w * 0.82, h * 0.28),
-      h * 0.18,
+      Offset(w * 0.86, h * 0.24),
+      h * 0.16,
       Paint()..color = const Color(0xFFFFEE58),
     );
-    // Back hill
+    // Green meadow
     final hill1 = Path()
-      ..moveTo(0, h * 0.72)
-      ..quadraticBezierTo(w * 0.35, h * 0.42, w * 0.75, h * 0.68)
-      ..lineTo(w, h * 0.55)
+      ..moveTo(0, h * 0.48)
+      ..quadraticBezierTo(w * 0.4, h * 0.30, w, h * 0.46)
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
     canvas.drawPath(hill1, Paint()..color = const Color(0xFF81C784));
 
-    // Front hill
-    final hill2 = Path()
-      ..moveTo(0, h * 0.82)
-      ..quadraticBezierTo(w * 0.55, h * 0.55, w, h * 0.78)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(hill2, Paint()..color = const Color(0xFF4CAF50));
+    // Winding adventure path
+    final path = Path()
+      ..moveTo(w * 0.08, h * 0.82)
+      ..cubicTo(w * 0.30, h * 0.55, w * 0.55, h * 0.90, w * 0.92, h * 0.54);
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFFFF8E1)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 10
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // 12 lesson milestone flags along the winding trail
+    for (var i = 0; i < 12; i++) {
+      final t = i / 11.0;
+      final x = w * (0.08 + 0.84 * t);
+      final y = h * (0.76 - 0.18 * t + (i.isEven ? -0.06 : 0.06));
+      final isDone = i < completedCount;
+      canvas.drawCircle(
+        Offset(x, y),
+        i == 2 ? 7.5 : 5.5,
+        Paint()
+          ..color = isDone
+              ? const Color(0xFFFFCA28)
+              : (i == 2 ? const Color(0xFFFF7043) : const Color(0xFF4FC3F7)),
+      );
+      canvas.drawCircle(
+        Offset(x, y),
+        i == 2 ? 7.5 : 5.5,
+        Paint()
+          ..color = Colors.white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6,
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _FarmScenePainter old) =>
+      old.completedCount != completedCount;
 }
 
-/// Draws muted grey-toned adventure mountain peaks & explorer trail for locked Level 2 card.
+/// Draws bright sky-blue snowy mountain & colorful flag for locked Level 2 card.
 class _LockedExplorerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
 
-    // Soft slate sky backdrop
     canvas.drawRect(
       Rect.fromLTWH(0, 0, w, h),
-      Paint()..color = const Color(0xFFECEFF1),
+      Paint()..color = const Color(0xFFB3E5FC),
     );
 
-    // Distant mountain range
-    final backMountains = Path()
-      ..moveTo(0, h * 0.78)
-      ..lineTo(w * 0.22, h * 0.34)
-      ..lineTo(w * 0.45, h * 0.66)
-      ..lineTo(w * 0.72, h * 0.28)
-      ..lineTo(w, h * 0.70)
+    final mountain = Path()
+      ..moveTo(0, h * 0.84)
+      ..lineTo(w * 0.25, h * 0.30)
+      ..lineTo(w * 0.48, h * 0.65)
+      ..lineTo(w * 0.74, h * 0.22)
+      ..lineTo(w, h * 0.78)
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
-    canvas.drawPath(backMountains, Paint()..color = const Color(0xFFCFD8DC));
+    canvas.drawPath(mountain, Paint()..color = const Color(0xFF4FC3F7));
 
-    // Foreground ridge
-    final frontRidge = Path()
-      ..moveTo(0, h * 0.85)
-      ..quadraticBezierTo(w * 0.35, h * 0.62, w * 0.68, h * 0.80)
-      ..quadraticBezierTo(w * 0.85, h * 0.72, w, h * 0.84)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
+    // Snow caps
+    final snowCap = Path()
+      ..moveTo(w * 0.74, h * 0.22)
+      ..lineTo(w * 0.64, h * 0.40)
+      ..lineTo(w * 0.74, h * 0.36)
+      ..lineTo(w * 0.83, h * 0.41)
       ..close();
-    canvas.drawPath(frontRidge, Paint()..color = const Color(0xFFB0BEC5));
+    canvas.drawPath(snowCap, Paint()..color = Colors.white);
 
-    // Subtle explorer flag on the right peak
-    final flagPolePaint = Paint()
-      ..color = const Color(0xFF78909C)
-      ..strokeWidth = 2.0;
+    // Colorful explorer flag
     canvas.drawLine(
-      Offset(w * 0.72, h * 0.28),
-      Offset(w * 0.72, h * 0.14),
-      flagPolePaint,
+      Offset(w * 0.74, h * 0.22),
+      Offset(w * 0.74, h * 0.08),
+      Paint()
+        ..color = Colors.white
+        ..strokeWidth = 2.4,
     );
     final flag = Path()
-      ..moveTo(w * 0.72, h * 0.14)
-      ..lineTo(w * 0.82, h * 0.19)
-      ..lineTo(w * 0.72, h * 0.24)
+      ..moveTo(w * 0.74, h * 0.08)
+      ..lineTo(w * 0.86, h * 0.13)
+      ..lineTo(w * 0.74, h * 0.18)
       ..close();
-    canvas.drawPath(flag, Paint()..color = const Color(0xFF90A4AE));
+    canvas.drawPath(flag, Paint()..color = const Color(0xFFFF7043));
   }
 
   @override
