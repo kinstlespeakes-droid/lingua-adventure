@@ -61,12 +61,13 @@ var blockedTopics = []string{
 	"stock", "crypto", "bitcoin", "sex", "adult", "homework cheat",
 	"暴力", "政治", "色情", "股票", "比特币", "游戏外挂", "打架", "杀人",
 	"minecraft", "王者荣耀", "原神", "lol", "football", "soccer", "math",
+	"玩什么游戏", "喜欢玩", "什么游戏",
 }
 
 var allowedInClassHints = []string{
-	"what", "how", "say", "read", "spell", "word", "english", "hello", "hi",
+	"what is", "how to", "say ", "read ", "spell ", "word", "english", "hello", "hi",
 	"milo", "luna", "sun", "morning", "milk", "brush", "cat", "dog",
-	"什么", "怎么读", "英语", "单词", "跟读", "意思",
+	"怎么读", "什么意思", "单词", "英语", "句子",
 }
 
 // Reply evaluates safety guardrails, local JSON knowledge base with rotating variants, and character tone (<=2 sentences).

@@ -415,26 +415,125 @@ func DefaultSeedSchemas(ossClient *common.OSSClient) []LessonSchemaV1 {
 
 	schemas := []LessonSchemaV1{l101, l102}
 
+	type extraWord struct {
+		id      string
+		word    string
+		zh      string
+	}
 	extraLessons := []struct {
-		id    string
-		title string
-		word  string
-		zh    string
+		id       string
+		title    string
+		sentence string
+		words    []extraWord
 	}{
-		{"L1_03", "Farm Animals", "cow", "奶牛"},
-		{"L1_04", "Colors Around Us", "red", "红色"},
-		{"L1_05", "Count With Milo", "three", "三"},
-		{"L1_06", "Happy Family", "mom", "妈妈"},
-		{"L1_07", "Yummy Fruits", "apple", "苹果"},
-		{"L1_08", "My Classroom", "book", "书本"},
-		{"L1_09", "Weather Fun", "rain", "下雨"},
-		{"L1_10", "Play With Toys", "ball", "球"},
-		{"L1_11", "Body & Move", "jump", "跳跃"},
-		{"L1_12", "Bedtime Story", "moon", "月亮"},
+		{
+			id: "L1_03", title: "Farm Animals", sentence: "It is a cow.",
+			words: []extraWord{
+				{"V_COW", "cow", "奶牛"},
+				{"V_PIG", "pig", "小猪"},
+				{"V_DUCK", "duck", "小鸭"},
+				{"V_SHEEP", "sheep", "绵羊"},
+			},
+		},
+		{
+			id: "L1_04", title: "Colors Around Us", sentence: "What color is it?",
+			words: []extraWord{
+				{"V_RED", "red", "红色"},
+				{"V_BLUE", "blue", "蓝色"},
+				{"V_YELLOW", "yellow", "黄色"},
+				{"V_GREEN", "green", "绿色"},
+			},
+		},
+		{
+			id: "L1_05", title: "Count With Milo", sentence: "How many?",
+			words: []extraWord{
+				{"V_ONE", "one", "一"},
+				{"V_TWO", "two", "二"},
+				{"V_THREE", "three", "三"},
+				{"V_FOUR", "four", "四"},
+			},
+		},
+		{
+			id: "L1_06", title: "Happy Family", sentence: "This is my mom.",
+			words: []extraWord{
+				{"V_MOM", "mom", "妈妈"},
+				{"V_DAD", "dad", "爸爸"},
+				{"V_SISTER", "sister", "姐姐"},
+				{"V_BROTHER", "brother", "哥哥"},
+			},
+		},
+		{
+			id: "L1_07", title: "Yummy Fruits", sentence: "I like apples.",
+			words: []extraWord{
+				{"V_APPLE", "apple", "苹果"},
+				{"V_BANANA", "banana", "香蕉"},
+				{"V_GRAPE", "grape", "葡萄"},
+				{"V_ORANGE", "orange", "橙子"},
+			},
+		},
+		{
+			id: "L1_08", title: "My Classroom", sentence: "I have a book.",
+			words: []extraWord{
+				{"V_BOOK", "book", "书本"},
+				{"V_PEN", "pen", "钢笔"},
+				{"V_DESK", "desk", "课桌"},
+				{"V_BAG", "bag", "书包"},
+			},
+		},
+		{
+			id: "L1_09", title: "Weather Fun", sentence: "It is sunny.",
+			words: []extraWord{
+				{"V_SUNNY", "sunny", "晴天"},
+				{"V_RAINY", "rainy", "下雨"},
+				{"V_WINDY", "windy", "刮风"},
+				{"V_CLOUDY", "cloudy", "多云"},
+			},
+		},
+		{
+			id: "L1_10", title: "Play With Toys", sentence: "Can I play?",
+			words: []extraWord{
+				{"V_BALL", "ball", "球"},
+				{"V_CAR", "car", "小汽车"},
+				{"V_DOLL", "doll", "洋娃娃"},
+				{"V_KITE", "kite", "风筝"},
+			},
+		},
+		{
+			id: "L1_11", title: "Body & Move", sentence: "Touch your nose.",
+			words: []extraWord{
+				{"V_EYE", "eye", "眼睛"},
+				{"V_EAR", "ear", "耳朵"},
+				{"V_NOSE", "nose", "鼻子"},
+				{"V_HAND", "hand", "小手"},
+			},
+		},
+		{
+			id: "L1_12", title: "Bedtime Story", sentence: "Good night, moon.",
+			words: []extraWord{
+				{"V_MOON", "moon", "月亮"},
+				{"V_STAR", "star", "星星"},
+				{"V_BED", "bed", "小床"},
+				{"V_SLEEP", "sleep", "睡觉"},
+			},
+		},
 	}
 
 	for _, item := range extraLessons {
-		vocabID := "V_" + item.id
+		vocabList := make([]VocabItem, 0, len(item.words))
+		for _, w := range item.words {
+			vocabList = append(vocabList, VocabItem{
+				VocabID:   w.id,
+				Word:      w.word,
+				MeaningZH: w.zh,
+			})
+		}
+		grammarID := "G_" + item.id
+		w0 := item.words[0]
+		w1 := item.words[1]
+
+		wordVTT := fmt.Sprintf("WEBVTT\n\n00:00:00.000 --> 00:00:40.000\nLet's learn: %s (%s)!\n\n00:00:40.000 --> 00:01:20.000\nNext word: %s (%s)!\n", w0.word, w0.zh, w1.word, w1.zh)
+		sentenceVTT := fmt.Sprintf("WEBVTT\n\n00:00:00.000 --> 00:00:30.000\nRepeat after Milo: %s\n", item.sentence)
+
 		schemas = append(schemas, LessonSchemaV1{
 			SchemaVersion:    "1.0",
 			ID:               item.id,
@@ -447,16 +546,51 @@ func DefaultSeedSchemas(ossClient *common.OSSClient) []LessonSchemaV1 {
 				NormalVolume:  0.3,
 				DuckingVolume: 0.08,
 			},
-			VocabList: []VocabItem{
-				{VocabID: vocabID, Word: item.word, MeaningZH: item.zh},
-			},
+			VocabList: vocabList,
 			GrammarPoints: []GrammarPoint{
-				{GrammarID: "G_" + item.id, Pattern: "Look! It is ...", Example: "Look! It is " + item.word + "."},
+				{GrammarID: grammarID, Pattern: item.sentence, Example: item.sentence},
 			},
 			Steps: []LessonStep{
-				{StepIndex: 1, StepID: item.id + "_S1", Type: "warmup_video", Title: "1. 热身歌曲", Duration: 300, ResourceURL: videoURL, AllowSpeed: []float64{0.75, 1.0, 1.25}},
-				{StepIndex: 2, StepID: item.id + "_S2", Type: "vocab_drill", Title: "2. 单词学习", Duration: 300, ResourceURL: wordsVideoURL, AllowSpeed: []float64{0.75, 1.0, 1.25}},
-				{StepIndex: 3, StepID: item.id + "_S3", Type: "story_video_overlay", Title: "3. 句型跟读", Duration: 300, ResourceURL: videoURL, AllowSpeed: []float64{0.75, 1.0, 1.25}},
+				{
+					StepIndex: 1, StepID: item.id + "_S1", Type: "warmup_video", Title: "1. 热身歌曲",
+					Duration: 300, ResourceURL: videoURL, SubtitleVTT: sentenceVTT, AllowSpeed: []float64{0.75, 1.0, 1.25},
+				},
+				{
+					StepIndex: 2, StepID: item.id + "_S2", Type: "vocab_drill", Title: "2. 单词学习",
+					Duration: 300, ResourceURL: wordsVideoURL, SubtitleVTT: wordVTT, AllowSpeed: []float64{0.75, 1.0, 1.25},
+					Interactions: []StepInteraction{
+						{
+							InteractionID: "INT_" + item.id + "_W1", TriggerAtSec: 10, PauseVideo: true,
+							OverlayType: "follow_read", StayTimeoutSec: 25, KnowledgeID: w0.id,
+							TargetText: w0.word, PassScore: 60, StarScore: 85, MaxASRFailBeforeFallback: 2,
+							FallbackChoice: &QuizChoicePayload{
+								QuestionText: fmt.Sprintf("选出「%s」对应的单词：", w0.zh),
+								Options: []ChoiceOption{
+									{ID: "opt_a", Label: fmt.Sprintf("%s (%s)", w0.word, w0.zh), IsCorrect: true},
+									{ID: "opt_b", Label: fmt.Sprintf("%s (%s)", w1.word, w1.zh), IsCorrect: false},
+								},
+							},
+						},
+					},
+				},
+				{
+					StepIndex: 3, StepID: item.id + "_S3", Type: "story_video_overlay", Title: "3. 句型跟读",
+					Duration: 300, ResourceURL: videoURL, SubtitleVTT: sentenceVTT, AllowSpeed: []float64{0.75, 1.0, 1.25},
+					Interactions: []StepInteraction{
+						{
+							InteractionID: "INT_" + item.id + "_S1", TriggerAtSec: 8, PauseVideo: true,
+							OverlayType: "follow_read", StayTimeoutSec: 25, KnowledgeID: grammarID,
+							TargetText: item.sentence, PassScore: 60, StarScore: 85, MaxASRFailBeforeFallback: 2,
+							FallbackChoice: &QuizChoicePayload{
+								QuestionText: "选出本课核心句型：",
+								Options: []ChoiceOption{
+									{ID: "s_a", Label: item.sentence, IsCorrect: true},
+									{ID: "s_b", Label: "Goodbye!", IsCorrect: false},
+								},
+							},
+						},
+					},
+				},
 				{StepIndex: 4, StepID: item.id + "_S4", Type: "ai_dialogue_slot", Title: "4. 情景对话", Duration: 300},
 				{StepIndex: 5, StepID: item.id + "_S5", Type: "wrap_up_game", Title: "5. 游戏复习", Duration: 300},
 			},

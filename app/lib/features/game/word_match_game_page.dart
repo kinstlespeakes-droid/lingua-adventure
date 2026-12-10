@@ -7,32 +7,19 @@ import '../../core/api/api_client.dart';
 import '../../core/storage/homework_storage_service.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
+import '../lesson/l1_curriculum_data.dart';
 import '../lesson/word_speaker.dart';
 
-class _GameWordCard {
-  const _GameWordCard({
-    required this.id,
-    required this.word,
-    required this.zh,
-    required this.emoji,
-    required this.color,
-  });
-
-  final String id;
-  final String word;
-  final String zh;
-  final String emoji;
-  final Color color;
-}
-
-/// Listen-and-match Word Match-3 game using L1_02's 4 core words (<= 180s).
+/// Listen-and-match Word Match-3 game supporting per-lesson L1_01 - L1_12 vocab (<= 180s).
 class WordMatchGamePanel extends ConsumerStatefulWidget {
   const WordMatchGamePanel({
     super.key,
     required this.onBackToLearn,
+    this.initialLessonId = 'L1_02',
   });
 
   final VoidCallback onBackToLearn;
+  final String initialLessonId;
 
   @override
   ConsumerState<WordMatchGamePanel> createState() => _WordMatchGamePanelState();
@@ -46,37 +33,7 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
   static const Color _amberStar = Color(0xFFFFCA28);
   static const Color _inkDark = Color(0xFF2D2318);
 
-  static const List<_GameWordCard> _baseWords = [
-    _GameWordCard(
-      id: 'sun',
-      word: 'sun',
-      zh: '太阳',
-      emoji: '☀️',
-      color: Color(0xFFFFF3E0),
-    ),
-    _GameWordCard(
-      id: 'morning',
-      word: 'morning',
-      zh: '早上',
-      emoji: '🌅',
-      color: Color(0xFFE1F5FE),
-    ),
-    _GameWordCard(
-      id: 'milk',
-      word: 'milk',
-      zh: '牛奶',
-      emoji: '🥛',
-      color: Color(0xFFE8F5E9),
-    ),
-    _GameWordCard(
-      id: 'brush',
-      word: 'brush',
-      zh: '刷牙',
-      emoji: '🪥',
-      color: Color(0xFFF3E5F5),
-    ),
-  ];
-
+  late String _lessonId;
   late List<String> _roundQueue;
   int _queueIndex = 0;
   int _remainingSeconds = _maxDurationSec;
@@ -88,9 +45,12 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
   String? _bannerMessage;
   Timer? _countdownTimer;
 
+  L1LessonCurriculum get _curriculum => L1Curriculum.forLesson(_lessonId);
+
   @override
   void initState() {
     super.initState();
+    _lessonId = widget.initialLessonId;
     _startNewGame(speakFirst: true);
   }
 
@@ -109,21 +69,20 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
             text: word,
           );
       audioUrl = ttsResp['audio_url'] as String?;
-    } catch (_) {
-      // Fallback to deterministic backend static audio URL.
-    }
+    } catch (_) {}
     WordSpeaker.speak(word, characterId: charId, audioUrl: audioUrl);
   }
 
   void _startNewGame({bool speakFirst = false}) {
     _countdownTimer?.cancel();
+    final words = _curriculum.words;
     _roundQueue = [
-      'sun',
-      'morning',
-      'milk',
-      'brush',
-      'sun',
-      'morning',
+      words[0].word,
+      words[1].word,
+      words[2].word,
+      words[3].word,
+      words[0].word,
+      words[1].word,
     ];
     _queueIndex = 0;
     _remainingSeconds = _maxDurationSec;
@@ -132,7 +91,7 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
     _matchStreakForTriple = 0;
     _earnedStars = 0;
     _isFinished = false;
-    _bannerMessage = '听发音，点选对应的单词卡片！';
+    _bannerMessage = '听发音，点选对应的中文卡片！';
 
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || _isFinished) {
@@ -150,10 +109,11 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
     }
   }
 
-  String get _targetWord =>
-      _queueIndex < _roundQueue.length ? _roundQueue[_queueIndex] : 'sun';
+  String get _targetWord => _queueIndex < _roundQueue.length
+      ? _roundQueue[_queueIndex]
+      : _curriculum.words.first.word;
 
-  void _handleCardTap(_GameWordCard card) {
+  void _handleCardTap(L1WordSpec card) {
     if (_isFinished) {
       return;
     }
@@ -217,9 +177,8 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Top Game HUD
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [Color(0xFFAB47BC), Color(0xFF7B1FA2)],
@@ -242,7 +201,41 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      key: const Key('game_lesson_selector'),
+                      value: _lessonId,
+                      dropdownColor: const Color(0xFF7B1FA2),
+                      iconEnabledColor: Colors.white,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      items: [
+                        for (final entry in L1Curriculum.byLessonId.entries)
+                          DropdownMenuItem(
+                            value: entry.key,
+                            child: Text(entry.value.zhTitle),
+                          ),
+                      ],
+                      onChanged: (val) {
+                        if (val != null) {
+                          setState(() => _lessonId = val);
+                          _startNewGame(speakFirst: true);
+                        }
+                      },
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Flexible(
                   child: ElevatedButton.icon(
                     key: const Key('game_speak_target'),
@@ -266,7 +259,7 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 if (_combo >= 2)
                   Container(
                     key: const Key('game_combo_badge'),
@@ -310,7 +303,6 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
             ),
           ),
           const SizedBox(height: 10),
-          // 4 Big Colorful Word Cards Grid
           Expanded(
             child: GridView.count(
               crossAxisCount: 2,
@@ -318,9 +310,9 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
               crossAxisSpacing: 14,
               childAspectRatio: 2.5,
               children: [
-                for (final card in _baseWords)
+                for (final card in _curriculum.words)
                   InkWell(
-                    key: Key('game_card_${card.id}'),
+                    key: Key('game_card_${card.word}'),
                     borderRadius: BorderRadius.circular(24),
                     onTap: () => _handleCardTap(card),
                     child: Container(

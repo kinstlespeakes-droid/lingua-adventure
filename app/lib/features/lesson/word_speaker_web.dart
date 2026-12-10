@@ -13,7 +13,6 @@ extension type _HtmlAudio._(JSObject _) implements JSObject {
   external factory _HtmlAudio(String src);
   external void pause();
   external JSPromise<JSAny?> play();
-  external set currentTime(double value);
 }
 
 extension type _Voice._(JSObject _) implements JSObject {
@@ -24,6 +23,20 @@ extension type _Voice._(JSObject _) implements JSObject {
 bool _loggedVoices = false;
 _HtmlAudio? _activeAudio;
 
+const Set<String> _knownWordWavs = {
+  'sun', 'morning', 'milk', 'brush',
+  'cow', 'pig', 'duck', 'sheep',
+  'red', 'blue', 'yellow', 'green',
+  'one', 'two', 'three', 'four',
+  'mom', 'dad', 'sister', 'brother',
+  'apple', 'banana', 'grape', 'orange',
+  'book', 'pen', 'desk', 'bag',
+  'sunny', 'rainy', 'windy', 'cloudy',
+  'ball', 'car', 'doll', 'kite',
+  'eye', 'ear', 'nose', 'hand',
+  'moon', 'star', 'bed', 'sleep',
+};
+
 void _logBrowserVoicesOnce() {
   if (_loggedVoices) {
     return;
@@ -32,38 +45,35 @@ void _logBrowserVoicesOnce() {
   try {
     final voices = _getVoices().toDart;
     final zhVoices = <String>[];
-    final allVoices = <String>[];
     for (final v in voices) {
       final info = _Voice._(v);
-      final label = '${info.name} (${info.lang})';
-      allVoices.add(label);
       if (info.lang.toLowerCase().contains('zh')) {
-        zhVoices.add(label);
+        zhVoices.add('${info.name} (${info.lang})');
       }
     }
     _consoleLog('[TTS] Browser zh voices: ${zhVoices.join(", ")}');
-    _consoleLog('[TTS] Browser all voices count=${allVoices.length}: ${allVoices.join(", ")}');
-  } catch (_) {
-    // Ignore if speechSynthesis is unavailable.
-  }
+  } catch (_) {}
 }
 
 String _resolveBackendAudioUrl(String text, String characterId) {
   final charId = characterId == 'luna' ? 'luna' : 'milo';
-  final lower = text.trim().toLowerCase();
+  final clean = text.trim().toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
   String filename;
-  if (lower == 'sun' || lower == 'morning' || lower == 'milk' || lower == 'brush') {
-    filename = '$lower.wav';
-  } else if (lower.contains('sun') || lower.contains('太阳')) {
-    filename = 'reply_sun.wav';
-  } else if (lower.contains('morning') || lower.contains('早上')) {
-    filename = 'reply_morning.wav';
-  } else if (lower.contains('milk') || lower.contains('牛奶')) {
-    filename = 'reply_milk.wav';
-  } else if (lower.contains('brush') || lower.contains('刷牙')) {
-    filename = 'reply_brush.wav';
+  if (_knownWordWavs.contains(clean)) {
+    filename = '$clean.wav';
   } else {
-    filename = 'reply_default.wav';
+    final lower = text.toLowerCase();
+    if (lower.contains('sun') || lower.contains('太阳')) {
+      filename = 'reply_sun.wav';
+    } else if (lower.contains('morning') || lower.contains('早上')) {
+      filename = 'reply_morning.wav';
+    } else if (lower.contains('milk') || lower.contains('牛奶')) {
+      filename = 'reply_milk.wav';
+    } else if (lower.contains('brush') || lower.contains('刷牙')) {
+      filename = 'reply_brush.wav';
+    } else {
+      filename = 'reply_default.wav';
+    }
   }
   return '$defaultApiBaseUrl/static/audio/$charId/$filename';
 }
@@ -82,7 +92,5 @@ void speakWordImpl(
     final audio = _HtmlAudio(resolvedUrl);
     _activeAudio = audio;
     audio.play();
-  } catch (_) {
-    // Ignore autoplay restrictions before first user gesture.
-  }
+  } catch (_) {}
 }

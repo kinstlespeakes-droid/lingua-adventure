@@ -58,10 +58,21 @@ func (s *Service) Synthesize(_ context.Context, req SpeakRequest) SpeakResponse 
 	}
 
 	lower := strings.ToLower(strings.TrimSpace(req.Text))
+	cleanWord := strings.Trim(lower, ".,!?;:\"' ")
 	var filename string
-	switch lower {
-	case "sun", "morning", "milk", "brush":
-		filename = lower + ".wav"
+	switch cleanWord {
+	case "sun", "morning", "milk", "brush",
+		"cow", "pig", "duck", "sheep",
+		"red", "blue", "yellow", "green",
+		"one", "two", "three", "four",
+		"mom", "dad", "sister", "brother",
+		"apple", "banana", "grape", "orange",
+		"book", "pen", "desk", "bag",
+		"sunny", "rainy", "windy", "cloudy",
+		"ball", "car", "doll", "kite",
+		"eye", "ear", "nose", "hand",
+		"moon", "star", "bed", "sleep":
+		filename = cleanWord + ".wav"
 	default:
 		switch {
 		case strings.Contains(lower, "sun") || strings.Contains(lower, "太阳"):

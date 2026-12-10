@@ -12,6 +12,7 @@ import '../character/character_provider.dart';
 import 'interaction_overlay.dart';
 import 'lesson_models.dart';
 import 'lesson_provider.dart';
+import 'replay_storage_service.dart';
 import 'vtt_parser.dart';
 import 'word_speaker.dart';
 
@@ -362,6 +363,29 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
       }
       _unitStars += stars;
     });
+  }
+
+  Future<void> _handleReplayCaptured(
+    String targetText,
+    int score,
+    int durationMs,
+  ) async {
+    try {
+      final step = _activeStep;
+      final clip = LocalReplayClip(
+        id: '${widget.lesson.id}_${step.stepId}_${DateTime.now().millisecondsSinceEpoch}',
+        lessonId: widget.lesson.id,
+        lessonTitle: widget.lesson.title,
+        stepTitle: step.title,
+        targetText: targetText,
+        score: score,
+        durationMs: durationMs.clamp(200, 60000),
+        createdAt: DateTime.now().toUtc().toIso8601String(),
+      );
+      await ref.read(replayListProvider.notifier).addClip(clip);
+    } catch (_) {
+      // Never block lesson progression if local storage is unavailable.
+    }
   }
 
   void _triggerManualFollowRead() {
@@ -719,6 +743,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
             onCompleted: _handleInteractionCompleted,
             onScorePronunciation: _scorePronunciationV2,
             onScoreChanged: _handleScoreChanged,
+            onReplayCaptured: _handleReplayCaptured,
           ),
       ],
     );

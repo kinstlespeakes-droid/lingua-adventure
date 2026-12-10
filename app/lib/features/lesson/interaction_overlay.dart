@@ -97,12 +97,15 @@ class InteractionOverlay extends StatefulWidget {
     required this.onCompleted,
     this.onScorePronunciation,
     this.onScoreChanged,
+    this.onReplayCaptured,
   });
 
   final StepInteraction interaction;
   final void Function(String interactionId) onCompleted;
   final ScorePronunciationCallback? onScorePronunciation;
   final void Function(int score, int stars)? onScoreChanged;
+  final void Function(String targetText, int score, int durationMs)?
+      onReplayCaptured;
 
   @override
   State<InteractionOverlay> createState() => _InteractionOverlayState();
@@ -214,6 +217,15 @@ class _InteractionOverlayState extends State<InteractionOverlay> {
       _wordFeedback = result.wordFeedback;
     });
     widget.onScoreChanged?.call(result.score, result.stars);
+    try {
+      widget.onReplayCaptured?.call(
+        widget.interaction.targetText,
+        result.score,
+        elapsedMs,
+      );
+    } catch (_) {
+      // Never block follow-read scoring if local replay storage fails.
+    }
 
     if (result.passed && result.score >= widget.interaction.passScore) {
       setState(() {

@@ -8,6 +8,8 @@ import '../../features/home/home_page.dart';
 import '../../features/homework/homework_page.dart';
 import '../../features/lesson/lesson_list_page.dart';
 import '../../features/lesson/lesson_player_page.dart';
+import '../../features/parent/parent_report_page.dart';
+import '../../features/replay/replay_page.dart';
 
 /// Application GoRouter with JWT route guard backed by SecureStorage.
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -58,6 +60,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => DialoguePage(
           lessonId: state.uri.queryParameters['lesson_id'] ?? 'L1_02',
         ),
+      ),
+      GoRoute(
+        path: '/replays',
+        builder: (context, state) => const ReplayListPage(),
+      ),
+      GoRoute(
+        path: '/parent-report',
+        builder: (context, state) => const ParentReportPage(),
       ),
     ],
   );

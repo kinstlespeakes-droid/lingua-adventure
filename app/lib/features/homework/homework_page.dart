@@ -6,16 +6,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/storage/homework_storage_service.dart';
+import '../character/character_provider.dart';
 import '../lesson/interaction_overlay.dart';
+import '../lesson/l1_curriculum_data.dart';
 import '../lesson/word_speaker.dart';
 
-/// Kid-friendly 3-question homework page for L1_02 (Milo's Morning).
+/// Kid-friendly 3-question homework page supporting any L1_01 - L1_12 lesson.
 class HomeworkPage extends ConsumerStatefulWidget {
   const HomeworkPage({
     super.key,
+    this.lessonId = 'L1_02',
     this.onScoreSpeech,
   });
 
+  final String lessonId;
   final ScoreSpeechCallback? onScoreSpeech;
 
   @override
@@ -31,6 +35,7 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
   static const Color _amberStar = Color(0xFFFFCA28);
   static const Color _inkDark = Color(0xFF2D2318);
 
+  late String _activeLessonId;
   int _questionIndex = 0; // 0, 1, 2; 3 = summary
   bool _showWrongBook = false;
   int _correctCount = 0;
@@ -38,7 +43,6 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
   String? _feedback;
   bool _questionAnswered = false;
 
-  // Follow-read state for Q2 ("morning")
   bool _isRecording = false;
   bool _isScoring = false;
   DateTime? _recordStart;
@@ -46,10 +50,16 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
   int _recordingMs = 0;
   int? _q2Score;
 
+  L1LessonCurriculum get _curriculum => L1Curriculum.forLesson(_activeLessonId);
+
   @override
   void initState() {
     super.initState();
-    WordSpeaker.speak('sun');
+    _activeLessonId = widget.lessonId;
+    WordSpeaker.speak(
+      _curriculum.words.first.word,
+      characterId: ref.read(characterProvider).idString,
+    );
   }
 
   @override
@@ -100,7 +110,7 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
       _isRecording = true;
       _recordStart = DateTime.now();
       _recordingMs = 0;
-      _feedback = '正在录音，请大声读出 morning...';
+      _feedback = '正在录音，请大声跟读...';
     });
     _recordTicker = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (!mounted || _recordStart == null) {
@@ -127,7 +137,8 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
       _feedback = '正在评分...';
     });
 
-    final result = await _evaluateFollowRead('morning', elapsedMs);
+    final targetWord = _curriculum.words[1].word;
+    final result = await _evaluateFollowRead(targetWord, elapsedMs);
     if (!mounted) {
       return;
     }
@@ -139,13 +150,13 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
       _questionAnswered = true;
       if (passed) {
         _correctCount++;
-        _feedback = '${result.score}分 · ${result.feedback}';
+        _feedback = '${result.score}分（Mock 演示分）· ${result.feedback}';
       } else {
         _wrongItems.add(
           WrongQuestionItem(
-            questionTitle: '跟读单词：morning',
+            questionTitle: '跟读单词：${_curriculum.words[1].zh}',
             yourAnswer: '发音得分 ${result.score} 分',
-            correctAnswer: 'morning (>=60 分通过)',
+            correctAnswer: '$targetWord (>=60 分通过)',
           ),
         );
         _feedback = '${result.score}分（低于 60 分），已记入错题本！';
@@ -182,7 +193,7 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
         );
       }
       return const SpeechScoreResult(
-        score: 90,
+        score: 89,
         stars: 3,
         passed: true,
         feedback: '太棒了！发音很清晰！',
@@ -202,6 +213,7 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
       ref.read(homeworkStateProvider.notifier).completeHomework(
             score: finalScore,
             wrongItems: List<WrongQuestionItem>.from(_wrongItems),
+            lessonId: _activeLessonId,
           );
       setState(() {
         _questionIndex = 3;
@@ -211,8 +223,11 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
     }
   }
 
-  void _restartHomework() {
+  void _restartHomework({String? nextLessonId}) {
     setState(() {
+      if (nextLessonId != null) {
+        _activeLessonId = nextLessonId;
+      }
       _questionIndex = 0;
       _showWrongBook = false;
       _correctCount = 0;
@@ -221,7 +236,10 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
       _questionAnswered = false;
       _q2Score = null;
     });
-    WordSpeaker.speak('sun');
+    WordSpeaker.speak(
+      _curriculum.words.first.word,
+      characterId: ref.read(characterProvider).idString,
+    );
   }
 
   @override
@@ -247,15 +265,42 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
             }
           },
         ),
-        title: const Text(
-          '今日冒险作业 · 清晨单词',
-          style: TextStyle(
-            fontSize: 24,
+        title: Text(
+          '今日冒险作业 · ${_curriculum.zhTitle}',
+          style: const TextStyle(
+            fontSize: 22,
             fontWeight: FontWeight.w900,
             color: _inkDark,
           ),
         ),
         actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                key: const Key('homework_lesson_selector'),
+                value: _activeLessonId,
+                items: [
+                  for (final entry in L1Curriculum.byLessonId.entries)
+                    DropdownMenuItem(
+                      value: entry.key,
+                      child: Text(
+                        entry.value.zhTitle,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                ],
+                onChanged: (val) {
+                  if (val != null) {
+                    _restartHomework(nextLessonId: val);
+                  }
+                },
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: OutlinedButton.icon(
@@ -299,7 +344,6 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Top Progress Bar
         Row(
           children: [
             Text(
@@ -354,12 +398,8 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
   }
 
   Widget _buildQuestion1ListenPick() {
-    const options = [
-      (id: 'sun', emoji: '☀️', label: '太阳', isCorrect: true, color: Color(0xFFFFF3E0)),
-      (id: 'milk', emoji: '🥛', label: '牛奶', isCorrect: false, color: Color(0xFFE1F5FE)),
-      (id: 'brush', emoji: '🪥', label: '牙刷', isCorrect: false, color: Color(0xFFE8F5E9)),
-      (id: 'morning', emoji: '🌅', label: '早上', isCorrect: false, color: Color(0xFFF3E5F5)),
-    ];
+    final targetWord = _curriculum.words.first;
+    final charId = ref.watch(characterProvider).idString;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -386,7 +426,8 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
-              onPressed: () => WordSpeaker.speak('sun'),
+              onPressed: () =>
+                  WordSpeaker.speak(targetWord.word, characterId: charId),
               icon: const Icon(Icons.volume_up_rounded, size: 26),
               label: const Text(
                 '听发音',
@@ -404,15 +445,15 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
           crossAxisSpacing: 14,
           childAspectRatio: 2.8,
           children: [
-            for (final opt in options)
+            for (final opt in _curriculum.words)
               InkWell(
-                key: Key('q1_opt_${opt.id}'),
+                key: Key('q1_opt_${opt.word}'),
                 borderRadius: BorderRadius.circular(22),
                 onTap: () => _submitChoiceQuestion(
-                  questionTitle: '听音选图：sun',
-                  selectedLabel: opt.label,
-                  correctLabel: '☀️ 太阳',
-                  isCorrect: opt.isCorrect,
+                  questionTitle: '听音选图：${targetWord.zh}',
+                  selectedLabel: opt.zh,
+                  correctLabel: '${targetWord.emoji} ${targetWord.zh}',
+                  isCorrect: opt.word == targetWord.word,
                 ),
                 child: Container(
                   decoration: BoxDecoration(
@@ -426,7 +467,7 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
                       Text(opt.emoji, style: const TextStyle(fontSize: 38)),
                       const SizedBox(width: 14),
                       Text(
-                        opt.label,
+                        opt.zh,
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
@@ -456,15 +497,18 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
   }
 
   Widget _buildQuestion2FollowRead() {
+    final target = _curriculum.words[1];
+    final charId = ref.watch(characterProvider).idString;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         const Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            '2. 跟读评分：按住大麦克风大声读出单词（60 分以上过关）！',
+            '2. 跟读评分：按住大麦克风大声读出单词（60 分以上过关，当前为 Mock 演示评分）！',
             style: TextStyle(
-              fontSize: 24,
+              fontSize: 22,
               fontWeight: FontWeight.w900,
               color: _inkDark,
             ),
@@ -481,9 +525,9 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'morning',
-                style: TextStyle(
+              Text(
+                target.word,
+                style: const TextStyle(
                   fontSize: 34,
                   fontWeight: FontWeight.w900,
                   color: _inkDark,
@@ -492,7 +536,8 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
               const SizedBox(width: 16),
               IconButton(
                 icon: const Icon(Icons.volume_up_rounded, size: 32, color: _blueMain),
-                onPressed: () => WordSpeaker.speak('morning'),
+                onPressed: () =>
+                    WordSpeaker.speak(target.word, characterId: charId),
               ),
             ],
           ),
@@ -559,15 +604,15 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
   }
 
   Widget _buildQuestion3Spelling() {
-    const letters = ['u', 'a', 'o', 'e'];
+    final targetWord = _curriculum.words.first;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Align(
+        Align(
           alignment: Alignment.centerLeft,
           child: Text(
-            '3. 拼写填空：选出正确字母，补全“太阳”的英文单词！',
-            style: TextStyle(
+            '3. 拼写填空：选出正确字母，补全「${targetWord.zh}」的英文单词！',
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w900,
               color: _inkDark,
@@ -581,9 +626,9 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
             color: const Color(0xFFE1F5FE),
             borderRadius: BorderRadius.circular(24),
           ),
-          child: const Text(
-            '☀️   s  _  n',
-            style: TextStyle(
+          child: Text(
+            '${targetWord.emoji}   ${_curriculum.spellingTemplate}',
+            style: const TextStyle(
               fontSize: 38,
               fontWeight: FontWeight.w900,
               letterSpacing: 4,
@@ -596,7 +641,7 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
           spacing: 18,
           runSpacing: 14,
           children: [
-            for (final letter in letters)
+            for (final letter in _curriculum.spellingChoices)
               ElevatedButton(
                 key: Key('q3_letter_$letter'),
                 style: ElevatedButton.styleFrom(
@@ -611,10 +656,10 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
                   ),
                 ),
                 onPressed: () => _submitChoiceQuestion(
-                  questionTitle: '拼写填空：s _ n',
+                  questionTitle: '拼写填空：${_curriculum.spellingTemplate}',
                   selectedLabel: letter,
-                  correctLabel: 'u (sun)',
-                  isCorrect: letter == 'u',
+                  correctLabel: _curriculum.spellingMissingLetter,
+                  isCorrect: letter == _curriculum.spellingMissingLetter,
                 ),
                 child: Text(
                   letter,
@@ -726,7 +771,7 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
                         borderRadius: BorderRadius.circular(22),
                       ),
                     ),
-                    onPressed: _restartHomework,
+                    onPressed: () => _restartHomework(),
                     child: const Text(
                       '再做一遍',
                       style: TextStyle(

@@ -198,6 +198,22 @@ class _HomePageState extends ConsumerState<HomePage> {
         title: '我的星星成就',
         subtitle: '当前已收集 ⭐ $totalStars 颗冒险星星，继续上课赢取更多奖励吧！',
         accent: _purpleMain,
+        secondaryAction: ElevatedButton.icon(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: _blueMain,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+          ),
+          onPressed: () => context.push('/replays'),
+          icon: const Icon(Icons.mic),
+          label: const Text(
+            '🎙️ 我的跟读回放',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+        ),
       );
     }
     if (_selectedTab == 3) {
@@ -941,6 +957,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     required String title,
     required String subtitle,
     required Color accent,
+    Widget? secondaryAction,
   }) {
     return Center(
       child: Container(
@@ -975,6 +992,10 @@ class _HomePageState extends ConsumerState<HomePage> {
               ),
             ),
             const SizedBox(height: 20),
+            if (secondaryAction != null) ...[
+              secondaryAction,
+              const SizedBox(height: 12),
+            ],
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: accent,
@@ -1181,6 +1202,17 @@ class _HomePageState extends ConsumerState<HomePage> {
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
                 child: const Text('返回', style: TextStyle(fontSize: 18)),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _blueMain,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  context.push('/parent-report');
+                },
+                child: const Text('📊 查看学习报告', style: TextStyle(fontSize: 18)),
               ),
               ElevatedButton(
                 key: const Key('logout_button'),

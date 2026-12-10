@@ -12,7 +12,10 @@ import 'package:lingua_adventure_app/features/homework/homework_page.dart';
 import 'package:lingua_adventure_app/features/lesson/interaction_overlay.dart';
 import 'package:lingua_adventure_app/features/lesson/lesson_models.dart';
 import 'package:lingua_adventure_app/features/lesson/lesson_player_page.dart';
+import 'package:lingua_adventure_app/features/lesson/replay_storage_service.dart';
 import 'package:lingua_adventure_app/features/lesson/vtt_parser.dart';
+import 'package:lingua_adventure_app/features/parent/parent_report_page.dart';
+import 'package:lingua_adventure_app/features/replay/replay_page.dart';
 import 'package:lingua_adventure_app/main.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,6 +84,21 @@ class _FakeCharacterStorage implements CharacterStorage {
   @override
   Future<void> saveSelected(CharacterId id) async {
     _id = id;
+  }
+}
+
+class _FakeReplayStorage implements ReplayStorage {
+  _FakeReplayStorage([List<LocalReplayClip>? initial])
+      : _clips = List<LocalReplayClip>.from(initial ?? const []);
+
+  List<LocalReplayClip> _clips;
+
+  @override
+  List<LocalReplayClip> loadClips() => List<LocalReplayClip>.from(_clips);
+
+  @override
+  Future<void> saveClips(List<LocalReplayClip> clips) async {
+    _clips = List<LocalReplayClip>.from(clips);
   }
 }
 
@@ -561,7 +579,7 @@ Milo waves his hand.
     expect(find.text('听发音'), findsOneWidget);
     expect(find.text('太阳'), findsOneWidget);
     expect(find.text('牛奶'), findsOneWidget);
-    expect(find.text('牙刷'), findsOneWidget);
+    expect(find.text('刷牙'), findsOneWidget);
     expect(find.text('早上'), findsOneWidget);
     expect(find.textContaining('sun'), findsNothing);
     expect(find.textContaining('milk'), findsNothing);
@@ -746,5 +764,95 @@ Milo waves his hand.
 
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('login_button')), findsOneWidget);
+  });
+
+  testWidgets('ReplayListPage lists local clips, deletes clip, and has no upload/share',
+      (tester) async {
+    final fakeReplay = _FakeReplayStorage(const [
+      LocalReplayClip(
+        id: 'clip_1',
+        lessonId: 'L1_03',
+        lessonTitle: 'Farm Animals',
+        stepTitle: '句型跟读',
+        targetText: 'cow',
+        score: 86,
+        durationMs: 1200,
+        createdAt: '2026-12-10T10:00:00Z',
+      ),
+    ]);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          replayStorageProvider.overrideWithValue(fakeReplay),
+          characterStorageProvider.overrideWithValue(_FakeCharacterStorage()),
+        ],
+        child: const MaterialApp(home: ReplayListPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Farm Animals'), findsOneWidget);
+    expect(find.textContaining('cow'), findsOneWidget);
+    expect(find.textContaining('上传'), findsNothing);
+    expect(find.textContaining('分享'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('delete_replay_clip_1')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('还没有本地跟读回放哦'), findsOneWidget);
+  });
+
+  testWidgets('ParentReportPage shows consistent stars and only shows pronunciation when recorded',
+      (tester) async {
+    final fakeTokens = _FakeTokenStorage(valid: true);
+    final fakeHw = _FakeHomeworkStorage();
+    await fakeHw.saveState(
+      const HomeworkState(
+        completedCount: 3,
+        totalCount: 3,
+        lastScore: 100,
+        earnedStars: 5,
+        totalStars: 20,
+        starsRewarded: true,
+        wrongItems: [],
+        completedLessonIds: ['L1_02'],
+      ),
+    );
+    final fakeProgress = _FakeProgressStorage();
+    await fakeProgress.saveProgress(
+      'L1_01',
+      LessonProgressData(
+        currentStep: 5,
+        playSeconds: 600,
+        completedInteractions: const [],
+        status: 'completed',
+        updatedAt: DateTime.now().toUtc().toIso8601String(),
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(fakeTokens),
+          apiClientProvider.overrideWithValue(
+            _FakeApiClient(tokenStorage: fakeTokens),
+          ),
+          progressStorageProvider.overrideWithValue(fakeProgress),
+          homeworkStorageProvider.overrideWithValue(fakeHw),
+          replayStorageProvider.overrideWithValue(_FakeReplayStorage()),
+        ],
+        child: const MaterialApp(home: ParentReportPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('⭐ 20 颗'), findsOneWidget);
+    expect(find.text('1 / 12 节'), findsOneWidget);
+    expect(find.text('1 节'), findsWidgets);
+    expect(find.text('100 分'), findsOneWidget);
+    expect(find.text('0 题'), findsOneWidget);
+    // No pronunciation records yet -> section must not be shown
+    expect(find.text('🎤 发音跟读记录'), findsNothing);
   });
 }

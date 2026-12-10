@@ -44,6 +44,7 @@ class HomeworkState {
     required this.totalStars,
     required this.starsRewarded,
     required this.wrongItems,
+    this.completedLessonIds = const [],
   });
 
   factory HomeworkState.initial() => const HomeworkState(
@@ -54,10 +55,13 @@ class HomeworkState {
         totalStars: defaultInitialStars,
         starsRewarded: false,
         wrongItems: [],
+        completedLessonIds: [],
       );
 
   factory HomeworkState.fromJson(Map<String, dynamic> json) {
     final rawWrong = json['wrong_items'] as List<dynamic>? ?? const [];
+    final rawLessons =
+        json['completed_lesson_ids'] as List<dynamic>? ?? const [];
     return HomeworkState(
       completedCount: json['completed_count'] as int? ?? 0,
       totalCount: json['total_count'] as int? ?? 3,
@@ -69,6 +73,7 @@ class HomeworkState {
           .whereType<Map<String, dynamic>>()
           .map(WrongQuestionItem.fromJson)
           .toList(),
+      completedLessonIds: rawLessons.map((e) => e.toString()).toList(),
     );
   }
 
@@ -80,6 +85,7 @@ class HomeworkState {
         'total_stars': totalStars,
         'stars_rewarded': starsRewarded,
         'wrong_items': wrongItems.map((e) => e.toJson()).toList(),
+        'completed_lesson_ids': completedLessonIds,
       };
 
   bool get isAllCompleted => completedCount >= totalCount;
@@ -91,6 +97,7 @@ class HomeworkState {
   final int totalStars;
   final bool starsRewarded;
   final List<WrongQuestionItem> wrongItems;
+  final List<String> completedLessonIds;
 }
 
 abstract class HomeworkStorage {
@@ -138,10 +145,15 @@ class HomeworkNotifier extends StateNotifier<HomeworkState> {
   Future<void> completeHomework({
     required int score,
     required List<WrongQuestionItem> wrongItems,
+    String lessonId = 'L1_02',
   }) async {
     final firstTime = !state.starsRewarded;
     final nextTotalStars =
         firstTime ? state.totalStars + homeworkRewardStars : state.totalStars;
+    final updatedLessons = {
+      ...state.completedLessonIds,
+      lessonId,
+    }.toList();
 
     final next = HomeworkState(
       completedCount: 3,
@@ -151,6 +163,7 @@ class HomeworkNotifier extends StateNotifier<HomeworkState> {
       totalStars: nextTotalStars,
       starsRewarded: true,
       wrongItems: wrongItems,
+      completedLessonIds: updatedLessons,
     );
     await _storage.saveState(next);
     state = next;
@@ -175,6 +188,7 @@ class HomeworkNotifier extends StateNotifier<HomeworkState> {
       totalStars: nextTotalStars,
       starsRewarded: state.starsRewarded,
       wrongItems: state.wrongItems,
+      completedLessonIds: state.completedLessonIds,
     );
     await _storage.saveState(next);
     state = next;

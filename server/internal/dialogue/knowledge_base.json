@@ -4,7 +4,11 @@
       "default_word": "cat",
       "entries": [
         {
-          "keywords": ["cat", "小猫", "猫"],
+          "keywords": [
+            "cat",
+            "小猫",
+            "猫"
+          ],
           "milo_variants": [
             "Roar! A cat is a cute furry friend! 小猫会喵喵叫，真可爱！",
             "Roar! Look! It is a little cat! 快看，这是一只可爱的小猫！",
@@ -17,7 +21,11 @@
           ]
         },
         {
-          "keywords": ["dog", "小狗", "狗"],
+          "keywords": [
+            "dog",
+            "小狗",
+            "狗"
+          ],
           "milo_variants": [
             "Roar! A dog says woof woof and loves to run! 小狗最喜欢汪汪叫着跑啦！",
             "Roar! Look at that happy dog! 快看那只开心的小狗，一起念 dog！"
@@ -28,7 +36,12 @@
           ]
         },
         {
-          "keywords": ["hello", "hi", "milo", "你好"],
+          "keywords": [
+            "hello",
+            "hi",
+            "milo",
+            "你好"
+          ],
           "milo_variants": [
             "Roar! Hello! I am Milo the lion! 你好呀，我是活力小狮子 Milo！",
             "Roar! Hi there, little explorer! 嗨，小探险家，今天一起大声说英语吧！"
@@ -39,7 +52,11 @@
           ]
         },
         {
-          "keywords": ["it is a", "what is this", "句型"],
+          "keywords": [
+            "it is a",
+            "what is this",
+            "句型"
+          ],
           "milo_variants": [
             "Roar! Say 'It is a cat!' when you point to a cat! 指着小猫大声说 It is a cat 吧！",
             "Roar! Use 'It is a ...' to introduce your favorite animal! 用 It is a ... 来介绍小动物吧！"
@@ -55,7 +72,10 @@
       "default_word": "sun",
       "entries": [
         {
-          "keywords": ["sun", "太阳"],
+          "keywords": [
+            "sun",
+            "太阳"
+          ],
           "milo_variants": [
             "Roar! The sun is bright and warm! 太阳公公每天早上照亮我们哦！",
             "Roar! Look up at the golden sun! 抬头看看金灿灿的太阳，跟我大声念 sun！",
@@ -68,7 +88,12 @@
           ]
         },
         {
-          "keywords": ["morning", "good morning", "早上", "清晨"],
+          "keywords": [
+            "morning",
+            "good morning",
+            "早上",
+            "清晨"
+          ],
           "milo_variants": [
             "Roar! Good morning! Let's jump up and say hi! 早上好，元气满满开始今天吧！",
             "Roar! Morning is the best time to learn! 清晨精力最棒，大声念一遍 morning！"
@@ -79,7 +104,10 @@
           ]
         },
         {
-          "keywords": ["milk", "牛奶"],
+          "keywords": [
+            "milk",
+            "牛奶"
+          ],
           "milo_variants": [
             "Roar! I drink yummy milk every morning! 我每天早上都要喝香甜的牛奶！",
             "Roar! Milk makes little lions strong! 喝牛奶让小狮子变得强壮，大声念 milk！"
@@ -90,7 +118,10 @@
           ]
         },
         {
-          "keywords": ["brush", "刷牙"],
+          "keywords": [
+            "brush",
+            "刷牙"
+          ],
           "milo_variants": [
             "Roar! Brush, brush, brush my teeth! 早上起来要记得刷牙哦！",
             "Roar! Clean teeth shine bright! 刷完牙牙齿亮晶晶，大声念 brush！"
@@ -98,6 +129,836 @@
           "luna_variants": [
             "Meow~ 'Brush' means 刷牙。早晚认真 brush，牙齿白白亮亮~",
             "Meow~ Brush gently every morning! 每天早上轻轻刷牙，一起读 brush~"
+          ]
+        }
+      ]
+    },
+    "L1_03": {
+      "default_word": "cow",
+      "entries": [
+        {
+          "keywords": [
+            "cow",
+            "奶牛"
+          ],
+          "milo_variants": [
+            "Roar! 'Cow' means 奶牛! 跟我大声念出 cow 吧！",
+            "Roar! Look! It is cow! 快看，这就是 奶牛，一起活力读 cow！",
+            "Roar! Say 'cow' loudly with Milo! 和小狮子 Milo 一起念 cow！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Cow' means 奶牛. cow 就是奶牛，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'cow' softly together! 跟着温柔的 Luna 一起念 cow~",
+            "Meow~ Good job asking about 'cow'! 真棒，cow 的意思是奶牛哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "pig",
+            "小猪"
+          ],
+          "milo_variants": [
+            "Roar! 'Pig' means 小猪! 跟我大声念出 pig 吧！",
+            "Roar! Look! It is pig! 快看，这就是 小猪，一起活力读 pig！",
+            "Roar! Say 'pig' loudly with Milo! 和小狮子 Milo 一起念 pig！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Pig' means 小猪. pig 就是小猪，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'pig' softly together! 跟着温柔的 Luna 一起念 pig~",
+            "Meow~ Good job asking about 'pig'! 真棒，pig 的意思是小猪哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "duck",
+            "小鸭"
+          ],
+          "milo_variants": [
+            "Roar! 'Duck' means 小鸭! 跟我大声念出 duck 吧！",
+            "Roar! Look! It is duck! 快看，这就是 小鸭，一起活力读 duck！",
+            "Roar! Say 'duck' loudly with Milo! 和小狮子 Milo 一起念 duck！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Duck' means 小鸭. duck 就是小鸭，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'duck' softly together! 跟着温柔的 Luna 一起念 duck~",
+            "Meow~ Good job asking about 'duck'! 真棒，duck 的意思是小鸭哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "sheep",
+            "绵羊"
+          ],
+          "milo_variants": [
+            "Roar! 'Sheep' means 绵羊! 跟我大声念出 sheep 吧！",
+            "Roar! Look! It is sheep! 快看，这就是 绵羊，一起活力读 sheep！",
+            "Roar! Say 'sheep' loudly with Milo! 和小狮子 Milo 一起念 sheep！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Sheep' means 绵羊. sheep 就是绵羊，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'sheep' softly together! 跟着温柔的 Luna 一起念 sheep~",
+            "Meow~ Good job asking about 'sheep'! 真棒，sheep 的意思是绵羊哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "it is a cow",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'It is a cow.' with big energy! 用满满元气说出 It is a cow.！",
+            "Roar! Try 'It is a cow.' right now! 现在就跟 Milo 一起说 It is a cow.！"
+          ],
+          "luna_variants": [
+            "Meow~ 'It is a cow.' is today's key sentence. 今天的核心句型是 It is a cow.，跟我读一遍~",
+            "Meow~ Speak 'It is a cow.' clearly and gently! 清晰温柔地说出 It is a cow. 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_04": {
+      "default_word": "red",
+      "entries": [
+        {
+          "keywords": [
+            "red",
+            "红色"
+          ],
+          "milo_variants": [
+            "Roar! 'Red' means 红色! 跟我大声念出 red 吧！",
+            "Roar! Look! It is red! 快看，这就是 红色，一起活力读 red！",
+            "Roar! Say 'red' loudly with Milo! 和小狮子 Milo 一起念 red！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Red' means 红色. red 就是红色，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'red' softly together! 跟着温柔的 Luna 一起念 red~",
+            "Meow~ Good job asking about 'red'! 真棒，red 的意思是红色哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "blue",
+            "蓝色"
+          ],
+          "milo_variants": [
+            "Roar! 'Blue' means 蓝色! 跟我大声念出 blue 吧！",
+            "Roar! Look! It is blue! 快看，这就是 蓝色，一起活力读 blue！",
+            "Roar! Say 'blue' loudly with Milo! 和小狮子 Milo 一起念 blue！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Blue' means 蓝色. blue 就是蓝色，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'blue' softly together! 跟着温柔的 Luna 一起念 blue~",
+            "Meow~ Good job asking about 'blue'! 真棒，blue 的意思是蓝色哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "yellow",
+            "黄色"
+          ],
+          "milo_variants": [
+            "Roar! 'Yellow' means 黄色! 跟我大声念出 yellow 吧！",
+            "Roar! Look! It is yellow! 快看，这就是 黄色，一起活力读 yellow！",
+            "Roar! Say 'yellow' loudly with Milo! 和小狮子 Milo 一起念 yellow！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Yellow' means 黄色. yellow 就是黄色，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'yellow' softly together! 跟着温柔的 Luna 一起念 yellow~",
+            "Meow~ Good job asking about 'yellow'! 真棒，yellow 的意思是黄色哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "green",
+            "绿色"
+          ],
+          "milo_variants": [
+            "Roar! 'Green' means 绿色! 跟我大声念出 green 吧！",
+            "Roar! Look! It is green! 快看，这就是 绿色，一起活力读 green！",
+            "Roar! Say 'green' loudly with Milo! 和小狮子 Milo 一起念 green！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Green' means 绿色. green 就是绿色，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'green' softly together! 跟着温柔的 Luna 一起念 green~",
+            "Meow~ Good job asking about 'green'! 真棒，green 的意思是绿色哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "what color is it",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'What color is it?' with big energy! 用满满元气说出 What color is it?！",
+            "Roar! Try 'What color is it?' right now! 现在就跟 Milo 一起说 What color is it?！"
+          ],
+          "luna_variants": [
+            "Meow~ 'What color is it?' is today's key sentence. 今天的核心句型是 What color is it?，跟我读一遍~",
+            "Meow~ Speak 'What color is it?' clearly and gently! 清晰温柔地说出 What color is it? 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_05": {
+      "default_word": "one",
+      "entries": [
+        {
+          "keywords": [
+            "one",
+            "一"
+          ],
+          "milo_variants": [
+            "Roar! 'One' means 一! 跟我大声念出 one 吧！",
+            "Roar! Look! It is one! 快看，这就是 一，一起活力读 one！",
+            "Roar! Say 'one' loudly with Milo! 和小狮子 Milo 一起念 one！"
+          ],
+          "luna_variants": [
+            "Meow~ 'One' means 一. one 就是一，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'one' softly together! 跟着温柔的 Luna 一起念 one~",
+            "Meow~ Good job asking about 'one'! 真棒，one 的意思是一哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "two",
+            "二"
+          ],
+          "milo_variants": [
+            "Roar! 'Two' means 二! 跟我大声念出 two 吧！",
+            "Roar! Look! It is two! 快看，这就是 二，一起活力读 two！",
+            "Roar! Say 'two' loudly with Milo! 和小狮子 Milo 一起念 two！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Two' means 二. two 就是二，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'two' softly together! 跟着温柔的 Luna 一起念 two~",
+            "Meow~ Good job asking about 'two'! 真棒，two 的意思是二哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "three",
+            "三"
+          ],
+          "milo_variants": [
+            "Roar! 'Three' means 三! 跟我大声念出 three 吧！",
+            "Roar! Look! It is three! 快看，这就是 三，一起活力读 three！",
+            "Roar! Say 'three' loudly with Milo! 和小狮子 Milo 一起念 three！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Three' means 三. three 就是三，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'three' softly together! 跟着温柔的 Luna 一起念 three~",
+            "Meow~ Good job asking about 'three'! 真棒，three 的意思是三哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "four",
+            "四"
+          ],
+          "milo_variants": [
+            "Roar! 'Four' means 四! 跟我大声念出 four 吧！",
+            "Roar! Look! It is four! 快看，这就是 四，一起活力读 four！",
+            "Roar! Say 'four' loudly with Milo! 和小狮子 Milo 一起念 four！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Four' means 四. four 就是四，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'four' softly together! 跟着温柔的 Luna 一起念 four~",
+            "Meow~ Good job asking about 'four'! 真棒，four 的意思是四哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "how many",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'How many?' with big energy! 用满满元气说出 How many?！",
+            "Roar! Try 'How many?' right now! 现在就跟 Milo 一起说 How many?！"
+          ],
+          "luna_variants": [
+            "Meow~ 'How many?' is today's key sentence. 今天的核心句型是 How many?，跟我读一遍~",
+            "Meow~ Speak 'How many?' clearly and gently! 清晰温柔地说出 How many? 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_06": {
+      "default_word": "mom",
+      "entries": [
+        {
+          "keywords": [
+            "mom",
+            "妈妈"
+          ],
+          "milo_variants": [
+            "Roar! 'Mom' means 妈妈! 跟我大声念出 mom 吧！",
+            "Roar! Look! It is mom! 快看，这就是 妈妈，一起活力读 mom！",
+            "Roar! Say 'mom' loudly with Milo! 和小狮子 Milo 一起念 mom！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Mom' means 妈妈. mom 就是妈妈，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'mom' softly together! 跟着温柔的 Luna 一起念 mom~",
+            "Meow~ Good job asking about 'mom'! 真棒，mom 的意思是妈妈哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "dad",
+            "爸爸"
+          ],
+          "milo_variants": [
+            "Roar! 'Dad' means 爸爸! 跟我大声念出 dad 吧！",
+            "Roar! Look! It is dad! 快看，这就是 爸爸，一起活力读 dad！",
+            "Roar! Say 'dad' loudly with Milo! 和小狮子 Milo 一起念 dad！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Dad' means 爸爸. dad 就是爸爸，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'dad' softly together! 跟着温柔的 Luna 一起念 dad~",
+            "Meow~ Good job asking about 'dad'! 真棒，dad 的意思是爸爸哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "sister",
+            "姐姐"
+          ],
+          "milo_variants": [
+            "Roar! 'Sister' means 姐姐! 跟我大声念出 sister 吧！",
+            "Roar! Look! It is sister! 快看，这就是 姐姐，一起活力读 sister！",
+            "Roar! Say 'sister' loudly with Milo! 和小狮子 Milo 一起念 sister！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Sister' means 姐姐. sister 就是姐姐，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'sister' softly together! 跟着温柔的 Luna 一起念 sister~",
+            "Meow~ Good job asking about 'sister'! 真棒，sister 的意思是姐姐哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "brother",
+            "哥哥"
+          ],
+          "milo_variants": [
+            "Roar! 'Brother' means 哥哥! 跟我大声念出 brother 吧！",
+            "Roar! Look! It is brother! 快看，这就是 哥哥，一起活力读 brother！",
+            "Roar! Say 'brother' loudly with Milo! 和小狮子 Milo 一起念 brother！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Brother' means 哥哥. brother 就是哥哥，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'brother' softly together! 跟着温柔的 Luna 一起念 brother~",
+            "Meow~ Good job asking about 'brother'! 真棒，brother 的意思是哥哥哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "this is my mom",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'This is my mom.' with big energy! 用满满元气说出 This is my mom.！",
+            "Roar! Try 'This is my mom.' right now! 现在就跟 Milo 一起说 This is my mom.！"
+          ],
+          "luna_variants": [
+            "Meow~ 'This is my mom.' is today's key sentence. 今天的核心句型是 This is my mom.，跟我读一遍~",
+            "Meow~ Speak 'This is my mom.' clearly and gently! 清晰温柔地说出 This is my mom. 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_07": {
+      "default_word": "apple",
+      "entries": [
+        {
+          "keywords": [
+            "apple",
+            "苹果"
+          ],
+          "milo_variants": [
+            "Roar! 'Apple' means 苹果! 跟我大声念出 apple 吧！",
+            "Roar! Look! It is apple! 快看，这就是 苹果，一起活力读 apple！",
+            "Roar! Say 'apple' loudly with Milo! 和小狮子 Milo 一起念 apple！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Apple' means 苹果. apple 就是苹果，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'apple' softly together! 跟着温柔的 Luna 一起念 apple~",
+            "Meow~ Good job asking about 'apple'! 真棒，apple 的意思是苹果哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "banana",
+            "香蕉"
+          ],
+          "milo_variants": [
+            "Roar! 'Banana' means 香蕉! 跟我大声念出 banana 吧！",
+            "Roar! Look! It is banana! 快看，这就是 香蕉，一起活力读 banana！",
+            "Roar! Say 'banana' loudly with Milo! 和小狮子 Milo 一起念 banana！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Banana' means 香蕉. banana 就是香蕉，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'banana' softly together! 跟着温柔的 Luna 一起念 banana~",
+            "Meow~ Good job asking about 'banana'! 真棒，banana 的意思是香蕉哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "grape",
+            "葡萄"
+          ],
+          "milo_variants": [
+            "Roar! 'Grape' means 葡萄! 跟我大声念出 grape 吧！",
+            "Roar! Look! It is grape! 快看，这就是 葡萄，一起活力读 grape！",
+            "Roar! Say 'grape' loudly with Milo! 和小狮子 Milo 一起念 grape！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Grape' means 葡萄. grape 就是葡萄，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'grape' softly together! 跟着温柔的 Luna 一起念 grape~",
+            "Meow~ Good job asking about 'grape'! 真棒，grape 的意思是葡萄哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "orange",
+            "橙子"
+          ],
+          "milo_variants": [
+            "Roar! 'Orange' means 橙子! 跟我大声念出 orange 吧！",
+            "Roar! Look! It is orange! 快看，这就是 橙子，一起活力读 orange！",
+            "Roar! Say 'orange' loudly with Milo! 和小狮子 Milo 一起念 orange！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Orange' means 橙子. orange 就是橙子，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'orange' softly together! 跟着温柔的 Luna 一起念 orange~",
+            "Meow~ Good job asking about 'orange'! 真棒，orange 的意思是橙子哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "i like apples",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'I like apples.' with big energy! 用满满元气说出 I like apples.！",
+            "Roar! Try 'I like apples.' right now! 现在就跟 Milo 一起说 I like apples.！"
+          ],
+          "luna_variants": [
+            "Meow~ 'I like apples.' is today's key sentence. 今天的核心句型是 I like apples.，跟我读一遍~",
+            "Meow~ Speak 'I like apples.' clearly and gently! 清晰温柔地说出 I like apples. 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_08": {
+      "default_word": "book",
+      "entries": [
+        {
+          "keywords": [
+            "book",
+            "书本"
+          ],
+          "milo_variants": [
+            "Roar! 'Book' means 书本! 跟我大声念出 book 吧！",
+            "Roar! Look! It is book! 快看，这就是 书本，一起活力读 book！",
+            "Roar! Say 'book' loudly with Milo! 和小狮子 Milo 一起念 book！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Book' means 书本. book 就是书本，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'book' softly together! 跟着温柔的 Luna 一起念 book~",
+            "Meow~ Good job asking about 'book'! 真棒，book 的意思是书本哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "pen",
+            "钢笔"
+          ],
+          "milo_variants": [
+            "Roar! 'Pen' means 钢笔! 跟我大声念出 pen 吧！",
+            "Roar! Look! It is pen! 快看，这就是 钢笔，一起活力读 pen！",
+            "Roar! Say 'pen' loudly with Milo! 和小狮子 Milo 一起念 pen！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Pen' means 钢笔. pen 就是钢笔，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'pen' softly together! 跟着温柔的 Luna 一起念 pen~",
+            "Meow~ Good job asking about 'pen'! 真棒，pen 的意思是钢笔哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "desk",
+            "课桌"
+          ],
+          "milo_variants": [
+            "Roar! 'Desk' means 课桌! 跟我大声念出 desk 吧！",
+            "Roar! Look! It is desk! 快看，这就是 课桌，一起活力读 desk！",
+            "Roar! Say 'desk' loudly with Milo! 和小狮子 Milo 一起念 desk！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Desk' means 课桌. desk 就是课桌，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'desk' softly together! 跟着温柔的 Luna 一起念 desk~",
+            "Meow~ Good job asking about 'desk'! 真棒，desk 的意思是课桌哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "bag",
+            "书包"
+          ],
+          "milo_variants": [
+            "Roar! 'Bag' means 书包! 跟我大声念出 bag 吧！",
+            "Roar! Look! It is bag! 快看，这就是 书包，一起活力读 bag！",
+            "Roar! Say 'bag' loudly with Milo! 和小狮子 Milo 一起念 bag！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Bag' means 书包. bag 就是书包，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'bag' softly together! 跟着温柔的 Luna 一起念 bag~",
+            "Meow~ Good job asking about 'bag'! 真棒，bag 的意思是书包哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "i have a book",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'I have a book.' with big energy! 用满满元气说出 I have a book.！",
+            "Roar! Try 'I have a book.' right now! 现在就跟 Milo 一起说 I have a book.！"
+          ],
+          "luna_variants": [
+            "Meow~ 'I have a book.' is today's key sentence. 今天的核心句型是 I have a book.，跟我读一遍~",
+            "Meow~ Speak 'I have a book.' clearly and gently! 清晰温柔地说出 I have a book. 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_09": {
+      "default_word": "sunny",
+      "entries": [
+        {
+          "keywords": [
+            "sunny",
+            "晴天"
+          ],
+          "milo_variants": [
+            "Roar! 'Sunny' means 晴天! 跟我大声念出 sunny 吧！",
+            "Roar! Look! It is sunny! 快看，这就是 晴天，一起活力读 sunny！",
+            "Roar! Say 'sunny' loudly with Milo! 和小狮子 Milo 一起念 sunny！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Sunny' means 晴天. sunny 就是晴天，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'sunny' softly together! 跟着温柔的 Luna 一起念 sunny~",
+            "Meow~ Good job asking about 'sunny'! 真棒，sunny 的意思是晴天哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "rainy",
+            "下雨"
+          ],
+          "milo_variants": [
+            "Roar! 'Rainy' means 下雨! 跟我大声念出 rainy 吧！",
+            "Roar! Look! It is rainy! 快看，这就是 下雨，一起活力读 rainy！",
+            "Roar! Say 'rainy' loudly with Milo! 和小狮子 Milo 一起念 rainy！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Rainy' means 下雨. rainy 就是下雨，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'rainy' softly together! 跟着温柔的 Luna 一起念 rainy~",
+            "Meow~ Good job asking about 'rainy'! 真棒，rainy 的意思是下雨哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "windy",
+            "刮风"
+          ],
+          "milo_variants": [
+            "Roar! 'Windy' means 刮风! 跟我大声念出 windy 吧！",
+            "Roar! Look! It is windy! 快看，这就是 刮风，一起活力读 windy！",
+            "Roar! Say 'windy' loudly with Milo! 和小狮子 Milo 一起念 windy！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Windy' means 刮风. windy 就是刮风，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'windy' softly together! 跟着温柔的 Luna 一起念 windy~",
+            "Meow~ Good job asking about 'windy'! 真棒，windy 的意思是刮风哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "cloudy",
+            "多云"
+          ],
+          "milo_variants": [
+            "Roar! 'Cloudy' means 多云! 跟我大声念出 cloudy 吧！",
+            "Roar! Look! It is cloudy! 快看，这就是 多云，一起活力读 cloudy！",
+            "Roar! Say 'cloudy' loudly with Milo! 和小狮子 Milo 一起念 cloudy！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Cloudy' means 多云. cloudy 就是多云，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'cloudy' softly together! 跟着温柔的 Luna 一起念 cloudy~",
+            "Meow~ Good job asking about 'cloudy'! 真棒，cloudy 的意思是多云哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "it is sunny",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'It is sunny.' with big energy! 用满满元气说出 It is sunny.！",
+            "Roar! Try 'It is sunny.' right now! 现在就跟 Milo 一起说 It is sunny.！"
+          ],
+          "luna_variants": [
+            "Meow~ 'It is sunny.' is today's key sentence. 今天的核心句型是 It is sunny.，跟我读一遍~",
+            "Meow~ Speak 'It is sunny.' clearly and gently! 清晰温柔地说出 It is sunny. 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_10": {
+      "default_word": "ball",
+      "entries": [
+        {
+          "keywords": [
+            "ball",
+            "球"
+          ],
+          "milo_variants": [
+            "Roar! 'Ball' means 球! 跟我大声念出 ball 吧！",
+            "Roar! Look! It is ball! 快看，这就是 球，一起活力读 ball！",
+            "Roar! Say 'ball' loudly with Milo! 和小狮子 Milo 一起念 ball！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Ball' means 球. ball 就是球，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'ball' softly together! 跟着温柔的 Luna 一起念 ball~",
+            "Meow~ Good job asking about 'ball'! 真棒，ball 的意思是球哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "car",
+            "小汽车"
+          ],
+          "milo_variants": [
+            "Roar! 'Car' means 小汽车! 跟我大声念出 car 吧！",
+            "Roar! Look! It is car! 快看，这就是 小汽车，一起活力读 car！",
+            "Roar! Say 'car' loudly with Milo! 和小狮子 Milo 一起念 car！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Car' means 小汽车. car 就是小汽车，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'car' softly together! 跟着温柔的 Luna 一起念 car~",
+            "Meow~ Good job asking about 'car'! 真棒，car 的意思是小汽车哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "doll",
+            "洋娃娃"
+          ],
+          "milo_variants": [
+            "Roar! 'Doll' means 洋娃娃! 跟我大声念出 doll 吧！",
+            "Roar! Look! It is doll! 快看，这就是 洋娃娃，一起活力读 doll！",
+            "Roar! Say 'doll' loudly with Milo! 和小狮子 Milo 一起念 doll！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Doll' means 洋娃娃. doll 就是洋娃娃，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'doll' softly together! 跟着温柔的 Luna 一起念 doll~",
+            "Meow~ Good job asking about 'doll'! 真棒，doll 的意思是洋娃娃哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "kite",
+            "风筝"
+          ],
+          "milo_variants": [
+            "Roar! 'Kite' means 风筝! 跟我大声念出 kite 吧！",
+            "Roar! Look! It is kite! 快看，这就是 风筝，一起活力读 kite！",
+            "Roar! Say 'kite' loudly with Milo! 和小狮子 Milo 一起念 kite！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Kite' means 风筝. kite 就是风筝，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'kite' softly together! 跟着温柔的 Luna 一起念 kite~",
+            "Meow~ Good job asking about 'kite'! 真棒，kite 的意思是风筝哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "can i play",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'Can I play?' with big energy! 用满满元气说出 Can I play?！",
+            "Roar! Try 'Can I play?' right now! 现在就跟 Milo 一起说 Can I play?！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Can I play?' is today's key sentence. 今天的核心句型是 Can I play?，跟我读一遍~",
+            "Meow~ Speak 'Can I play?' clearly and gently! 清晰温柔地说出 Can I play? 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_11": {
+      "default_word": "eye",
+      "entries": [
+        {
+          "keywords": [
+            "eye",
+            "眼睛"
+          ],
+          "milo_variants": [
+            "Roar! 'Eye' means 眼睛! 跟我大声念出 eye 吧！",
+            "Roar! Look! It is eye! 快看，这就是 眼睛，一起活力读 eye！",
+            "Roar! Say 'eye' loudly with Milo! 和小狮子 Milo 一起念 eye！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Eye' means 眼睛. eye 就是眼睛，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'eye' softly together! 跟着温柔的 Luna 一起念 eye~",
+            "Meow~ Good job asking about 'eye'! 真棒，eye 的意思是眼睛哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "ear",
+            "耳朵"
+          ],
+          "milo_variants": [
+            "Roar! 'Ear' means 耳朵! 跟我大声念出 ear 吧！",
+            "Roar! Look! It is ear! 快看，这就是 耳朵，一起活力读 ear！",
+            "Roar! Say 'ear' loudly with Milo! 和小狮子 Milo 一起念 ear！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Ear' means 耳朵. ear 就是耳朵，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'ear' softly together! 跟着温柔的 Luna 一起念 ear~",
+            "Meow~ Good job asking about 'ear'! 真棒，ear 的意思是耳朵哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "nose",
+            "鼻子"
+          ],
+          "milo_variants": [
+            "Roar! 'Nose' means 鼻子! 跟我大声念出 nose 吧！",
+            "Roar! Look! It is nose! 快看，这就是 鼻子，一起活力读 nose！",
+            "Roar! Say 'nose' loudly with Milo! 和小狮子 Milo 一起念 nose！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Nose' means 鼻子. nose 就是鼻子，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'nose' softly together! 跟着温柔的 Luna 一起念 nose~",
+            "Meow~ Good job asking about 'nose'! 真棒，nose 的意思是鼻子哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "hand",
+            "小手"
+          ],
+          "milo_variants": [
+            "Roar! 'Hand' means 小手! 跟我大声念出 hand 吧！",
+            "Roar! Look! It is hand! 快看，这就是 小手，一起活力读 hand！",
+            "Roar! Say 'hand' loudly with Milo! 和小狮子 Milo 一起念 hand！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Hand' means 小手. hand 就是小手，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'hand' softly together! 跟着温柔的 Luna 一起念 hand~",
+            "Meow~ Good job asking about 'hand'! 真棒，hand 的意思是小手哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "touch your nose",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'Touch your nose.' with big energy! 用满满元气说出 Touch your nose.！",
+            "Roar! Try 'Touch your nose.' right now! 现在就跟 Milo 一起说 Touch your nose.！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Touch your nose.' is today's key sentence. 今天的核心句型是 Touch your nose.，跟我读一遍~",
+            "Meow~ Speak 'Touch your nose.' clearly and gently! 清晰温柔地说出 Touch your nose. 吧~"
+          ]
+        }
+      ]
+    },
+    "L1_12": {
+      "default_word": "moon",
+      "entries": [
+        {
+          "keywords": [
+            "moon",
+            "月亮"
+          ],
+          "milo_variants": [
+            "Roar! 'Moon' means 月亮! 跟我大声念出 moon 吧！",
+            "Roar! Look! It is moon! 快看，这就是 月亮，一起活力读 moon！",
+            "Roar! Say 'moon' loudly with Milo! 和小狮子 Milo 一起念 moon！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Moon' means 月亮. moon 就是月亮，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'moon' softly together! 跟着温柔的 Luna 一起念 moon~",
+            "Meow~ Good job asking about 'moon'! 真棒，moon 的意思是月亮哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "star",
+            "星星"
+          ],
+          "milo_variants": [
+            "Roar! 'Star' means 星星! 跟我大声念出 star 吧！",
+            "Roar! Look! It is star! 快看，这就是 星星，一起活力读 star！",
+            "Roar! Say 'star' loudly with Milo! 和小狮子 Milo 一起念 star！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Star' means 星星. star 就是星星，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'star' softly together! 跟着温柔的 Luna 一起念 star~",
+            "Meow~ Good job asking about 'star'! 真棒，star 的意思是星星哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "bed",
+            "小床"
+          ],
+          "milo_variants": [
+            "Roar! 'Bed' means 小床! 跟我大声念出 bed 吧！",
+            "Roar! Look! It is bed! 快看，这就是 小床，一起活力读 bed！",
+            "Roar! Say 'bed' loudly with Milo! 和小狮子 Milo 一起念 bed！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Bed' means 小床. bed 就是小床，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'bed' softly together! 跟着温柔的 Luna 一起念 bed~",
+            "Meow~ Good job asking about 'bed'! 真棒，bed 的意思是小床哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "sleep",
+            "睡觉"
+          ],
+          "milo_variants": [
+            "Roar! 'Sleep' means 睡觉! 跟我大声念出 sleep 吧！",
+            "Roar! Look! It is sleep! 快看，这就是 睡觉，一起活力读 sleep！",
+            "Roar! Say 'sleep' loudly with Milo! 和小狮子 Milo 一起念 sleep！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Sleep' means 睡觉. sleep 就是睡觉，跟 Luna 轻声读一遍吧~",
+            "Meow~ Let's say 'sleep' softly together! 跟着温柔的 Luna 一起念 sleep~",
+            "Meow~ Good job asking about 'sleep'! 真棒，sleep 的意思是睡觉哦~"
+          ]
+        },
+        {
+          "keywords": [
+            "good night, moon",
+            "句型"
+          ],
+          "milo_variants": [
+            "Roar! Say 'Good night, moon.' with big energy! 用满满元气说出 Good night, moon.！",
+            "Roar! Try 'Good night, moon.' right now! 现在就跟 Milo 一起说 Good night, moon.！"
+          ],
+          "luna_variants": [
+            "Meow~ 'Good night, moon.' is today's key sentence. 今天的核心句型是 Good night, moon.，跟我读一遍~",
+            "Meow~ Speak 'Good night, moon.' clearly and gently! 清晰温柔地说出 Good night, moon. 吧~"
           ]
         }
       ]

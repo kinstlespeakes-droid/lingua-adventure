@@ -58,4 +58,56 @@ func TestDialogueGuardrailPullsBackOffTopic(t *testing.T) {
 	if !strings.Contains(resp.AIText, "outside our class") || !strings.Contains(resp.AIText, "sun") {
 		t.Fatalf("expected guardrail pull-back to sun, got: %q", resp.AIText)
 	}
+
+	// Verify Chinese off-topic game question also triggers guardrail and pulls back to current lesson word
+	respGame := svc.Reply(context.Background(), ChatRequest{
+		LessonID:    "L1_02",
+		CharacterID: "luna",
+		Text:        "你最喜欢玩什么游戏？",
+	})
+	if !strings.Contains(respGame.AIText, "outside our class") || !strings.Contains(respGame.AIText, "sun") {
+		t.Fatalf("expected game off-topic pull-back to sun, got: %q", respGame.AIText)
+	}
+
+	respL107 := svc.Reply(context.Background(), ChatRequest{
+		LessonID:    "L1_07",
+		CharacterID: "milo",
+		Text:        "你最喜欢玩什么游戏？",
+	})
+	if !strings.Contains(respL107.AIText, "outside our class") || !strings.Contains(respL107.AIText, "apple") {
+		t.Fatalf("expected L1_07 off-topic pull-back to apple, got: %q", respL107.AIText)
+	}
+}
+
+func TestDialogueSprint3LessonsAndVariants(t *testing.T) {
+	svc, err := NewService()
+	if err != nil {
+		t.Fatalf("NewService() error: %v", err)
+	}
+
+	r1 := svc.Reply(context.Background(), ChatRequest{
+		LessonID:    "L1_03",
+		CharacterID: "milo",
+		Text:        "What is cow?",
+	})
+	r2 := svc.Reply(context.Background(), ChatRequest{
+		LessonID:    "L1_03",
+		CharacterID: "luna",
+		Text:        "What is cow?",
+	})
+	if !strings.Contains(r1.AIText, "Roar!") || (!strings.Contains(r1.AIText, "cow") && !strings.Contains(r1.AIText, "奶牛")) {
+		t.Fatalf("expected milo cow reply, got %q", r1.AIText)
+	}
+	if !strings.Contains(r2.AIText, "Meow~") || (!strings.Contains(r2.AIText, "cow") && !strings.Contains(r2.AIText, "奶牛")) {
+		t.Fatalf("expected luna cow reply, got %q", r2.AIText)
+	}
+
+	rApple := svc.Reply(context.Background(), ChatRequest{
+		LessonID:    "L1_07",
+		CharacterID: "luna",
+		Text:        "apple",
+	})
+	if !strings.Contains(rApple.AIText, "Meow~") || (!strings.Contains(rApple.AIText, "apple") && !strings.Contains(rApple.AIText, "苹果")) {
+		t.Fatalf("expected luna apple reply, got %q", rApple.AIText)
+	}
 }

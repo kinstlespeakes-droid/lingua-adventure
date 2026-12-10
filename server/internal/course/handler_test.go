@@ -163,3 +163,45 @@ func TestListLevelsGetLessonAndProgressUpsert(t *testing.T) {
 		t.Fatalf("expected persisted completed_interactions, got %v", detail2.Progress.CompletedInteractions)
 	}
 }
+
+func TestAllSprint3LessonsHaveFullStepsAndWords(t *testing.T) {
+	ossClient := common.NewOSSClient(common.OSSConfig{})
+	seeds, err := DefaultSeedLessons(ossClient)
+	if err != nil {
+		t.Fatalf("DefaultSeedLessons() error: %v", err)
+	}
+	if len(seeds) != 12 {
+		t.Fatalf("expected 12 lessons, got %d", len(seeds))
+	}
+
+	expectedTitles := map[string]string{
+		"L1_03": "Farm Animals",
+		"L1_04": "Colors Around Us",
+		"L1_05": "Count With Milo",
+		"L1_06": "Happy Family",
+		"L1_07": "Yummy Fruits",
+		"L1_08": "My Classroom",
+		"L1_09": "Weather Fun",
+		"L1_10": "Play With Toys",
+		"L1_11": "Body & Move",
+		"L1_12": "Bedtime Story",
+	}
+
+	for _, l := range seeds {
+		if wantTitle, ok := expectedTitles[l.ID]; ok {
+			if l.Title != wantTitle {
+				t.Fatalf("%s title = %q, want %q", l.ID, l.Title, wantTitle)
+			}
+		}
+		var schema LessonSchemaV1
+		if err := json.Unmarshal([]byte(l.StepsJSON), &schema); err != nil {
+			t.Fatalf("unmarshal %s steps_json: %v", l.ID, err)
+		}
+		if len(schema.Steps) != 5 {
+			t.Fatalf("%s expected 5 steps, got %d", l.ID, len(schema.Steps))
+		}
+		if l.ID != "L1_01" && len(schema.VocabList) < 4 {
+			t.Fatalf("%s expected >= 4 vocab words, got %d", l.ID, len(schema.VocabList))
+		}
+	}
+}
