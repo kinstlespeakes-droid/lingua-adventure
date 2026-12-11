@@ -1,5 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Greyed-out, non-interactive sample sticker shown when the child owns none yet.
+class SampleStickerChip extends StatelessWidget {
+  const SampleStickerChip({super.key, required this.item});
+
+  final ShelfItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: 0.45,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF5F5F5),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFBDBDBD)),
+        ),
+        child: Text(
+          '${item.emoji} ${item.name} \u00b7 \u793a\u4f8b',
+          style: const TextStyle(fontSize: 15, color: Color(0xFF616161)),
+        ),
+      ),
+    );
+  }
+}
+
 class ShelfItem {
   const ShelfItem({
     required this.id,

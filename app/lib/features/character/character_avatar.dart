@@ -4,7 +4,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/storage/star_ledger_service.dart';
+import '../lesson/word_speaker.dart';
 import 'character_provider.dart';
+
+/// Small speaker "试听" button: plays the teacher's pre-recorded backend wav
+/// (same /static/audio/<id>/<word>.wav used after unlocking). Free, no unlock.
+class TeacherPreviewButton extends StatelessWidget {
+  const TeacherPreviewButton({super.key, required this.meta});
+
+  final CharacterMeta meta;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      key: Key('preview_voice_${meta.idString}'),
+      style: TextButton.styleFrom(
+        foregroundColor: meta.accentColor,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+      ),
+      onPressed: () => WordSpeaker.speak(
+        meta.sampleWord,
+        characterId: meta.idString,
+      ),
+      icon: const Icon(Icons.volume_up_rounded, size: 22),
+      label: const Text('试听', style: TextStyle(fontSize: 15)),
+    );
+  }
+}
 
 /// Vector CustomPainter avatar supporting all 6 teachers (Milo, Luna, Bruno, Ollie, Ruby, Mia) with 3 moods.
 class CharacterAvatar extends StatelessWidget {
@@ -65,6 +91,7 @@ class CharacterToggleSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final charState = ref.watch(characterProvider);
     final ledger = ref.watch(starLedgerProvider);
+    final testUnlockAll = ref.watch(parentTestUnlockAllProvider);
     final isMilo = charState.selected == CharacterId.milo;
     final isLuna = charState.selected == CharacterId.luna;
 
@@ -106,7 +133,12 @@ class CharacterToggleSwitch extends ConsumerWidget {
                 : '🐾 全部6位',
             active: !isMilo && !isLuna,
             activeColor: charState.meta.accentColor,
-            onTap: () => _showAllTeachersDialog(context, ref, ledger.unlockedItems),
+            onTap: () => _showAllTeachersDialog(
+              context,
+              ref,
+              ledger.unlockedItems,
+              testUnlockAll,
+            ),
           ),
         ],
       ),
@@ -117,6 +149,7 @@ class CharacterToggleSwitch extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     List<String> unlockedItems,
+    bool testUnlockAll,
   ) {
     return showDialog<void>(
       context: context,
@@ -134,9 +167,14 @@ class CharacterToggleSwitch extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: characterRoster.values.map((meta) {
-                final unlocked = meta.unlockStars == 0 ||
-                    unlockedItems.contains(meta.idString);
+                final unlocked = isTeacherUsable(
+                  meta,
+                  unlockedItems,
+                  testUnlockAll: testUnlockAll,
+                );
+                final isPaidTeacher = meta.unlockStars > 0;
                 return ListTile(
+                  key: Key('teacher_row_${meta.idString}'),
                   leading: CharacterAvatar(character: meta.id, size: 44),
                   title: Text(
                     '${meta.name} ${meta.animalZh} (${meta.personalityZh})',
@@ -151,9 +189,19 @@ class CharacterToggleSwitch extends ConsumerWidget {
                         : '🔒 需要 ${meta.unlockStars} 颗星解锁（去星星专区解锁）',
                     style: const TextStyle(fontSize: 15),
                   ),
-                  trailing: unlocked
-                      ? const Icon(Icons.check_circle, color: Color(0xFF66BB6A))
-                      : const Icon(Icons.lock, color: Color(0xFF9E9E9E)),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isPaidTeacher)
+                        TeacherPreviewButton(meta: meta),
+                      unlocked
+                          ? const Icon(
+                              Icons.check_circle,
+                              color: Color(0xFF66BB6A),
+                            )
+                          : const Icon(Icons.lock, color: Color(0xFF9E9E9E)),
+                    ],
+                  ),
                   onTap: unlocked
                       ? () {
                           ref

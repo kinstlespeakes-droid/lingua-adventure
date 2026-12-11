@@ -1,8 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/storage/star_ledger_service.dart';
-import '../album/word_album_service.dart';
 import '../character/character_provider.dart';
 import 'star_zone_catalog.dart';
 
@@ -38,11 +39,23 @@ class _DrawingPageState extends ConsumerState<DrawingPage> {
 
   static const _colors = [
     Color(0xFFFF7043),
-    Color(0xFF29B6F6),
-    Color(0xFF66BB6A),
+    Color(0xFFE53935),
     Color(0xFFFFCA28),
+    Color(0xFF66BB6A),
+    Color(0xFF26A69A),
+    Color(0xFF29B6F6),
+    Color(0xFF3949AB),
     Color(0xFFAB47BC),
+    Color(0xFFEC407A),
     Color(0xFF2D2318),
+  ];
+
+  /// Deduplicated L1_02 word stickers (one card per word).
+  static const _wordStickers = [
+    (word: 'sun', emoji: '☀️'),
+    (word: 'morning', emoji: '🌅'),
+    (word: 'milk', emoji: '🥛'),
+    (word: 'brush', emoji: '🪥'),
   ];
 
   void _saveArtwork() {
@@ -68,7 +81,6 @@ class _DrawingPageState extends ConsumerState<DrawingPage> {
   @override
   Widget build(BuildContext context) {
     final ledger = ref.watch(starLedgerProvider);
-    final album = ref.watch(wordAlbumProvider);
     final ownedStickers = starZoneShelfItems
         .where((i) => i.category == 'sticker' && ledger.unlockedItems.contains(i.id))
         .toList();
@@ -154,6 +166,9 @@ class _DrawingPageState extends ConsumerState<DrawingPage> {
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
+                                CustomPaint(
+                                  painter: _SunTracePainter(),
+                                ),
                                 CustomPaint(
                                   painter: _CanvasPainter(strokes: _strokes),
                                 ),
@@ -303,15 +318,18 @@ class _DrawingPageState extends ConsumerState<DrawingPage> {
                               },
                             ),
                           ),
-                          ...album.collectedWords.take(6).map((key) {
-                            final word = key.split(':').last;
+                          ..._wordStickers.map((s) {
                             return ActionChip(
-                              label: Text('📖 $word'),
+                              key: Key('drawing_sticker_${s.word}'),
+                              label: Text(
+                                '${s.emoji} ${s.word}',
+                                style: const TextStyle(fontSize: 16),
+                              ),
                               onPressed: () {
                                 setState(() {
                                   _badges.add(
                                     _PlacedBadge(
-                                      label: word,
+                                      label: '${s.emoji} ${s.word}',
                                       offset: Offset(
                                         50.0 + (_badges.length * 42) % 220,
                                         60.0 + (_badges.length * 34) % 180,
@@ -359,6 +377,56 @@ class _DrawingPageState extends ConsumerState<DrawingPage> {
       ),
     );
   }
+}
+
+class _SunTracePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final dashed = Paint()
+      ..color = const Color(0xFFFFE082)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4;
+    final center = Offset(w * 0.5, h * 0.36);
+    final r = h * 0.14;
+    canvas.drawCircle(center, r, dashed);
+    for (var i = 0; i < 12; i++) {
+      final a = i * 3.14159 / 6;
+      final dir = Offset(_cos(a), _sin(a));
+      canvas.drawLine(center + dir * (r + 10), center + dir * (r + 34), dashed);
+    }
+    final tp = TextPainter(
+      text: TextSpan(
+        text: 'sun',
+        style: TextStyle(
+          fontSize: h * 0.26,
+          fontWeight: FontWeight.w900,
+          letterSpacing: 12,
+          foreground: Paint()
+            ..color = const Color(0xFFBDBDBD)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset((w - tp.width) / 2, h * 0.58));
+    final hint = TextPainter(
+      text: const TextSpan(
+        text: '描红底稿 · 沿着虚线画太阳、写 sun',
+        style: TextStyle(fontSize: 15, color: Color(0xFFBDBDBD)),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    hint.paint(canvas, const Offset(14, 10));
+  }
+
+  static double _cos(double a) => math.cos(a);
+  static double _sin(double a) => math.sin(a);
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _CanvasPainter extends CustomPainter {

@@ -56,10 +56,18 @@ void _logBrowserVoicesOnce() {
 }
 
 String _resolveBackendAudioUrl(String text, String characterId) {
-  final charId = characterId == 'luna' ? 'luna' : 'milo';
+  const supported = {'milo', 'luna', 'bruno', 'ollie', 'ruby', 'mia'};
+  final charId = supported.contains(characterId) ? characterId : 'milo';
+  // Bruno / Ollie / Ruby / Mia only ship 9 wavs (4 L1_02 words + 5 replies),
+  // matching server/internal/tts/service.go so preview == post-unlock voice.
+  final isNew4 = charId != 'milo' && charId != 'luna';
   final clean = text.trim().toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
   String filename;
-  if (_knownWordWavs.contains(clean)) {
+  if (isNew4 && const {'sun', 'morning', 'milk', 'brush'}.contains(clean)) {
+    filename = '$clean.wav';
+  } else if (isNew4 && _knownWordWavs.contains(clean)) {
+    filename = 'reply_default.wav';
+  } else if (_knownWordWavs.contains(clean)) {
     filename = '$clean.wav';
   } else {
     final lower = text.toLowerCase();

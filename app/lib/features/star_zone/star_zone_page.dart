@@ -18,6 +18,7 @@ class StarZonePage extends ConsumerWidget {
     final balance = ref.watch(homeworkStateProvider).totalStars;
     final ledger = ref.watch(starLedgerProvider);
     final activeChar = ref.watch(characterProvider);
+    final testUnlockAll = ref.watch(parentTestUnlockAllProvider);
 
     final unlockableChars = characterRoster.values
         .where((m) => m.unlockStars > 0)
@@ -170,7 +171,12 @@ class StarZonePage extends ConsumerWidget {
               spacing: 14,
               runSpacing: 14,
               children: unlockableChars.map((meta) {
-                final unlocked = ledger.unlockedItems.contains(meta.idString);
+                final bought = ledger.unlockedItems.contains(meta.idString);
+                final unlocked = isTeacherUsable(
+                  meta,
+                  ledger.unlockedItems,
+                  testUnlockAll: testUnlockAll,
+                );
                 final isCurrent = activeChar.selected == meta.id;
                 final diff = (meta.unlockStars - balance).clamp(0, 999);
 
@@ -226,7 +232,20 @@ class StarZonePage extends ConsumerWidget {
                           color: Color(0xFF5D4037),
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      TeacherPreviewButton(meta: meta),
+                      if (unlocked && !bought)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 6),
+                          child: Text(
+                            '🧪 家长测试开关临时解锁（未扣星）',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF8E24AA),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: 4),
                       if (unlocked)
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(

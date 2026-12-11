@@ -925,6 +925,10 @@ Milo waves his hand.
 
   testWidgets('StarZonePage shows balance and unlocks Bruno when stars >= 30',
       (tester) async {
+    tester.view.physicalSize = const Size(1280, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final fakeTokens = _FakeTokenStorage(valid: true);
     final fakeHw = _FakeHomeworkStorage();
     await fakeHw.saveState(
@@ -969,6 +973,72 @@ Milo waves his hand.
     expect(fakeHw.loadState().totalStars, 0);
     expect(fakeLedger.loadState().unlockedItems.contains('bruno'), isTrue);
     expect(fakeLedger.loadState().todaySpent, 30);
+  });
+
+  testWidgets('Locked teachers have free voice preview and parent test switch unlocks without spending stars',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 2000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final fakeTokens = _FakeTokenStorage(valid: true);
+    final fakeHw = _FakeHomeworkStorage();
+    await fakeHw.saveState(
+      const HomeworkState(
+        completedCount: 3,
+        totalCount: 3,
+        lastScore: 100,
+        earnedStars: 5,
+        totalStars: 27,
+        starsRewarded: true,
+        wrongItems: [],
+        completedLessonIds: ['L1_02'],
+      ),
+    );
+    final fakeLedger = _FakeStarLedgerStorage();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(fakeTokens),
+          apiClientProvider.overrideWithValue(
+            _FakeApiClient(tokenStorage: fakeTokens),
+          ),
+          homeworkStorageProvider.overrideWithValue(fakeHw),
+          characterStorageProvider.overrideWithValue(_FakeCharacterStorage()),
+          starLedgerStorageProvider.overrideWithValue(fakeLedger),
+        ],
+        child: const MaterialApp(home: StarZonePage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final id in ['bruno', 'ruby', 'ollie', 'mia']) {
+      expect(find.byKey(Key('preview_voice_$id')), findsOneWidget);
+    }
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('preview_voice_bruno')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('preview_voice_bruno')));
+    await tester.pumpAndSettle();
+    expect(fakeHw.loadState().totalStars, 27);
+    expect(fakeLedger.loadState().unlockedItems.contains('bruno'), isFalse);
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(StarZonePage)),
+    );
+    await container.read(parentTestUnlockAllProvider.notifier).setEnabled(true);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('buy_char_bruno')), findsNothing);
+    expect(fakeHw.loadState().totalStars, 27);
+    expect(fakeLedger.loadState().entries, isEmpty);
+
+    await container.read(parentTestUnlockAllProvider.notifier).setEnabled(false);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('buy_char_bruno')), findsOneWidget);
+    expect(fakeHw.loadState().totalStars, 27);
   });
 
   testWidgets('WordAlbumPage lights up completed lesson cards and flips on tap',

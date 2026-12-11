@@ -57,11 +57,11 @@ class _CastlePageState extends ConsumerState<CastlePage> {
     }
 
     final blocks = [
-      (label: '🧱 城墙', needLessons: 0),
-      (label: '🗼 阳光塔楼', needLessons: 1),
-      (label: '🚩 农场小旗', needLessons: 2),
-      (label: '🌉 彩虹吊桥', needLessons: 4),
-      (label: '👑 皇家屋顶', needLessons: 6),
+      (label: '🧱 城墙', icon: '🧱', name: '城墙', needLessons: 0, color: const Color(0xFFFFCCBC)),
+      (label: '🗼 阳光塔楼', icon: '🗼', name: '阳光塔楼', needLessons: 1, color: const Color(0xFFFFF9C4)),
+      (label: '🚩 农场小旗', icon: '🚩', name: '农场小旗', needLessons: 2, color: const Color(0xFFFFCDD2)),
+      (label: '🌉 彩虹吊桥', icon: '🌉', name: '彩虹吊桥', needLessons: 4, color: const Color(0xFFD1C4E9)),
+      (label: '👑 皇家屋顶', icon: '👑', name: '皇家屋顶', needLessons: 6, color: const Color(0xFFFFE0B2)),
     ];
 
     final ownedStickers = starZoneShelfItems
@@ -121,31 +121,48 @@ class _CastlePageState extends ConsumerState<CastlePage> {
               Expanded(
                 flex: 3,
                 child: Container(
-                  padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(color: const Color(0xFF29B6F6), width: 3),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text('🏰', style: TextStyle(fontSize: 88)),
-                      const SizedBox(height: 14),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        alignment: WrapAlignment.center,
-                        children: _placedBlocks
-                            .map(
-                              (b) => Chip(
-                                label: Text(b, style: const TextStyle(fontSize: 18)),
-                                backgroundColor: const Color(0xFFFFF8E1),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(25),
+                    child: CustomPaint(
+                      painter: _SkyGrassPainter(),
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          children: [
+                            const Expanded(
+                              child: Center(
+                                child: FittedBox(
+                                  child: Text(
+                                    '🏰',
+                                    style: TextStyle(fontSize: 264),
+                                  ),
+                                ),
                               ),
-                            )
-                            .toList(),
+                            ),
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              alignment: WrapAlignment.center,
+                              children: _placedBlocks
+                                  .map(
+                                    (b) => Chip(
+                                      label: Text(
+                                        b,
+                                        style: const TextStyle(fontSize: 18),
+                                      ),
+                                      backgroundColor: const Color(0xFFFFF8E1),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -171,19 +188,59 @@ class _CastlePageState extends ConsumerState<CastlePage> {
                       ),
                       const SizedBox(height: 10),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: 10,
+                        runSpacing: 10,
                         children: blocks.map((b) {
                           final unlocked = completedLessons >= b.needLessons;
-                          return ActionChip(
-                            label: Text(
-                              unlocked
-                                  ? b.label
-                                  : '🔒 ${b.label}（需学${b.needLessons}课）',
-                            ),
-                            onPressed: unlocked
+                          return InkWell(
+                            key: Key('castle_block_${b.name}'),
+                            borderRadius: BorderRadius.circular(18),
+                            onTap: unlocked
                                 ? () => setState(() => _placedBlocks.add(b.label))
                                 : null,
+                            child: Container(
+                              width: 112,
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              decoration: BoxDecoration(
+                                color: unlocked ? b.color : const Color(0xFFEEEEEE),
+                                borderRadius: BorderRadius.circular(18),
+                                border: Border.all(
+                                  color: unlocked
+                                      ? const Color(0xFF4FC3F7)
+                                      : const Color(0xFFBDBDBD),
+                                  width: 2,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  Opacity(
+                                    opacity: unlocked ? 1 : 0.35,
+                                    child: Text(
+                                      b.icon,
+                                      style: const TextStyle(fontSize: 40),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    b.name,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w800,
+                                      color: unlocked
+                                          ? const Color(0xFF2D2318)
+                                          : const Color(0xFF9E9E9E),
+                                    ),
+                                  ),
+                                  Text(
+                                    unlocked ? '点我放置' : '🔒 学${b.needLessons}课解锁',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF757575),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           );
                         }).toList(),
                       ),
@@ -199,17 +256,29 @@ class _CastlePageState extends ConsumerState<CastlePage> {
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
-                        children: ownedStickers
-                            .map(
-                              (s) => ActionChip(
-                                label: Text('${s.emoji} ${s.name}'),
-                                onPressed: () => setState(
-                                  () => _placedBlocks.add('${s.emoji} ${s.name}'),
-                                ),
+                        children: [
+                          ...ownedStickers.map(
+                            (s) => ActionChip(
+                              label: Text('${s.emoji} ${s.name}'),
+                              onPressed: () => setState(
+                                () => _placedBlocks.add('${s.emoji} ${s.name}'),
                               ),
-                            )
-                            .toList(),
+                            ),
+                          ),
+                          if (ownedStickers.isEmpty)
+                            ...starZoneShelfItems
+                                .where((i) => i.category == 'sticker')
+                                .map((s) => SampleStickerChip(item: s)),
+                        ],
                       ),
+                      if (ownedStickers.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(top: 6),
+                          child: Text(
+                            '↑ 示例贴纸：去星星专区兑换后就能贴到城堡上啦！',
+                            style: TextStyle(fontSize: 14, color: Color(0xFF757575)),
+                          ),
+                        ),
                       if (_savedCastles.isNotEmpty) ...[
                         const SizedBox(height: 18),
                         const Text(
@@ -236,4 +305,46 @@ class _CastlePageState extends ConsumerState<CastlePage> {
       ),
     );
   }
+}
+
+/// Bright blue sky, clouds and green meadow behind the castle preview.
+class _SkyGrassPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, w, h),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF81D4FA), Color(0xFFE1F5FE)],
+        ).createShader(Rect.fromLTWH(0, 0, w, h)),
+    );
+    canvas.drawCircle(Offset(w * 0.86, h * 0.14), h * 0.08, Paint()..color = const Color(0xFFFFEE58));
+    final cloud = Paint()..color = Colors.white;
+    for (final c in [Offset(w * 0.18, h * 0.15), Offset(w * 0.55, h * 0.1)]) {
+      canvas.drawCircle(c, 22, cloud);
+      canvas.drawCircle(c + const Offset(24, -6), 28, cloud);
+      canvas.drawCircle(c + const Offset(50, 2), 20, cloud);
+    }
+    final grass = Path()
+      ..moveTo(0, h * 0.72)
+      ..quadraticBezierTo(w * 0.5, h * 0.62, w, h * 0.72)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(grass, Paint()..color = const Color(0xFF81C784));
+    final front = Path()
+      ..moveTo(0, h * 0.84)
+      ..quadraticBezierTo(w * 0.45, h * 0.76, w, h * 0.86)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(front, Paint()..color = const Color(0xFF66BB6A));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

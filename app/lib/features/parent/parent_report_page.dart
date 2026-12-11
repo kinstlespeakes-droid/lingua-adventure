@@ -22,6 +22,7 @@ class ParentReportPage extends ConsumerWidget {
     final ledger = ref.watch(starLedgerProvider);
     final album = ref.watch(wordAlbumProvider);
     final activeChar = ref.watch(characterProvider);
+    final testUnlockAll = ref.watch(parentTestUnlockAllProvider);
 
     final lessonIds = L1Curriculum.byLessonId.keys.toList();
     int completedLessons = 0;
@@ -97,7 +98,8 @@ class ParentReportPage extends ConsumerWidget {
                       ),
                       _MetricRow(
                         label: '今日赚取 / 今日花费',
-                        value: '+${ledger.todayEarned} 颗 / -${ledger.todaySpent} 颗',
+                        value:
+                            '+${ledger.todayEarned} 颗 / -${ledger.todaySpent} 颗',
                       ),
                       if (ledger.entries.isNotEmpty) ...[
                         const SizedBox(height: 10),
@@ -112,7 +114,8 @@ class ParentReportPage extends ConsumerWidget {
                         const SizedBox(height: 6),
                         ...ledger.entries.take(10).map(
                               (e) => Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 3),
                                 child: Text(
                                   '${e.date} · ${e.source} · ${e.delta > 0 ? '+${e.delta}' : '${e.delta}'} 颗（余 ${e.balanceAfter}）',
                                   style: const TextStyle(
@@ -132,7 +135,8 @@ class ParentReportPage extends ConsumerWidget {
                     children: [
                       _MetricRow(
                         label: '已收藏单词数',
-                        value: '${album.totalCollected} / ${album.totalPossible} 词',
+                        value:
+                            '${album.totalCollected} / ${album.totalPossible} 词',
                       ),
                       _MetricRow(
                         label: '已集满课数',
@@ -147,12 +151,51 @@ class ParentReportPage extends ConsumerWidget {
                     title: '🎭 默认老师设置（孩子仍可自由切换）',
                     accentColor: const Color(0xFF8D6E63),
                     children: [
+                      Material(
+                        color: Colors.transparent,
+                        child: SwitchListTile(
+                          key: const Key('parent_test_unlock_switch'),
+                          contentPadding: EdgeInsets.zero,
+                          value: testUnlockAll,
+                          title: const Text(
+                            '🧪 测试开关：临时解锁全部 6 位老师',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          subtitle: const Text(
+                            '仅用于试听 4 位新老师声音；不扣星、不写账本，关闭后恢复原解锁状态。',
+                            style: TextStyle(fontSize: 15),
+                          ),
+                          onChanged: (enabled) async {
+                            await ref
+                                .read(parentTestUnlockAllProvider.notifier)
+                                .setEnabled(enabled);
+                            if (!enabled) {
+                              final current = activeChar.meta;
+                              final stillOwned = current.unlockStars == 0 ||
+                                  ledger.unlockedItems
+                                      .contains(current.idString);
+                              if (!stillOwned) {
+                                await ref
+                                    .read(characterProvider.notifier)
+                                    .selectCharacter(CharacterId.milo);
+                              }
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       Wrap(
                         spacing: 10,
                         runSpacing: 8,
                         children: characterRoster.values.map((meta) {
-                          final unlocked = meta.unlockStars == 0 ||
-                              ledger.unlockedItems.contains(meta.idString);
+                          final unlocked = isTeacherUsable(
+                            meta,
+                            ledger.unlockedItems,
+                            testUnlockAll: testUnlockAll,
+                          );
                           final isSelected = activeChar.selected == meta.id;
                           return ChoiceChip(
                             label: Text(
@@ -245,7 +288,8 @@ class _ReportCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: accentColor.withValues(alpha: 0.45), width: 2),
+        border:
+            Border.all(color: accentColor.withValues(alpha: 0.45), width: 2),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

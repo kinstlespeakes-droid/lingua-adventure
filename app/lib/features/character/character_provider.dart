@@ -30,6 +30,7 @@ class CharacterMeta {
     required this.unlockStars,
     required this.accentColor,
     required this.greeting,
+    required this.sampleWord,
   });
 
   final CharacterId id;
@@ -41,6 +42,9 @@ class CharacterMeta {
   final int unlockStars; // 0 = free default
   final Color accentColor;
   final String greeting;
+
+  /// Word whose pre-recorded backend wav is used for the free voice preview.
+  final String sampleWord;
 
   String get idString => id.name;
 }
@@ -57,6 +61,7 @@ const Map<CharacterId, CharacterMeta> characterRoster = {
     unlockStars: 0,
     accentColor: Color(0xFFFF7043),
     greeting: 'Roar! 我是元气小狮子 Milo！快问我课内单词吧！',
+    sampleWord: 'sun',
   ),
   CharacterId.luna: CharacterMeta(
     id: CharacterId.luna,
@@ -68,6 +73,7 @@ const Map<CharacterId, CharacterMeta> characterRoster = {
     unlockStars: 0,
     accentColor: Color(0xFFAB47BC),
     greeting: 'Meow~ 我是温柔的 Luna 老师~ 轻轻问我课内单词吧~',
+    sampleWord: 'morning',
   ),
   CharacterId.bruno: CharacterMeta(
     id: CharacterId.bruno,
@@ -79,6 +85,7 @@ const Map<CharacterId, CharacterMeta> characterRoster = {
     unlockStars: 30,
     accentColor: Color(0xFF8D6E63),
     greeting: 'Hmm~ 我是沉稳的小熊 Bruno！一步步跟我学英语吧！',
+    sampleWord: 'sun',
   ),
   CharacterId.ruby: CharacterMeta(
     id: CharacterId.ruby,
@@ -90,6 +97,7 @@ const Map<CharacterId, CharacterMeta> characterRoster = {
     unlockStars: 30,
     accentColor: Color(0xFFEC407A),
     greeting: 'Yay! 我是活泼的小兔子 Ruby！一起蹦蹦跳跳学单词！',
+    sampleWord: 'morning',
   ),
   CharacterId.ollie: CharacterMeta(
     id: CharacterId.ollie,
@@ -101,6 +109,7 @@ const Map<CharacterId, CharacterMeta> characterRoster = {
     unlockStars: 60,
     accentColor: Color(0xFF5C6BC0),
     greeting: 'Hoo-hoo! 我是好奇宝宝 Ollie！快来问我各种单词问题！',
+    sampleWord: 'milk',
   ),
   CharacterId.mia: CharacterMeta(
     id: CharacterId.mia,
@@ -112,6 +121,7 @@ const Map<CharacterId, CharacterMeta> characterRoster = {
     unlockStars: 60,
     accentColor: Color(0xFF26A69A),
     greeting: 'Aww~ 我是小熊猫 Mia~ 抱着竹子陪你温柔地学英语~',
+    sampleWord: 'brush',
   ),
 };
 
@@ -211,3 +221,42 @@ final characterProvider =
   final storage = ref.watch(characterStorageProvider);
   return CharacterNotifier(storage);
 });
+
+/// Parent-only test switch: temporarily treats every teacher as unlocked for
+/// voice auditioning. Never touches star balance, ledger or purchased items.
+class ParentTestUnlockNotifier extends StateNotifier<bool> {
+  ParentTestUnlockNotifier() : super(_load());
+
+  static const _key = 'parent_test_unlock_all';
+
+  static bool _load() {
+    if (!Hive.isBoxOpen(characterPrefsBoxName)) {
+      return false;
+    }
+    return Hive.box<String>(characterPrefsBoxName).get(_key) == 'true';
+  }
+
+  Future<void> setEnabled(bool enabled) async {
+    state = enabled;
+    if (Hive.isBoxOpen(characterPrefsBoxName)) {
+      await Hive.box<String>(characterPrefsBoxName)
+          .put(_key, enabled.toString());
+    }
+  }
+}
+
+final parentTestUnlockAllProvider =
+    StateNotifierProvider<ParentTestUnlockNotifier, bool>(
+  (ref) => ParentTestUnlockNotifier(),
+);
+
+/// True when a teacher is free, bought via the star ledger, or parent test mode is on.
+bool isTeacherUsable(
+  CharacterMeta meta,
+  List<String> unlockedItems, {
+  required bool testUnlockAll,
+}) {
+  return meta.unlockStars == 0 ||
+      unlockedItems.contains(meta.idString) ||
+      testUnlockAll;
+}
