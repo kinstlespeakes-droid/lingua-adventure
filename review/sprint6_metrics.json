@@ -1,0 +1,29 @@
+{
+  "console_errors": [],
+  "matrix": {
+    "ipad": {
+      "width": 1024,
+      "height": 768,
+      "cpu_4x": false
+    },
+    "iphone": {
+      "width": 390,
+      "height": 844,
+      "cpu_4x": false
+    },
+    "wechat": {
+      "width": 412,
+      "height": 800,
+      "cpu_4x": false
+    },
+    "android_tablet": {
+      "width": 960,
+      "height": 600,
+      "cpu_4x": true
+    }
+  },
+  "home_first_teacher_s": 0.0,
+  "home_viewers_count": 0,
+  "home_js_heap_mb": 43,
+  "picker_viewers_count": 0
+}

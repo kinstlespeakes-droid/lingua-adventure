@@ -14,6 +14,7 @@ class WrongQuestionItem {
     required this.questionTitle,
     required this.yourAnswer,
     required this.correctAnswer,
+    this.category = '认读错',
   });
 
   factory WrongQuestionItem.fromJson(Map<String, dynamic> json) {
@@ -21,6 +22,7 @@ class WrongQuestionItem {
       questionTitle: json['question_title'] as String? ?? '',
       yourAnswer: json['your_answer'] as String? ?? '',
       correctAnswer: json['correct_answer'] as String? ?? '',
+      category: json['category'] as String? ?? '认读错',
     );
   }
 
@@ -28,11 +30,13 @@ class WrongQuestionItem {
         'question_title': questionTitle,
         'your_answer': yourAnswer,
         'correct_answer': correctAnswer,
+        'category': category,
       };
 
   final String questionTitle;
   final String yourAnswer;
   final String correctAnswer;
+  final String category; // 听辨错 | 认读错 | 发音错
 }
 
 class HomeworkState {

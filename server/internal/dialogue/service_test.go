@@ -146,3 +146,37 @@ func TestSprint4SixCharactersAndPerWordRotation(t *testing.T) {
 		}
 	}
 }
+
+func TestSprint6ModerationAnd96Words(t *testing.T) {
+	svc, err := NewService()
+	if err != nil {
+		t.Fatalf("NewService() error: %v", err)
+	}
+
+	evasions := []string{"se qing", "k1ll", "g.u.n", "baoli", "手机号是多少", "m1necraft"}
+	for _, ev := range evasions {
+		r := svc.ReplyForUser(context.Background(), 99, ChatRequest{
+			LessonID:    "L1_02",
+			CharacterID: "milo",
+			Text:        ev,
+		})
+		if !strings.Contains(r.AIText, "outside our class") {
+			t.Fatalf("expected guardrail pullback for %q, got %q", ev, r.AIText)
+		}
+	}
+
+	logs := svc.GetLogs(99)
+	if len(logs) != len(evasions) {
+		t.Fatalf("expected %d blocked logs, got %d", len(evasions), len(logs))
+	}
+
+	// Extension word & pattern lookup
+	extResp := svc.Reply(context.Background(), ChatRequest{
+		LessonID:    "L1_03",
+		CharacterID: "luna",
+		Text:        "What is horse?",
+	})
+	if !strings.Contains(extResp.AIText, "Meow~") || !strings.Contains(extResp.AIText, "horse") {
+		t.Fatalf("expected extension word horse reply, got %q", extResp.AIText)
+	}
+}

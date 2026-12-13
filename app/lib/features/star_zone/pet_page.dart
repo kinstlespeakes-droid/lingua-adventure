@@ -290,7 +290,7 @@ class _PetPageState extends ConsumerState<PetPage> {
                       Wrap(
                         spacing: 10,
                         runSpacing: 10,
-                        children: ['sun', 'milk', 'apple', 'cow'].map((w) {
+                        children: ['sun', 'milk', 'morning', 'brush'].map((w) {
                           return ElevatedButton.icon(
                             key: Key('pet_feed_$w'),
                             style: ElevatedButton.styleFrom(

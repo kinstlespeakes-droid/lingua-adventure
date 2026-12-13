@@ -177,9 +177,12 @@ class CharacterToggleSwitch extends ConsumerWidget {
                   testUnlockAll: testUnlockAll,
                 );
                 final isPaidTeacher = meta.unlockStars > 0;
+                final isCurrent = meta.id == ref.read(characterProvider).selected;
                 return ListTile(
                   key: Key('teacher_row_${meta.idString}'),
-                  leading: Character3DView(character: meta.id, size: 48),
+                  leading: isCurrent
+                      ? Character3DView(character: meta.id, size: 48)
+                      : CharacterAvatar(character: meta.id, size: 48),
                   title: Text(
                     '${meta.name} ${meta.animalZh} (${meta.personalityZh})',
                     style: const TextStyle(
@@ -305,6 +308,14 @@ class _MiloLionPainter extends CustomPainter {
     );
 
     _drawMoodEyesAndMouth(canvas, w, h, mood, isLuna: false);
+    // Milo red scarf (红围巾)
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(w * 0.25, h * 0.77, w * 0.50, h * 0.12),
+        const Radius.circular(6),
+      ),
+      Paint()..color = const Color(0xFFE53935),
+    );
   }
 
   @override
@@ -394,6 +405,11 @@ class _LunaCatPainter extends CustomPainter {
     canvas.drawCircle(Offset(w * 0.69, h * 0.62), w * 0.055, cheekPaint);
 
     _drawMoodEyesAndMouth(canvas, w, h, mood, isLuna: true);
+    // Luna purple bow (紫蝴蝶结)
+    final bow = Paint()..color = const Color(0xFF9C27B0);
+    canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.64, h * 0.24), width: w * 0.12, height: h * 0.08), bow);
+    canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.74, h * 0.27), width: w * 0.12, height: h * 0.08), bow);
+    canvas.drawCircle(Offset(w * 0.69, h * 0.255), w * 0.035, Paint()..color = const Color(0xFFCE93D8));
   }
 
   @override
@@ -502,6 +518,13 @@ class _BrunoBearPainter extends CustomPainter {
       Paint()..color = const Color(0xFFFFE0B2),
     );
     _drawMoodEyesAndMouth(canvas, w, h, mood, isLuna: false);
+    // Bruno blue tie (蓝领带)
+    final tie = Path()
+      ..moveTo(w * 0.45, h * 0.78)
+      ..lineTo(w * 0.55, h * 0.78)
+      ..lineTo(w * 0.50, h * 0.96)
+      ..close();
+    canvas.drawPath(tie, Paint()..color = const Color(0xFF1E88E5));
   }
 
   @override
@@ -548,6 +571,14 @@ class _OllieOwlPainter extends CustomPainter {
       ..lineTo(w * 0.50, h * 0.63)
       ..close();
     canvas.drawPath(beak, Paint()..color = const Color(0xFFFFB300));
+    // Ollie round glasses (圆框眼镜)
+    final glasses = Paint()
+      ..color = const Color(0xFF37474F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4;
+    canvas.drawCircle(Offset(w * 0.37, h * 0.50), w * 0.11, glasses);
+    canvas.drawCircle(Offset(w * 0.63, h * 0.50), w * 0.11, glasses);
+    canvas.drawLine(Offset(w * 0.48, h * 0.50), Offset(w * 0.52, h * 0.50), glasses);
   }
 
   @override
@@ -592,6 +623,14 @@ class _RubyBunnyPainter extends CustomPainter {
     canvas.drawCircle(Offset(w * 0.30, h * 0.60), w * 0.06, cheek);
     canvas.drawCircle(Offset(w * 0.70, h * 0.60), w * 0.06, cheek);
     _drawMoodEyesAndMouth(canvas, w, h, mood, isLuna: true);
+    // Ruby pink hairpin (粉发卡)
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(w * 0.64, h * 0.30), width: w * 0.16, height: h * 0.06),
+        const Radius.circular(4),
+      ),
+      Paint()..color = const Color(0xFFFF4081),
+    );
   }
 
   @override
@@ -639,6 +678,14 @@ class _MiaPandaPainter extends CustomPainter {
       ..moveTo(w * 0.42, h * 0.65)
       ..quadraticBezierTo(w * 0.50, h * 0.72, w * 0.58, h * 0.65);
     canvas.drawPath(smile, mouthPaint);
+    // Mia bamboo hairclip (竹子发夹)
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(w * 0.66, h * 0.28), width: w * 0.18, height: h * 0.06),
+        const Radius.circular(4),
+      ),
+      Paint()..color = const Color(0xFF66BB6A),
+    );
   }
 
   @override

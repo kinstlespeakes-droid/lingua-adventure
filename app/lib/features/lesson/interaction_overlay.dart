@@ -469,7 +469,7 @@ class _InteractionOverlayState extends State<InteractionOverlay> {
               if (_lastScore != null) ...[
                 const SizedBox(height: 4),
                 Text(
-                  '得分：$_lastScore 分$starText',
+                  '得分：$_lastScore 分（练习鼓励分）$starText',
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w900,

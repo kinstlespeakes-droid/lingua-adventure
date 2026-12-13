@@ -86,7 +86,18 @@ class HiveReplayStorage implements ReplayStorage {
   }
 }
 
+class _MemoryReplayStorage implements ReplayStorage {
+  List<LocalReplayClip> _clips = const [];
+  @override
+  List<LocalReplayClip> loadClips() => _clips;
+  @override
+  Future<void> saveClips(List<LocalReplayClip> clips) async => _clips = clips;
+}
+
 final replayStorageProvider = Provider<ReplayStorage>((ref) {
+  if (!Hive.isBoxOpen(replayBoxName)) {
+    return _MemoryReplayStorage();
+  }
   final box = Hive.box<String>(replayBoxName);
   return HiveReplayStorage(box);
 });

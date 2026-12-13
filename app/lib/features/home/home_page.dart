@@ -1,16 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_settings_service.dart';
 import '../../core/storage/homework_storage_service.dart';
 import '../../core/storage/progress_storage_service.dart';
-import '../auth/auth_provider.dart';
 import '../character/character_3d_view.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
 import '../game/word_match_game_page.dart';
 import '../lesson/lesson_models.dart';
 import '../lesson/lesson_provider.dart';
+import '../lesson/word_speaker.dart';
+import '../privacy/privacy_policy_page.dart';
 import '../quests/daily_quests_service.dart';
 
 /// Kid-friendly (ages 6-12) high-saturation cartoon landscape tablet home page.
@@ -23,6 +27,30 @@ class HomePage extends ConsumerStatefulWidget {
 
 class _HomePageState extends ConsumerState<HomePage> {
   int _selectedTab = 0;
+  bool _startupChecked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _runFirstLaunchFlows());
+  }
+
+  Future<void> _runFirstLaunchFlows() async {
+    if (_startupChecked || !mounted) return;
+    _startupChecked = true;
+    final notifier = ref.read(appSettingsProvider.notifier);
+    await notifier.trackEvent('7_day_retention_ping');
+    if (!mounted) return;
+    final s1 = ref.read(appSettingsProvider);
+    if (!s1.consentGiven && !s1.consentDeclinedTrial) {
+      await showParentConsentDialog(context, ref);
+    }
+    if (!mounted) return;
+    final s2 = ref.read(appSettingsProvider);
+    if (!s2.hasSelectedAgeGroup) {
+      await showAgeGroupSelectionDialog(context, ref);
+    }
+  }
 
   // Warm candy-palette constants
   static const Color _topBarColor = Color(0xFFFFE082);
@@ -38,9 +66,12 @@ class _HomePageState extends ConsumerState<HomePage> {
   Widget build(BuildContext context) {
     final levelsAsync = ref.watch(courseLevelsProvider);
     final progressStorage = ref.watch(progressStorageProvider);
+    final settings = ref.watch(appSettingsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFE1F5FE),
+      backgroundColor: settings.isYounger
+          ? const Color(0xFFE1F5FE)
+          : const Color(0xFFE8EEF8),
       body: Stack(
         children: [
           Positioned.fill(
@@ -49,6 +80,22 @@ class _HomePageState extends ConsumerState<HomePage> {
           SafeArea(
             child: Column(
               children: [
+                if (settings.testModeEnabled)
+                  Container(
+                    key: const Key('test_mode_banner'),
+                    width: double.infinity,
+                    color: const Color(0xFFD32F2F),
+                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 16),
+                    child: const Text(
+                      '🧪 测试模式已开启（仅可在家长报告中关闭）',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
                 _buildTopBar(context),
                 Expanded(
                   child: _buildTabBody(context, levelsAsync, progressStorage),
@@ -64,13 +111,15 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Widget _buildTopBar(BuildContext context) {
     final charState = ref.watch(characterProvider);
+    final settings = ref.watch(appSettingsProvider);
+    final totalStars = ref.watch(homeworkStateProvider).totalStars;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-      decoration: const BoxDecoration(
-        color: _topBarColor,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-        boxShadow: [
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
+      decoration: BoxDecoration(
+        color: settings.isYounger ? _topBarColor : const Color(0xFF90CAF9),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+        boxShadow: const [
           BoxShadow(
             color: Color(0x1A000000),
             blurRadius: 8,
@@ -80,78 +129,18 @@ class _HomePageState extends ConsumerState<HomePage> {
       ),
       child: Row(
         children: [
-          // Tappable Milo & Luna Dual Avatars -> Free Dialogue Page
-          InkWell(
-            key: const Key('home_avatar_dialogue_entry'),
-            borderRadius: BorderRadius.circular(32),
-            onTap: () => context.push('/dialogue?lesson_id=L1_02'),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // Sprint 5: the current teacher is the single 3D model on the home first screen.
-                    Character3DView(
-                      key: const Key('home_teacher_3d'),
-                      character: charState.selected,
-                      mood: charState.mood,
-                      size: 64,
-                    ),
-                    const Positioned(
-                      right: -4,
-                      top: -4,
-                      child: Text('👋', style: TextStyle(fontSize: 16)),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 6),
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // Partner stays 2D so only one 3D model loads on the first screen.
-                    CharacterAvatar(
-                      character: charState.selected == CharacterId.luna
-                          ? CharacterId.milo
-                          : CharacterId.luna,
-                      mood: CharacterMood.happy,
-                      size: 54,
-                    ),
-                    Positioned(
-                      right: -6,
-                      bottom: -4,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: _blueMain,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: Colors.white, width: 1.5),
-                        ),
-                        child: const Text(
-                          '💬',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Hi，小朋友，今天继续去农场吧！',
+                Text(
+                  settings.isYounger
+                      ? 'Hi，${settings.childNickname}，今天继续去农场吧！'
+                      : 'Hi，${settings.childNickname}，今天继续挑战英语吧！',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                     color: _inkDark,
@@ -160,56 +149,43 @@ class _HomePageState extends ConsumerState<HomePage> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '点头像和 ${charState.displayName} 聊聊英语吧！',
+                  settings.isYounger
+                      ? '点击 ${charState.displayName} 头像就能聊天哦~'
+                      : '${settings.ageGroup} 岁进阶模式 · 点击老师头像开启双语对话',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF6D4C41),
+                    color: Color(0xFF4E342E),
                   ),
                 ),
               ],
             ),
           ),
-          const CharacterToggleSwitch(),
-          const SizedBox(width: 12),
-          // Star count capsule
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: _amberStar,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white, width: 2.5),
-            ),
-            child: Text(
-              '⭐ ${ref.watch(homeworkStateProvider).totalStars}',
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w900,
-                color: _inkDark,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Parent Gate button (replaces plain logout, hides phone number)
-          ElevatedButton.icon(
-            key: const Key('parent_gate_button'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: _inkDark,
-              elevation: 2,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              shape: RoundedRectangleBorder(
+          // Star balance badge (clickable -> Star Zone)
+          InkWell(
+            key: const Key('home_star_badge'),
+            borderRadius: BorderRadius.circular(24),
+            onTap: () => context.push('/star-zone'),
+            child: Container(
+              constraints: BoxConstraints(minHeight: settings.minTouchTarget - 8),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              decoration: BoxDecoration(
+                color: _amberStar,
                 borderRadius: BorderRadius.circular(24),
-                side: const BorderSide(color: _orangeMain, width: 2),
+                border: Border.all(color: Colors.white, width: 2.5),
               ),
-            ),
-            onPressed: () => _showParentGateDialog(context),
-            icon: const Icon(Icons.shield_outlined, size: 22),
-            label: const Text(
-              '家长入口',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              child: Center(
+                child: Text(
+                  '⭐ $totalStars',
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    color: _inkDark,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -222,38 +198,38 @@ class _HomePageState extends ConsumerState<HomePage> {
     AsyncValue<List<CourseLevel>> levelsAsync,
     ProgressStorage progressStorage,
   ) {
-    if (_selectedTab == 1) {
-      return WordMatchGamePanel(
-        onBackToLearn: () => setState(() => _selectedTab = 0),
-      );
-    }
     if (_selectedTab == 2) {
-      final totalStars = ref.watch(homeworkStateProvider).totalStars;
+      final charState = ref.watch(characterProvider);
       return _buildSimpleTabPanel(
-        emoji: '🌟',
-        title: '我的星星成就',
-        subtitle: '当前已收集 ⭐ $totalStars 颗冒险星星，继续上课赢取更多奖励吧！',
-        accent: _purpleMain,
+        emoji: '💬',
+        title: '和 ${charState.displayName} 自由对话',
+        subtitle: '用英语问一问今天学到的单词，老师会给你 2 句以内的双语回答哦！',
+        accent: _blueMain,
         secondaryAction: ElevatedButton.icon(
           style: ElevatedButton.styleFrom(
-            backgroundColor: _blueMain,
+            backgroundColor: _orangeMain,
             foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            minimumSize: const Size(200, 64),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(24),
             ),
           ),
-          onPressed: () => context.push('/replays'),
-          icon: const Icon(Icons.mic),
+          onPressed: () => context.push('/dialogue?lesson_id=L1_03'),
+          icon: const Icon(Icons.chat_bubble_outline, size: 26),
           label: const Text(
-            '🎙️ 我的跟读回放',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            '进入对话教室',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
           ),
         ),
       );
     }
     if (_selectedTab == 3) {
-      return _buildParentTabPanel(context);
+      return WordMatchGamePanel(
+        onBackToLearn: () => setState(() => _selectedTab = 0),
+      );
+    }
+    if (_selectedTab == 4) {
+      return _buildMineTabPanel(context);
     }
 
     return levelsAsync.when(
@@ -281,7 +257,428 @@ class _HomePageState extends ConsumerState<HomePage> {
           ),
         ),
       ),
-      data: (levels) => _buildLearningDashboard(context, levels, progressStorage),
+      data: (levels) => _selectedTab == 1
+          ? _buildLearningDashboard(context, levels, progressStorage)
+          : _buildFocusedHome(context, levels, progressStorage),
+    );
+  }
+
+  /// Sprint 6 Single-Task Focused Home (<= 5 clickable elements excluding bottom nav).
+  Widget _buildFocusedHome(
+    BuildContext context,
+    List<CourseLevel> levels,
+    ProgressStorage progressStorage,
+  ) {
+    final allLessons = <LessonSummary>[
+      for (final lvl in levels) ...lvl.lessons,
+    ];
+    final resumeTarget = _resolveContinueTarget(allLessons, progressStorage);
+    final charState = ref.watch(characterProvider);
+    final quests = ref.watch(dailyQuestsProvider);
+    final settings = ref.watch(appSettingsProvider);
+    final l1Completed = allLessons
+        .where((l) => l.level == 'L1' && progressStorage.getProgress(l.id).status == 'completed')
+        .length;
+    final paradiseHighlighted = l1Completed > 0 || quests.allCompleted;
+    final btnMinH = settings.minTouchTarget;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 14),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 920),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Clickable 1: Current 3D Teacher Large Hero (taps -> Dialogue)
+              Expanded(
+                flex: 4,
+                child: InkWell(
+                  key: const Key('home_avatar_dialogue_entry'),
+                  borderRadius: BorderRadius.circular(32),
+                  onTap: () {
+                    WordSpeaker.speak(
+                      charState.meta.sampleWord,
+                      characterId: charState.idString,
+                    );
+                    context.push('/dialogue?lesson_id=${resumeTarget.lessonId}');
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      borderRadius: BorderRadius.circular(32),
+                      border: Border.all(
+                        color: charState.meta.accentColor,
+                        width: 3,
+                      ),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Character3DView(
+                          key: const Key('home_teacher_3d'),
+                          character: charState.selected,
+                          mood: charState.mood,
+                          size: 190,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          '${charState.displayName} · 点我聊天 💬',
+                          style: const TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w900,
+                            color: _inkDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 24),
+              // Right column: 3 focused cards (Continue Learning, Today's Tasks, My Paradise)
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Clickable 2: Big Continue Learning Card
+                    Container(
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF29B6F6), Color(0xFF0288D1)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x330288D1),
+                            blurRadius: 12,
+                            offset: Offset(0, 6),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            resumeTarget.isReview ? '今日复习巩固' : '今日继续学习',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white70,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            resumeTarget.title,
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '进度：第 ${resumeTarget.currentStep}/${resumeTarget.totalSteps} 单元 · ${resumeTarget.durationText}',
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          ElevatedButton(
+                            key: const Key('home_continue_learn_btn'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: _amberStar,
+                              foregroundColor: _inkDark,
+                              minimumSize: Size(double.infinity, btnMinH),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(22),
+                              ),
+                            ),
+                            onPressed: () {
+                              if (!ref.read(appSettingsProvider.notifier).tryAcquireClickLock()) {
+                                return;
+                              }
+                              WordSpeaker.speak(
+                                charState.meta.sampleWord,
+                                characterId: charState.idString,
+                              );
+                              context.push('/lessons/${resumeTarget.lessonId}');
+                            },
+                            child: const Text(
+                              '▶ 开始学习',
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Clickable 3: Today's Tasks Progress Bar
+                    InkWell(
+                      key: const Key('home_today_tasks_bar'),
+                      borderRadius: BorderRadius.circular(22),
+                      onTap: () => _showDailyQuestsDialog(context),
+                      child: Container(
+                        constraints: BoxConstraints(minHeight: btnMinH),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(color: _orangeMain, width: 2.5),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  '📋 今日任务进度',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w900,
+                                    color: _inkDark,
+                                  ),
+                                ),
+                                Text(
+                                  '${quests.completedCount}/${quests.totalCount}',
+                                  style: const TextStyle(
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w900,
+                                    color: _orangeDeep,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: LinearProgressIndicator(
+                                value: quests.totalCount == 0
+                                    ? 0
+                                    : quests.completedCount / quests.totalCount,
+                                minHeight: 10,
+                                backgroundColor: const Color(0xFFFFECB3),
+                                valueColor: const AlwaysStoppedAnimation<Color>(_orangeMain),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Clickable 4 (5th total on Home): My Paradise Entry
+                    ElevatedButton.icon(
+                      key: const Key('home_paradise_btn'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: paradiseHighlighted
+                            ? const Color(0xFFFF9800)
+                            : Colors.white,
+                        foregroundColor: paradiseHighlighted ? Colors.white : _inkDark,
+                        minimumSize: Size(double.infinity, btnMinH),
+                        elevation: paradiseHighlighted ? 6 : 2,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                          side: BorderSide(
+                            color: paradiseHighlighted
+                                ? const Color(0xFFFFCA28)
+                                : const Color(0xFF90CAF9),
+                            width: 2.5,
+                          ),
+                        ),
+                      ),
+                      onPressed: () => context.push('/paradise'),
+                      icon: const Text('🎡', style: TextStyle(fontSize: 26)),
+                      label: Text(
+                        paradiseHighlighted
+                            ? '我的乐园 · 新内容可领奖！'
+                            : '我的乐园（星星 / 收藏 / 宠物 / 城堡）',
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMineTabPanel(BuildContext context) {
+    final totalStars = ref.watch(homeworkStateProvider).totalStars;
+    final settings = ref.watch(appSettingsProvider);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: _purpleMain, width: 2.5),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '🌟 ${settings.childNickname} 的学习档案 · ⭐ $totalStars 颗星',
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    color: _inkDark,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: CharacterToggleSwitch(),
+                ),
+                const SizedBox(height: 18),
+                Wrap(
+                  spacing: 14,
+                  runSpacing: 14,
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _blueMain,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(180, 58),
+                      ),
+                      onPressed: () => context.push('/replays'),
+                      icon: const Icon(Icons.mic),
+                      label: const Text('🎙️ 我的跟读回放', style: TextStyle(fontSize: 18)),
+                    ),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF26A69A),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(180, 58),
+                      ),
+                      onPressed: () => context.push('/album'),
+                      icon: const Icon(Icons.auto_stories),
+                      label: const Text('📖 单词收藏册', style: TextStyle(fontSize: 18)),
+                    ),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(180, 58),
+                      ),
+                      onPressed: () => context.push('/privacy'),
+                      icon: const Icon(Icons.privacy_tip_outlined),
+                      label: const Text('🔒 儿童隐私政策', style: TextStyle(fontSize: 18)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                // Parent Entry: 3s long-press + arithmetic gate (3+5=?)
+                GestureDetector(
+                  key: const Key('parent_gate_button'),
+                  onLongPress: () => _handleParentLongPress(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3E0),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _orangeMain, width: 2),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.shield_outlined, color: _orangeDeep, size: 26),
+                        SizedBox(width: 10),
+                        Text(
+                          '家长入口（长按 3 秒 + 算术验证）',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: _orangeDeep,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleParentLongPress(BuildContext context) async {
+    final ok = await showParentArithmeticGate(context);
+    if (!ok || !context.mounted) return;
+    unawaited(
+      ref.read(appSettingsProvider.notifier).trackEvent('parent_report_open'),
+    );
+    context.push('/parent-report');
+  }
+
+  Future<void> _showDailyQuestsDialog(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => Consumer(
+        builder: (ctx, dialogRef, _) {
+          final quests = dialogRef.watch(dailyQuestsProvider);
+          return AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            title: Text(
+              '📋 今日小任务 (${quests.completedCount}/${quests.totalCount})',
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+            ),
+            content: SizedBox(
+              width: 420,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final q in quests.quests)
+                    ListTile(
+                      leading: Icon(
+                        q.isCompleted ? Icons.check_circle : Icons.radio_button_unchecked,
+                        color: q.isCompleted ? const Color(0xFF4CAF50) : const Color(0xFFFF9800),
+                        size: 28,
+                      ),
+                      title: Text(q.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                      trailing: Text(
+                        '${q.progress}/${q.target}',
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    '全部完成奖励 ⭐ 2 颗星，每天仅发 1 次；复习任务完成再奖 ⭐ 1 颗星！',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF5D4037)),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('知道了', style: TextStyle(fontSize: 17)),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -925,10 +1322,11 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Widget _buildBottomNavBar() {
     const items = [
-      (icon: Icons.school_rounded, label: '📚 学习'),
+      (icon: Icons.home_rounded, label: '🏠 首页'),
+      (icon: Icons.school_rounded, label: '📚 课程'),
+      (icon: Icons.chat_bubble_rounded, label: '💬 对话'),
       (icon: Icons.sports_esports_rounded, label: '🎮 游戏'),
       (icon: Icons.face_rounded, label: '🌟 我的'),
-      (icon: Icons.admin_panel_settings_rounded, label: '👨‍👩‍👧 家长'),
     ];
 
     return Container(
@@ -1052,189 +1450,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
   }
 
-  Widget _buildParentTabPanel(BuildContext context) {
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 540),
-        padding: const EdgeInsets.all(28),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: _orangeMain, width: 3),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('🛡️', style: TextStyle(fontSize: 48)),
-            const SizedBox(height: 10),
-            const Text(
-              '家长守护中心',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                color: _inkDark,
-              ),
-            ),
-            const SizedBox(height: 10),
-            const Text(
-              '为防止小朋友误操作，请通过算术验证后管理账号。',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 18, color: Color(0xFF5D4037)),
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _orangeMain,
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(22),
-                ),
-              ),
-              onPressed: () => _showParentGateDialog(context),
-              child: const Text(
-                '打开家长验证',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showParentGateDialog(BuildContext context) {
-    var verified = false;
-    String? errorHint;
-
-    return showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) {
-          if (!verified) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(24),
-              ),
-              title: const Text(
-                '家长防误触验证',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    '请家长计算：7 + 8 = ?',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 12,
-                    children: [
-                      for (final ans in [13, 15, 17])
-                        ElevatedButton(
-                          key: Key('parent_math_$ans'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _blueMain,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 12,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-                          onPressed: () {
-                            if (ans == 15) {
-                              setDialogState(() {
-                                verified = true;
-                                errorHint = null;
-                              });
-                            } else {
-                              setDialogState(() {
-                                errorHint = '答案不对哦，请再算一次~';
-                              });
-                            }
-                          },
-                          child: Text(
-                            '$ans',
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  if (errorHint != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      errorHint!,
-                      style: const TextStyle(fontSize: 18, color: Colors.red),
-                    ),
-                  ],
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('取消', style: TextStyle(fontSize: 18)),
-                ),
-              ],
-            );
-          }
-
-          return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-            ),
-            title: const Text(
-              '家长设置',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
-            ),
-            content: const Text(
-              '孩子当前处于 L1 启蒙阶段，建议每次专注学习 15–25 分钟。',
-              style: TextStyle(fontSize: 18),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('返回', style: TextStyle(fontSize: 18)),
-              ),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _blueMain,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  context.push('/parent-report');
-                },
-                child: const Text('📊 查看学习报告', style: TextStyle(fontSize: 18)),
-              ),
-              ElevatedButton(
-                key: const Key('logout_button'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: _orangeMain,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                ),
-                onPressed: () {
-                  Navigator.of(ctx).pop();
-                  ref.read(authProvider.notifier).logout();
-                },
-                child: const Text('退出登录', style: TextStyle(fontSize: 18)),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
 }
 
 class _ContinueTarget {

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import 'core/config/app_settings_service.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/homework_storage_service.dart';
 import 'core/storage/progress_storage_service.dart';
@@ -32,6 +33,8 @@ Future<void> main() async {
   await Hive.openBox<String>(starLedgerBoxName);
   await Hive.openBox<String>(wordAlbumBoxName);
   await Hive.openBox<String>(dailyQuestsBoxName);
+  await Hive.openBox<dynamic>(AppSettingsNotifier.boxName);
+  await Hive.openBox<dynamic>(AppSettingsNotifier.analyticsBoxName);
 
   runApp(
     const ProviderScope(

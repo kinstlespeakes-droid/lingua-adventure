@@ -61,6 +61,8 @@ class ApiClient {
   final TokenStorage _tokenStorage;
   final Dio _dio;
 
+  Dio get dio => _dio;
+
   Future<String?> _silentReLogin() async {
     // Only allow silent test-account re-login in debug/dev mode; release builds must never embed test credentials.
     if (!kDebugMode) {

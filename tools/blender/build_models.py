@@ -295,6 +295,9 @@ def build_teacher_parts(cid, spec, seg):
         for sx in (1, -1):
             sph((0.42 * sx, -0.02, 2.08), (0.13, 0.08, 0.13), spec["head"], "head", lo, lor)
             sph((0.42 * sx, -0.08, 2.08), (0.07, 0.04, 0.07), spec["inner"], "head", lo, lor)
+        # Milo red scarf (红围巾)
+        cyl((0.0, -0.02, 1.06), (0.42, 0.36, 0.09), "#E53935", "body", verts=lo)
+        sph((0.18, -0.36, 0.88), (0.11, 0.05, 0.18), "#E53935", "body", lo, lor, rot=(0.2, 0, -0.25))
     elif sp == "cat":
         for sx in (1, -1):
             cone((0.36 * sx, 0.0, 2.12), (0.17, 0.08, 0.2), spec["head"], "head", rot=(0, -0.35 * sx, 0), verts=lo)
@@ -310,16 +313,28 @@ def build_teacher_parts(cid, spec, seg):
         for sx in (1, -1):
             sph((0.44 * sx, 0.0, 2.06), (0.15, 0.09, 0.15), spec["head"], "head", lo, lor)
             sph((0.44 * sx, -0.06, 2.06), (0.08, 0.04, 0.08), spec["inner"], "head", lo, lor)
+        # Bruno blue tie (蓝领带)
+        sph((0.0, -0.45, 0.96), (0.08, 0.05, 0.08), "#1E88E5", "body", lo, lor)
+        cone((0.0, -0.46, 0.72), (0.10, 0.04, 0.22), "#1E88E5", "body", rot=(math.pi, 0, 0), verts=8)
     elif sp == "bunny":
         for sx in (1, -1):
             sph((0.2 * sx, 0.02, 2.42), (0.12, 0.08, 0.46), spec["head"], "head", lo, lor, rot=(0, -0.12 * sx, 0))
             sph((0.2 * sx, -0.05, 2.42), (0.06, 0.03, 0.36), spec["inner"], "head", lo, lor, rot=(0, -0.12 * sx, 0))
+        # Ruby pink hairpin (粉发卡)
+        sph((0.25, -0.09, 2.18), (0.11, 0.04, 0.06), "#FF4081", "head", lo, lor, rot=(0, 0.25, 0))
+        sph((0.25, -0.11, 2.18), (0.04, 0.04, 0.04), "#FFF59D", "head", lo, lor)
     elif sp == "owl":
         for sx in (1, -1):
             cone((0.38 * sx, 0.0, 2.12), (0.12, 0.08, 0.2), spec["extra"], "head", rot=(0, -0.45 * sx, 0), verts=lo)
+            # Ollie round glasses (圆框眼镜)
+            cyl((0.21 * sx, -0.53, 1.66), (0.13, 0.13, 0.02), "#37474F", "head", rot=(math.pi / 2, 0, 0), verts=14)
+        cyl((0.0, -0.53, 1.66), (0.08, 0.02, 0.02), "#37474F", "head", rot=(0, math.pi / 2, 0), verts=6)
     elif sp == "panda":
         for sx in (1, -1):
             sph((0.42 * sx, 0.02, 2.05), (0.15, 0.09, 0.15), spec["extra"], "head", lo, lor)
+        # Mia bamboo hairclip (竹子发夹)
+        cyl((0.28, -0.08, 2.08), (0.035, 0.035, 0.14), "#66BB6A", "head", rot=(0, 0.9, 0), verts=8)
+        sph((0.36, -0.09, 2.14), (0.06, 0.03, 0.04), "#A5D6A7", "head", lo, lor, rot=(0, 0.4, 0))
     return pal, parts
 
 
@@ -768,6 +783,7 @@ def build_castle_scene():
         flag: [(s(0), {}), (s(0.75), dict(drot=(0, 0, 0.18))), (s(1.5), {}), (s(2.25), dict(drot=(0, 0, -0.18))), (s(3), {})],
         clouds[0]: [(s(0), {}), (s(1.5), dict(dloc=(0.35, 0, 0))), (s(3), {})],
         clouds[1]: [(s(0), {}), (s(1.5), dict(dloc=(-0.3, 0, 0))), (s(3), {})],
+        sun: [(s(0), {}), (s(1.5), dict(drot=(0, 0.35, 0))), (s(3), {})],
         halo: [(s(0), {}), (s(1.5), dict(scale=(1.08, 1, 1.08))), (s(3), {})],
     }, "idle", animated)
 

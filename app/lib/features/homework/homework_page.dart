@@ -88,6 +88,7 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
             questionTitle: questionTitle,
             yourAnswer: selectedLabel,
             correctAnswer: correctLabel,
+            category: _questionIndex == 0 ? '听辨错' : '认读错',
           ),
         );
         _feedback = '加油！正确答案是：$correctLabel（已加入错题本）';
@@ -150,16 +151,17 @@ class _HomeworkPageState extends ConsumerState<HomeworkPage> {
       _questionAnswered = true;
       if (passed) {
         _correctCount++;
-        _feedback = '${result.score}分（Mock 演示分）· ${result.feedback}';
+        _feedback = '${result.score}分（练习鼓励分 · Mock 演示分）· ${result.feedback}';
       } else {
         _wrongItems.add(
           WrongQuestionItem(
             questionTitle: '跟读单词：${_curriculum.words[1].zh}',
-            yourAnswer: '发音得分 ${result.score} 分',
+            yourAnswer: '发音得分 ${result.score} 分（练习鼓励分）',
             correctAnswer: '$targetWord (>=60 分通过)',
+            category: '发音错',
           ),
         );
-        _feedback = '${result.score}分（低于 60 分），已记入错题本！';
+        _feedback = '${result.score}分（练习鼓励分，低于 60 分），已记入错题本！';
       }
     });
 

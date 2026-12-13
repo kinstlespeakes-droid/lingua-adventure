@@ -295,6 +295,24 @@ class StarZonePage extends ConsumerWidget {
                               );
                               return;
                             }
+                            final confirmed = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                                title: const Text('⭐ 确认使用星星解锁？', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                                content: Text('确定花费 ${meta.unlockStars} 颗星星解锁 ${meta.name} ${meta.animalZh} 吗？', style: const TextStyle(fontSize: 17)),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('再想想', style: TextStyle(fontSize: 17))),
+                                  ElevatedButton(
+                                    key: const Key('confirm_spend_stars_btn'),
+                                    style: ElevatedButton.styleFrom(minimumSize: const Size(110, 56)),
+                                    onPressed: () => Navigator.of(ctx).pop(true),
+                                    child: const Text('确认解锁', style: TextStyle(fontSize: 17)),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirmed != true || !context.mounted) return;
                             final ok = await ref
                                 .read(starLedgerProvider.notifier)
                                 .spendStars(
@@ -407,6 +425,24 @@ class StarZonePage extends ConsumerWidget {
                           onPressed: owned
                               ? null
                               : () async {
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                                      title: const Text('⭐ 确认兑换物品？', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+                                      content: Text('确定花费 ${item.price} 颗星星兑换「${item.name}」吗？', style: const TextStyle(fontSize: 17)),
+                                      actions: [
+                                        TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('取消', style: TextStyle(fontSize: 17))),
+                                        ElevatedButton(
+                                          key: const Key('confirm_spend_stars_btn'),
+                                          style: ElevatedButton.styleFrom(minimumSize: const Size(110, 56)),
+                                          onPressed: () => Navigator.of(ctx).pop(true),
+                                          child: const Text('确认兑换', style: TextStyle(fontSize: 17)),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (confirmed != true || !context.mounted) return;
                                   final ok = await ref
                                       .read(starLedgerProvider.notifier)
                                       .spendStars(

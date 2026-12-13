@@ -35,6 +35,9 @@ class _WordAlbumPageState extends ConsumerState<WordAlbumPage> {
     await ref
         .read(dailyQuestsProvider.notifier)
         .recordAction(DailyQuestType.reviewAlbum3);
+    await ref
+        .read(wordAlbumProvider.notifier)
+        .recordReview(lessonId, spec.word, correct: true);
   }
 
   @override
@@ -128,12 +131,27 @@ class _WordAlbumPageState extends ConsumerState<WordAlbumPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          curriculum.zhTitle,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF2D2318),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                curriculum.zhTitle,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w900,
+                                  color: Color(0xFF2D2318),
+                                ),
+                              ),
+                              Text(
+                                curriculum.cambridgeStandard,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Color(0xFF795548),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         Container(
@@ -164,10 +182,11 @@ class _WordAlbumPageState extends ConsumerState<WordAlbumPage> {
                     Wrap(
                       spacing: 14,
                       runSpacing: 14,
-                      children: curriculum.words.map((spec) {
+                      children: curriculum.allWords.map((spec) {
                         final unlocked = album.hasWord(lessonId, spec.word);
                         final flipped =
                             _flippedCards.contains('$lessonId:${spec.word}');
+                        final mastery = album.masteryOf(lessonId, spec.word);
 
                         return GestureDetector(
                           key: Key('album_card_${lessonId}_${spec.word}'),
@@ -177,7 +196,7 @@ class _WordAlbumPageState extends ConsumerState<WordAlbumPage> {
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 200),
                             width: 170,
-                            height: 174,
+                            constraints: const BoxConstraints(minHeight: 184),
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: !unlocked
@@ -218,24 +237,68 @@ class _WordAlbumPageState extends ConsumerState<WordAlbumPage> {
                                 : Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: spec.isExtension
+                                                  ? const Color(0xFFE0F7FA)
+                                                  : const Color(0xFFFFECB3),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              spec.isExtension ? '拓展' : '核心',
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w800,
+                                                color: spec.isExtension
+                                                    ? const Color(0xFF006064)
+                                                    : const Color(0xFFE65100),
+                                              ),
+                                            ),
+                                          ),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: mastery == WordMasteryStatus.mastered
+                                                  ? const Color(0xFFC8E6C9)
+                                                  : (mastery == WordMasteryStatus.reviewing
+                                                      ? const Color(0xFFBBDEFB)
+                                                      : Colors.white),
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              mastery.zhLabel,
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w800,
+                                                color: Color(0xFF2D2318),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 4),
                                       Text(
                                         spec.emoji,
-                                        style: const TextStyle(fontSize: 36),
+                                        style: const TextStyle(fontSize: 32),
                                       ),
-                                      const SizedBox(height: 6),
+                                      const SizedBox(height: 4),
                                       Text(
                                         flipped ? spec.zh : spec.word,
                                         style: const TextStyle(
-                                          fontSize: 20,
+                                          fontSize: 19,
                                           fontWeight: FontWeight.w900,
                                           color: Color(0xFF2D2318),
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
+                                      const SizedBox(height: 2),
                                       Text(
-                                        flipped ? '🔊 点击再听' : '点我翻面',
+                                        flipped ? '🔊 复习+1' : '点我翻面',
                                         style: const TextStyle(
-                                          fontSize: 14,
+                                          fontSize: 13,
                                           fontWeight: FontWeight.w700,
                                           color: Color(0xFF6D4C41),
                                         ),

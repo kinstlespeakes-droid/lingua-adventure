@@ -1,10 +1,105 @@
-/// Hard-coded lip-sync table (Sprint 5).
+/// Hard-coded & Phoneme-driven lip-sync table (Sprint 5 + Sprint 6).
 ///
 /// Mouth movement only follows the pre-recorded backend wav files under
 /// `server/static/audio/<character>/` — the same files used by the free voice
 /// preview. No Web Speech, no on-the-fly TTS visemes.
+class VisemeStep {
+  const VisemeStep({
+    required this.phoneme,
+    required this.visemeId,
+    required this.mouthShape,
+    required this.clipName,
+  });
+
+  final String phoneme;
+  final String visemeId;
+  final String mouthShape;
+  final String clipName;
+}
+
 class LipSync {
   LipSync._();
+
+  /// 12 base phoneme -> viseme mappings (Section 6.1).
+  static const Map<String, VisemeStep> baseVisemes = {
+    '/a/': VisemeStep(phoneme: '/a/', visemeId: 'v_a', mouthShape: '张嘴', clipName: 'talk_sun'),
+    '/o/': VisemeStep(phoneme: '/o/', visemeId: 'v_o', mouthShape: '圆唇', clipName: 'talk_sun'),
+    '/m/': VisemeStep(phoneme: '/m/', visemeId: 'v_m', mouthShape: '闭唇', clipName: 'talk_morning'),
+    '/s/': VisemeStep(phoneme: '/s/', visemeId: 'v_s', mouthShape: '咬舌/齿音', clipName: 'talk_brush'),
+    '/i/': VisemeStep(phoneme: '/i/', visemeId: 'v_i', mouthShape: '咧嘴', clipName: 'talk_milk'),
+    '/u/': VisemeStep(phoneme: '/u/', visemeId: 'v_u', mouthShape: '嘟嘴', clipName: 'talk_brush'),
+    '/e/': VisemeStep(phoneme: '/e/', visemeId: 'v_e', mouthShape: '半张', clipName: 'talk'),
+    '/f/': VisemeStep(phoneme: '/f/', visemeId: 'v_f', mouthShape: '轻咬下唇', clipName: 'talk_brush'),
+    '/l/': VisemeStep(phoneme: '/l/', visemeId: 'v_l', mouthShape: '舌尖上顶', clipName: 'talk_milk'),
+    '/r/': VisemeStep(phoneme: '/r/', visemeId: 'v_r', mouthShape: '微圆翘舌', clipName: 'talk_morning'),
+    '/k/': VisemeStep(phoneme: '/k/', visemeId: 'v_k', mouthShape: '后舌轻开', clipName: 'talk_milk'),
+    '/n/': VisemeStep(phoneme: '/n/', visemeId: 'v_n', mouthShape: '鼻音轻闭', clipName: 'talk_morning'),
+  };
+
+  /// Splits any English word into a sequence of phoneme -> viseme steps (covers all 96 L1 words).
+  static List<VisemeStep> phonemeVisemeSequence(String word) {
+    final clean = word.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
+    if (clean.isEmpty) {
+      return [baseVisemes['/a/']!];
+    }
+    final out = <VisemeStep>[];
+    for (var i = 0; i < clean.length; i++) {
+      final ch = clean[i];
+      String ph;
+      switch (ch) {
+        case 'a':
+          ph = '/a/';
+          break;
+        case 'o':
+          ph = '/o/';
+          break;
+        case 'm':
+        case 'b':
+        case 'p':
+          ph = '/m/';
+          break;
+        case 's':
+        case 'z':
+        case 'c':
+          ph = '/s/';
+          break;
+        case 'i':
+        case 'y':
+          ph = '/i/';
+          break;
+        case 'u':
+        case 'w':
+          ph = '/u/';
+          break;
+        case 'e':
+          ph = '/e/';
+          break;
+        case 'f':
+        case 'v':
+          ph = '/f/';
+          break;
+        case 'l':
+          ph = '/l/';
+          break;
+        case 'r':
+          ph = '/r/';
+          break;
+        case 'k':
+        case 'g':
+        case 'q':
+          ph = '/k/';
+          break;
+        default:
+          ph = '/n/';
+          break;
+      }
+      final step = baseVisemes[ph]!;
+      if (out.isEmpty || out.last.phoneme != step.phoneme) {
+        out.add(step);
+      }
+    }
+    return out;
+  }
 
   /// Word wav -> baked viseme clip inside every teacher .glb.
   static const Map<String, String> wordClips = {
@@ -42,9 +137,16 @@ class LipSync {
     return last.endsWith('.wav') ? last.substring(0, last.length - 4) : last;
   }
 
-  /// Clip to play for a given wav file name or URL.
+  /// Clip to play for a given wav file name or URL (falls back to phoneme-derived primary viseme).
   static String clipForAudioFile(String fileOrUrl) {
-    return wordClips[_stem(fileOrUrl)] ?? genericClip;
+    final stem = _stem(fileOrUrl);
+    if (wordClips.containsKey(stem)) {
+      return wordClips[stem]!;
+    }
+    if (stem.isNotEmpty && !stem.startsWith('reply_')) {
+      return phonemeVisemeSequence(stem).first.clipName;
+    }
+    return genericClip;
   }
 
   /// Measured speech onset for (character, wav); 0 means "start immediately".

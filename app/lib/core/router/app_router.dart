@@ -10,9 +10,11 @@ import '../../features/homework/homework_page.dart';
 import '../../features/lesson/lesson_list_page.dart';
 import '../../features/lesson/lesson_player_page.dart';
 import '../../features/parent/parent_report_page.dart';
+import '../../features/privacy/privacy_policy_page.dart';
 import '../../features/replay/replay_page.dart';
 import '../../features/star_zone/castle_page.dart';
 import '../../features/star_zone/drawing_page.dart';
+import '../../features/star_zone/my_paradise_page.dart';
 import '../../features/star_zone/pet_page.dart';
 import '../../features/star_zone/star_zone_page.dart';
 
@@ -93,6 +95,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/castle',
         builder: (context, state) => const CastlePage(),
+      ),
+      GoRoute(
+        path: '/paradise',
+        builder: (context, state) => const MyParadisePage(),
+      ),
+      GoRoute(
+        path: '/privacy',
+        builder: (context, state) => const PrivacyPolicyPage(),
       ),
     ],
   );

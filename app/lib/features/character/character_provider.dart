@@ -249,6 +249,7 @@ class ParentTestUnlockNotifier extends StateNotifier<bool> {
     if (!Hive.isBoxOpen(characterPrefsBoxName)) {
       return false;
     }
+    if (!Hive.isBoxOpen(characterPrefsBoxName)) return false;
     return Hive.box<String>(characterPrefsBoxName).get(_key) == 'true';
   }
 

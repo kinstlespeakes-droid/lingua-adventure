@@ -535,23 +535,33 @@ Milo waves his hand.
     await tester.pumpAndSettle();
     expect(find.text('Hi，小朋友，今天继续去农场吧！'), findsOneWidget);
     expect(find.text('▶ 开始学习'), findsOneWidget);
-    expect(find.text('Level 1 - Starter'), findsOneWidget);
-    expect(find.text('即将上线'), findsOneWidget);
-    expect(find.text('我的作业'), findsOneWidget);
-    expect(find.text('今日 3 个任务'), findsOneWidget);
-    expect(find.text('我的星星'), findsOneWidget);
-    expect(find.text('浏览全部课程'), findsOneWidget);
+    expect(find.byKey(const Key('home_teacher_3d')), findsOneWidget);
+    expect(find.byKey(const Key('home_continue_learn_btn')), findsOneWidget);
+    expect(find.byKey(const Key('home_today_tasks_bar')), findsOneWidget);
+    expect(find.byKey(const Key('home_star_badge')), findsOneWidget);
+    expect(find.byKey(const Key('home_paradise_btn')), findsOneWidget);
     expect(find.textContaining('预计 25 分钟'), findsOneWidget);
     expect(find.textContaining('00:00'), findsNothing);
     expect(find.byKey(const Key('login_button')), findsNothing);
 
-    // Verify Parent Gate arithmetic unlock
-    await tester.tap(find.byKey(const Key('parent_gate_button')));
+    // Switch to Courses tab -> Level 1 + Level 2 Locked + Homework
+    await tester.tap(find.byKey(const Key('bottom_nav_1')));
     await tester.pumpAndSettle();
-    expect(find.text('家长防误触验证'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('parent_math_15')));
+    expect(find.text('Level 1 - Starter'), findsOneWidget);
+    expect(find.text('即将上线'), findsOneWidget);
+    expect(find.text('我的作业'), findsOneWidget);
+    expect(find.text('今日 3 个任务'), findsOneWidget);
+
+    // Switch to Mine tab -> Long-press Parent Gate -> Arithmetic 3+5=8 -> Parent Report
+    await tester.tap(find.byKey(const Key('bottom_nav_4')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('logout_button')), findsOneWidget);
+    await tester.longPress(find.byKey(const Key('parent_gate_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('🛡️ 家长验证'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('parent_gate_input')), '8');
+    await tester.tap(find.byKey(const Key('parent_gate_confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('家长学习报告'), findsOneWidget);
   });
 
   testWidgets('HomePage advances continue banner to L1_02 when L1_01 is completed',
@@ -595,6 +605,8 @@ Milo waves his hand.
     await tester.pumpAndSettle();
     expect(find.text("L1_02 · Milo's Morning"), findsOneWidget);
     expect(find.textContaining('预计 10 分钟'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('bottom_nav_1')));
+    await tester.pumpAndSettle();
     expect(find.text('已学 1/12 课'), findsOneWidget);
   });
 
@@ -918,7 +930,7 @@ Milo waves his hand.
     expect(find.text('1 / 12 节'), findsOneWidget);
     expect(find.text('1 节'), findsWidgets);
     expect(find.text('100 分'), findsOneWidget);
-    expect(find.text('0 题'), findsOneWidget);
+    expect(find.textContaining('0 题'), findsOneWidget);
     // No pronunciation records yet -> section must not be shown
     expect(find.text('🎤 发音跟读记录'), findsNothing);
   });
@@ -968,6 +980,8 @@ Milo waves his hand.
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.byKey(const Key('buy_char_bruno')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_spend_stars_btn')));
     await tester.pumpAndSettle();
 
     expect(fakeHw.loadState().totalStars, 0);

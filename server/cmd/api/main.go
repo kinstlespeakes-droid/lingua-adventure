@@ -10,11 +10,13 @@ import (
 	"sync"
 	"time"
 
+	"lingua_adventure/server/internal/analytics"
 	"lingua_adventure/server/internal/auth"
 	"lingua_adventure/server/internal/common"
 	"lingua_adventure/server/internal/course"
 	"lingua_adventure/server/internal/dialogue"
 	"lingua_adventure/server/internal/pronunciation"
+	syncsvc "lingua_adventure/server/internal/sync"
 	"lingua_adventure/server/internal/tts"
 
 	"github.com/gin-gonic/gin"
@@ -84,6 +86,9 @@ func main() {
 	ttsHandler := tts.NewHandler(tts.NewService("http://localhost:" + cfg.ServerPort))
 
 	r := NewRouter(authService, authHandler, courseHandler, dialogueHandler, pronunciationHandler, ttsHandler, cfg.CORSAllowOrigins)
+	analyticsSvc := analytics.NewService()
+	syncSvc := syncsvc.NewService()
+	MountSprint6Routes(r, authService, analyticsSvc, syncSvc, dialogueSvc, dialogueHandler)
 	log.Printf("lingua_adventure server listening on :%s", cfg.ServerPort)
 	if err := r.Run(":" + cfg.ServerPort); err != nil {
 		log.Fatalf("run http server: %v", err)
@@ -147,7 +152,7 @@ func CORSMiddleware(allowOrigins string) gin.HandlerFunc {
 			c.Header("Vary", "Origin")
 			c.Header("Access-Control-Allow-Headers", "Authorization, Content-Type, Range")
 			c.Header("Access-Control-Expose-Headers", "Content-Length, Content-Range, Accept-Ranges")
-			c.Header("Access-Control-Allow-Methods", "GET, POST, HEAD, OPTIONS")
+			c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, HEAD, OPTIONS")
 		}
 
 		if c.Request.Method == http.MethodOptions {
@@ -196,6 +201,58 @@ func NewRouter(
 	}
 
 	return r
+}
+
+// MountSprint6Routes attaches analytics, cost telemetry, dialogue logs, cloud sync, and privacy deletion routes.
+func MountSprint6Routes(
+	r *gin.Engine,
+	authService *auth.Service,
+	analyticsSvc *analytics.Service,
+	syncSvc *syncsvc.Service,
+	dialogueSvc *dialogue.Service,
+	dialogueHandler *dialogue.Handler,
+) {
+	analyticsHandler := analytics.NewHandler(analyticsSvc)
+	syncHandler := syncsvc.NewHandler(syncSvc, func(uid uint64) {
+		dialogueSvc.ClearUserLogs(uid)
+		analyticsSvc.ClearUser(uid)
+	})
+
+	r.Use(func(c *gin.Context) {
+		start := time.Now()
+		c.Next()
+		latency := time.Since(start)
+		status := c.Writer.Status()
+		analyticsSvc.RecordRequestTelemetry(latency, status)
+		if latency > 500*time.Millisecond {
+			log.Printf("[SLOW_API] %s %s took %v (status=%d)", c.Request.Method, c.Request.URL.Path, latency, status)
+		}
+		if status >= 500 {
+			log.Printf("[ERROR_API] %s %s status=%d", c.Request.Method, c.Request.URL.Path, status)
+		}
+		if rawUID, ok := c.Get(auth.ContextUserIDKey); ok {
+			uid, _ := rawUID.(uint64)
+			switch c.FullPath() {
+			case "/api/v1/tts/speak":
+				analyticsSvc.RecordAICall(uid, "tts")
+			case "/api/v1/pronunciation/score":
+				analyticsSvc.RecordAICall(uid, "pronunciation")
+			case "/api/v1/dialogue/chat":
+				analyticsSvc.RecordAICall(uid, "llm")
+			}
+		}
+	})
+
+	protected := r.Group("/api/v1")
+	protected.Use(auth.JWTMiddleware(authService))
+	{
+		protected.POST("/analytics/event", analyticsHandler.TrackEvent)
+		protected.GET("/analytics/cost-report", analyticsHandler.CostReport)
+		protected.GET("/dialogue/logs", dialogueHandler.GetLogs)
+		protected.GET("/sync/profile", syncHandler.GetProfile)
+		protected.PUT("/sync/profile", syncHandler.PutProfile)
+		protected.DELETE("/user/child-data", syncHandler.DeleteChildData)
+	}
 }
 
 // --- Thread-safe In-Memory Fallback Stores for Docker-free Local Preview ---

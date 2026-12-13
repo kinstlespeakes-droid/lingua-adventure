@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"strings"
 
+	"lingua_adventure/server/internal/auth"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -25,7 +27,11 @@ func (h *Handler) Chat(c *gin.Context) {
 		return
 	}
 
-	resp := h.service.Reply(c.Request.Context(), req)
+	var uid uint64
+	if rawUID, ok := c.Get(auth.ContextUserIDKey); ok {
+		uid, _ = rawUID.(uint64)
+	}
+	resp := h.service.ReplyForUser(c.Request.Context(), uid, req)
 
 	accept := c.GetHeader("Accept")
 	if strings.Contains(accept, "text/event-stream") || c.Query("stream") == "true" {
@@ -39,4 +45,13 @@ func (h *Handler) Chat(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, resp)
+}
+
+// GetLogs handles GET /api/v1/dialogue/logs returning desensitized dialogue logs for Parent Report.
+func (h *Handler) GetLogs(c *gin.Context) {
+	var uid uint64
+	if rawUID, ok := c.Get(auth.ContextUserIDKey); ok {
+		uid, _ = rawUID.(uint64)
+	}
+	c.JSON(http.StatusOK, gin.H{"logs": h.service.GetLogs(uid)})
 }

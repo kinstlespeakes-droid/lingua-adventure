@@ -95,7 +95,13 @@ class DailyQuestsState {
 }
 
 List<DailyQuestItem> buildDailyQuestsForDate(String dateKey) {
-  final pool = [
+  const reviewQuest = DailyQuestItem(
+    type: DailyQuestType.reviewAlbum3,
+    title: '复习收藏册里 3 张卡 (+1星)',
+    target: 3,
+    progress: 0,
+  );
+  final otherPool = [
     const DailyQuestItem(
       type: DailyQuestType.followRead3,
       title: '跟读 3 个词',
@@ -114,18 +120,12 @@ List<DailyQuestItem> buildDailyQuestsForDate(String dateKey) {
       target: 1,
       progress: 0,
     ),
-    const DailyQuestItem(
-      type: DailyQuestType.reviewAlbum3,
-      title: '复习收藏册里 3 张卡',
-      target: 3,
-      progress: 0,
-    ),
   ];
-  final seed = dateKey.hashCode.abs() % pool.length;
+  final seed = dateKey.hashCode.abs() % otherPool.length;
   return [
-    pool[seed % pool.length],
-    pool[(seed + 1) % pool.length],
-    pool[(seed + 2) % pool.length],
+    reviewQuest,
+    otherPool[seed % otherPool.length],
+    otherPool[(seed + 1) % otherPool.length],
   ];
 }
 
@@ -224,16 +224,30 @@ class DailyQuestsNotifier extends StateNotifier<DailyQuestsState> {
   /// Increments progress for a quest type and awards +2 stars once all 3 complete.
   Future<bool> recordAction(DailyQuestType type, {int delta = 1}) async {
     var updated = false;
+    var completedReview = false;
     final nextQuests = state.quests.map((q) {
       if (q.type == type && !q.isCompleted) {
         updated = true;
-        return q.copyWith(progress: (q.progress + delta).clamp(0, q.target));
+        final next = q.copyWith(progress: (q.progress + delta).clamp(0, q.target));
+        if (type == DailyQuestType.reviewAlbum3 && next.isCompleted) {
+          completedReview = true;
+        }
+        return next;
       }
       return q;
     }).toList();
 
     if (!updated) {
       return false;
+    }
+
+    if (completedReview) {
+      final today = todayDateKey();
+      await _ref.read(starLedgerProvider.notifier).earnStars(
+            source: '完成今日艾宾浩斯复习任务',
+            amount: 1,
+            dedupKey: 'daily_review_$today',
+          );
     }
 
     var nextState = state.copyWith(quests: nextQuests);
