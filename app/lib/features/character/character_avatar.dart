@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/storage/star_ledger_service.dart';
 import '../lesson/word_speaker.dart';
+import 'character_3d_view.dart';
 import 'character_provider.dart';
 
 /// Small speaker "试听" button: plays the teacher's pre-recorded backend wav
@@ -32,6 +33,9 @@ class TeacherPreviewButton extends StatelessWidget {
   }
 }
 
+/// 2D fallback avatar (Sprint 1-4 CustomPainter). Sprint 5 replaced every call site with
+/// [Character3DView]; this widget is intentionally kept live (not commented out) because it is
+/// the automatic low-fps / load-failure / non-web fallback and the instant switch-back path.
 /// Vector CustomPainter avatar supporting all 6 teachers (Milo, Luna, Bruno, Ollie, Ruby, Mia) with 3 moods.
 class CharacterAvatar extends StatelessWidget {
   const CharacterAvatar({
@@ -175,7 +179,7 @@ class CharacterToggleSwitch extends ConsumerWidget {
                 final isPaidTeacher = meta.unlockStars > 0;
                 return ListTile(
                   key: Key('teacher_row_${meta.idString}'),
-                  leading: CharacterAvatar(character: meta.id, size: 44),
+                  leading: Character3DView(character: meta.id, size: 48),
                   title: Text(
                     '${meta.name} ${meta.animalZh} (${meta.personalityZh})',
                     style: const TextStyle(

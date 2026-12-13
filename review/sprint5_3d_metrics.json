@@ -1,0 +1,365 @@
+{
+  "home": {
+    "nav_to_teacher_loaded_s_incl_login_wait": 11.69,
+    "login_click_to_teacher_loaded_s": 1.99,
+    "teacher_load_ms_since_navigation": 11675,
+    "viewers_on_home": [
+      "la-teacher-milo-0"
+    ],
+    "fps": 60,
+    "js_heap_mb": 34
+  },
+  "webgl_renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002882) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "picker_6_loaded_s": 0.97,
+  "picker_js_heap_mb": 45,
+  "lipsync": [
+    {
+      "teacher": "bruno",
+      "mid_speech_viewer_state": [
+        {
+          "id": "la-teacher-bruno-3",
+          "anim": "talk_sun",
+          "t": 233,
+          "paused": false
+        }
+      ],
+      "log": [
+        {
+          "charId": "bruno",
+          "clip": "talk_sun",
+          "url": "http://localhost:8080/static/audio/bruno/sun.wav",
+          "viewers": 1,
+          "latencyMs": 91,
+          "scheduledOffsetMs": 50,
+          "unplannedDelayMs": 41,
+          "speechLeadMs": 0
+        }
+      ]
+    },
+    {
+      "teacher": "ruby",
+      "mid_speech_viewer_state": [
+        {
+          "id": "la-teacher-ruby-4",
+          "anim": "talk_morning",
+          "t": 316,
+          "paused": false
+        }
+      ],
+      "log": [
+        {
+          "charId": "ruby",
+          "clip": "talk_morning",
+          "url": "http://localhost:8080/static/audio/ruby/morning.wav",
+          "viewers": 1,
+          "latencyMs": 16,
+          "scheduledOffsetMs": 0,
+          "unplannedDelayMs": 16,
+          "speechLeadMs": 0
+        }
+      ]
+    },
+    {
+      "teacher": "ollie",
+      "mid_speech_viewer_state": [
+        {
+          "id": "la-teacher-ollie-5",
+          "anim": "talk_milk",
+          "t": 333,
+          "paused": false
+        }
+      ],
+      "log": [
+        {
+          "charId": "ollie",
+          "clip": "talk_milk",
+          "url": "http://localhost:8080/static/audio/ollie/milk.wav",
+          "viewers": 1,
+          "latencyMs": 16,
+          "scheduledOffsetMs": 0,
+          "unplannedDelayMs": 16,
+          "speechLeadMs": 0
+        }
+      ]
+    },
+    {
+      "teacher": "mia",
+      "mid_speech_viewer_state": [
+        {
+          "id": "la-teacher-mia-6",
+          "anim": "talk_brush",
+          "t": 383,
+          "paused": false
+        }
+      ],
+      "log": [
+        {
+          "charId": "mia",
+          "clip": "talk_brush",
+          "url": "http://localhost:8080/static/audio/mia/brush.wav",
+          "viewers": 1,
+          "latencyMs": 49,
+          "scheduledOffsetMs": 20,
+          "unplannedDelayMs": 29,
+          "speechLeadMs": 0
+        }
+      ]
+    }
+  ],
+  "audio_errors": [],
+  "dialogue_teacher_loaded_s": 0.12,
+  "dialogue_switch_to_luna_loaded_s": 0.12,
+  "dialogue_happy_state": [
+    {
+      "id": "la-teacher-milo-11",
+      "anim": "happy",
+      "t": 500,
+      "paused": false
+    }
+  ],
+  "dialogue_after_happy_state": [
+    {
+      "id": "la-teacher-milo-11",
+      "anim": "idle",
+      "t": 2066,
+      "paused": false
+    }
+  ],
+  "star_zone_teacher_cards_loaded": [
+    "la-teacher-ruby-13",
+    "la-teacher-ollie-14",
+    "la-teacher-mia-15",
+    "la-teacher-bruno-12"
+  ],
+  "castle_loaded_s": 0.28,
+  "castle_taps": [
+    {
+      "xy": [
+        387,
+        555
+      ],
+      "events": [
+        {
+          "t": 38286.300000000745,
+          "id": "la-scene-castle-0",
+          "tap": "tap_door",
+          "target": "door"
+        },
+        {
+          "t": 38286.60000000149,
+          "scene": "castle",
+          "clip": "door_open",
+          "viewers": 1
+        }
+      ]
+    },
+    {
+      "xy": [
+        387,
+        520
+      ],
+      "events": [
+        {
+          "t": 39908.5,
+          "id": "la-scene-castle-0",
+          "tap": "tap_door",
+          "target": "door"
+        },
+        {
+          "t": 39908.699999999255,
+          "scene": "castle",
+          "clip": "door_open",
+          "viewers": 1
+        }
+      ]
+    },
+    {
+      "xy": [
+        540,
+        205
+      ],
+      "events": [
+        {
+          "t": 41511.699999999255,
+          "id": "la-scene-castle-0",
+          "tap": "tap_sun",
+          "target": "sun"
+        },
+        {
+          "t": 41511.900000002235,
+          "scene": "castle",
+          "clip": "sun_spin",
+          "viewers": 1
+        }
+      ]
+    },
+    {
+      "xy": [
+        600,
+        210
+      ],
+      "events": [
+        {
+          "t": 42784.400000002235,
+          "id": "la-scene-castle-0",
+          "tap": "tap_sun",
+          "target": "sun"
+        },
+        {
+          "t": 42784.60000000149,
+          "scene": "castle",
+          "clip": "sun_spin",
+          "viewers": 1
+        }
+      ]
+    },
+    {
+      "xy": [
+        150,
+        520
+      ],
+      "events": [
+        {
+          "t": 44045.5,
+          "id": "la-scene-castle-0",
+          "tap": "tap_wall",
+          "target": "wall"
+        },
+        {
+          "t": 44045.699999999255,
+          "scene": "castle",
+          "clip": "drop_wall",
+          "viewers": 1
+        }
+      ]
+    },
+    {
+      "xy": [
+        560,
+        470
+      ],
+      "events": [
+        {
+          "t": 45309.699999999255,
+          "id": "la-scene-castle-0",
+          "tap": "grass",
+          "target": ""
+        }
+      ]
+    },
+    {
+      "xy": [
+        610,
+        430
+      ],
+      "events": [
+        {
+          "t": 46572.699999999255,
+          "id": "la-scene-castle-0",
+          "tap": "tap_tower_roof",
+          "target": "tower"
+        },
+        {
+          "t": 46572.699999999255,
+          "scene": "castle",
+          "clip": "drop_tower",
+          "viewers": 1
+        }
+      ]
+    }
+  ],
+  "castle_block_tap_events": [
+    {
+      "t": 47853.800000000745,
+      "scene": "castle",
+      "clip": "drop_wall",
+      "viewers": 1
+    }
+  ],
+  "pet_loaded_s": 0.23,
+  "pet_feed_events": [
+    {
+      "t": 52811.60000000149,
+      "scene": "pet",
+      "clip": "feed",
+      "viewers": 1
+    },
+    {
+      "t": 55106.400000002235,
+      "scene": "pet",
+      "clip": "feed",
+      "viewers": 1
+    },
+    {
+      "t": 56357.5,
+      "scene": "pet",
+      "clip": "spin",
+      "viewers": 1
+    }
+  ],
+  "pet_poppy_tap_events": [
+    {
+      "t": 57704.300000000745,
+      "id": "la-scene-pet-1",
+      "tap": "tap_poppy_fur",
+      "target": "poppy"
+    },
+    {
+      "t": 57704.400000002235,
+      "scene": "pet",
+      "clip": "look",
+      "viewers": 1
+    },
+    {
+      "t": 57919.699999999255,
+      "id": "la-scene-pet-1",
+      "tap": "tap_poppy_fur",
+      "target": "poppy"
+    },
+    {
+      "t": 57919.900000002235,
+      "scene": "pet",
+      "clip": "look",
+      "viewers": 1
+    },
+    {
+      "t": 58135.699999999255,
+      "id": "la-scene-pet-1",
+      "tap": "tap_poppy_fur",
+      "target": "poppy"
+    },
+    {
+      "t": 58135.900000002235,
+      "scene": "pet",
+      "clip": "look",
+      "viewers": 1
+    }
+  ],
+  "pet_js_heap_mb": 51,
+  "console_errors": [],
+  "lowend_cpu4x": {
+    "nav_to_teacher_loaded_s": 45.67,
+    "login_click_to_teacher_loaded_s": null,
+    "fps": 60,
+    "js_heap_mb": 32,
+    "fallback_log": [
+      {
+        "t": 24178,
+        "reason": "load timeout la-teacher-milo-0"
+      }
+    ]
+  },
+  "forced_fallback": {
+    "fallback_log": [
+      {
+        "t": 14785,
+        "reason": "fps=12 < 20"
+      }
+    ],
+    "teacher_viewers_still_in_dom": 0,
+    "console": [
+      "[log] [3D] fallback to 2D: fps=12 < 20",
+      "[warning] [la3d] fallback to 2D: fps=12 < 20"
+    ]
+  }
+}

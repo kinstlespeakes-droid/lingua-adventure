@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'la3d_bridge.dart';
+
 const String characterPrefsBoxName = 'character_prefs_v1';
 
 enum CharacterId {
@@ -209,9 +211,23 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
     state = state.copyWith(selected: id, mood: CharacterMood.happy);
   }
 
-  void setMood(CharacterMood mood) {
+  void setMood(CharacterMood mood, {String? clip}) {
+    // 3D: every call re-triggers the matching one-shot clip on the current teacher
+    // (happy = jump/arms up, encourage = nod + wave; CharacterMood.correct is the
+    // "纠正/再读一次" state, so it also plays the encourage clip).
+    La3dBridge.playTeacherClip(state.idString, clip ?? clipForMood(mood));
     if (state.mood != mood) {
       state = state.copyWith(mood: mood);
+    }
+  }
+
+  static String clipForMood(CharacterMood mood) {
+    switch (mood) {
+      case CharacterMood.happy:
+        return 'happy';
+      case CharacterMood.encourage:
+      case CharacterMood.correct:
+        return 'encourage';
     }
   }
 }

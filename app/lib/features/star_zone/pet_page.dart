@@ -8,6 +8,7 @@ import '../../core/api/api_client.dart';
 import '../../core/storage/star_ledger_service.dart';
 import '../character/character_provider.dart';
 import '../lesson/word_speaker.dart';
+import 'scene_3d_view.dart';
 import 'star_zone_catalog.dart';
 
 /// English Pet companion: simple fullness & happiness bars (no night penalties),
@@ -39,11 +40,179 @@ class _PetPageState extends ConsumerState<PetPage> {
     } catch (_) {}
 
     if (!mounted) return;
+    final wasFull = _happiness >= 100;
     setState(() {
       _fullness = (_fullness + 15).clamp(0, 100);
       _happiness = (_happiness + 15).clamp(0, 100);
       _petLine = 'Woof! I love "$word"! 谢谢你喂我，好开心呀！';
     });
+    // 3D: jump + wag + eat (1.2s); reaching 100% happiness adds a spin + one existing wav.
+    playSceneClip(SceneKind.pet, kPetClips['feed']!);
+    if (!wasFull && _happiness >= 100) {
+      Future.delayed(const Duration(milliseconds: 1250), () {
+        if (!mounted) return;
+        playSceneClip(SceneKind.pet, kPetClips['spin']!);
+        final meta = ref.read(characterProvider).meta;
+        WordSpeaker.speak(meta.sampleWord, characterId: meta.idString);
+        setState(() => _petLine = '开心度 100%！波比开心地转了一圈！');
+      });
+    }
+  }
+
+  String? _previewEmoji;
+  int _previewSeq = 0;
+
+  void _previewSticker(String emoji) {
+    final seq = ++_previewSeq;
+    setState(() => _previewEmoji = emoji);
+    Future.delayed(const Duration(milliseconds: 1600), () {
+      if (mounted && seq == _previewSeq) {
+        setState(() => _previewEmoji = null);
+      }
+    });
+  }
+
+  Widget _infoPanel() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text(
+          '小狗波比 Poppy',
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            color: Color(0xFF2D2318),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF8E1),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Text(
+            _petLine,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF4E342E),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        _StatusBar(label: '🍖 饱腹度', value: _fullness),
+        const SizedBox(height: 8),
+        _StatusBar(label: '💛 开心度', value: _happiness),
+      ],
+    );
+  }
+
+  Widget _decorAndPreview() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_nestDecor.isNotEmpty)
+          Wrap(
+            spacing: 10,
+            children: _nestDecor
+                .map((e) => Text(e, style: const TextStyle(fontSize: 32)))
+                .toList(),
+          ),
+        if (_previewEmoji != null)
+          TweenAnimationBuilder<double>(
+            key: ValueKey('preview_$_previewSeq'),
+            tween: Tween(begin: 0.2, end: 1.0),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.elasticOut,
+            builder: (context, v, child) => Transform.scale(scale: v, child: child),
+            child: Container(
+              key: const Key('pet_sticker_preview'),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.85),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Text(
+                '$_previewEmoji 预览',
+                style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// Info strip + decorations drawn over the 3D nest.
+  Widget _build3DOverlay() {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          _decorAndPreview(),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.82),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: _infoPanel(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Sprint 4 2D nest, kept as the automatic fallback when 3D is unavailable.
+  Widget _build2DNest() {
+    return CustomPaint(
+      painter: _PetNestPainter(),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            _decorAndPreview(),
+            const Expanded(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  FittedBox(
+                    child: Text(
+                      '🐶',
+                      key: Key('pet_poppy_avatar'),
+                      style: TextStyle(fontSize: 180),
+                    ),
+                  ),
+                  Positioned(
+                    left: 8,
+                    bottom: 4,
+                    child: Column(
+                      children: [
+                        Text('🥣', style: TextStyle(fontSize: 46)),
+                        Text('食盆', style: TextStyle(fontSize: 14)),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    right: 8,
+                    bottom: 4,
+                    child: Column(
+                      children: [
+                        Text('🧸⚽', style: TextStyle(fontSize: 40)),
+                        Text('玩具', style: TextStyle(fontSize: 14)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _infoPanel(),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -83,85 +252,16 @@ class _PetPageState extends ConsumerState<PetPage> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(25),
-                    child: CustomPaint(
-                      painter: _PetNestPainter(),
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Column(
-                          children: [
-                            if (_nestDecor.isNotEmpty)
-                              Wrap(
-                                spacing: 10,
-                                children: _nestDecor
-                                    .map((e) => Text(e, style: const TextStyle(fontSize: 32)))
-                                    .toList(),
-                              ),
-                            const Expanded(
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  FittedBox(
-                                    child: Text(
-                                      '🐶',
-                                      key: Key('pet_poppy_avatar'),
-                                      style: TextStyle(fontSize: 180),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    left: 8,
-                                    bottom: 4,
-                                    child: Column(
-                                      children: [
-                                        Text('🥣', style: TextStyle(fontSize: 46)),
-                                        Text('食盆', style: TextStyle(fontSize: 14)),
-                                      ],
-                                    ),
-                                  ),
-                                  Positioned(
-                                    right: 8,
-                                    bottom: 4,
-                                    child: Column(
-                                      children: [
-                                        Text('🧸⚽', style: TextStyle(fontSize: 40)),
-                                        Text('玩具', style: TextStyle(fontSize: 14)),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Text(
-                              '小狗波比 Poppy',
-                              style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF2D2318),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFF8E1),
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                              child: Text(
-                                _petLine,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF4E342E),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            _StatusBar(label: '🍖 饱腹度', value: _fullness),
-                            const SizedBox(height: 8),
-                            _StatusBar(label: '💛 开心度', value: _happiness),
-                          ],
-                        ),
-                      ),
+                    child: Scene3DView(
+                      key: const Key('pet_scene_3d'),
+                      kind: SceneKind.pet,
+                      onTapTarget: (target) {
+                        if (target == 'poppy') {
+                          setState(() => _petLine = 'Woof? 你在叫我吗？波比抬头看着你呢！');
+                        }
+                      },
+                      overlay: _build3DOverlay(),
+                      fallback: _build2DNest(),
                     ),
                   ),
                 ),
@@ -221,7 +321,13 @@ class _PetPageState extends ConsumerState<PetPage> {
                           spacing: 8,
                           runSpacing: 8,
                           children: starZoneShelfItems
-                              .map((s) => SampleStickerChip(item: s))
+                              .map(
+                                (s) => GestureDetector(
+                                  key: Key('pet_sample_${s.id}'),
+                                  onTap: () => _previewSticker(s.emoji),
+                                  child: SampleStickerChip(item: s),
+                                ),
+                              )
                               .toList(),
                         ),
                         const SizedBox(height: 6),
@@ -242,6 +348,7 @@ class _PetPageState extends ConsumerState<PetPage> {
                                     _nestDecor.add(item.emoji);
                                   }
                                 });
+                                _previewSticker(item.emoji);
                               },
                             );
                           }).toList(),

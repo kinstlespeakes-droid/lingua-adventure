@@ -98,6 +98,7 @@ class InteractionOverlay extends StatefulWidget {
     this.onScorePronunciation,
     this.onScoreChanged,
     this.onReplayCaptured,
+    this.onChoiceAnswered,
   });
 
   final StepInteraction interaction;
@@ -106,6 +107,9 @@ class InteractionOverlay extends StatefulWidget {
   final void Function(int score, int stars)? onScoreChanged;
   final void Function(String targetText, int score, int durationMs)?
       onReplayCaptured;
+
+  /// Fired for every quiz/fallback choice tap (true = correct) so the 3D teacher can react.
+  final void Function(bool correct)? onChoiceAnswered;
 
   @override
   State<InteractionOverlay> createState() => _InteractionOverlayState();
@@ -142,6 +146,7 @@ class _InteractionOverlayState extends State<InteractionOverlay> {
         _feedbackMessage = '★ 太棒了！答对啦！';
       });
       widget.onScoreChanged?.call(100, 2);
+      widget.onChoiceAnswered?.call(true);
       Future.delayed(const Duration(milliseconds: 350), () {
         if (mounted) {
           widget.onCompleted(widget.interaction.interactionId);
@@ -151,6 +156,7 @@ class _InteractionOverlayState extends State<InteractionOverlay> {
       setState(() {
         _feedbackMessage = 'Try again! 再试一次哦~';
       });
+      widget.onChoiceAnswered?.call(false);
     }
   }
 

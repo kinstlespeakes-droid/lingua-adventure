@@ -9,6 +9,7 @@ import '../../core/api/api_client.dart';
 import '../../core/storage/progress_storage_service.dart';
 import '../../core/storage/star_ledger_service.dart';
 import '../album/word_album_service.dart';
+import '../character/character_3d_view.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
 import '../quests/daily_quests_service.dart';
@@ -353,12 +354,14 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
   }
 
   void _handleScoreChanged(int score, int stars) {
+    // 3D clips: <60 再读一次 -> encourage (nod + wave); >85 跟读高分 -> correct (thumbs up + wink);
+    // 60-85 passed with stars -> happy (jump).
     if (score < 60) {
       ref.read(characterProvider.notifier).setMood(CharacterMood.correct);
     } else if (score > 85) {
-      ref.read(characterProvider.notifier).setMood(CharacterMood.happy);
+      ref.read(characterProvider.notifier).setMood(CharacterMood.happy, clip: 'correct');
     } else {
-      ref.read(characterProvider.notifier).setMood(CharacterMood.encourage);
+      ref.read(characterProvider.notifier).setMood(CharacterMood.encourage, clip: 'happy');
     }
     setState(() {
       if (score > _unitScore) {
@@ -758,6 +761,9 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
             onScorePronunciation: _scorePronunciationV2,
             onScoreChanged: _handleScoreChanged,
             onReplayCaptured: _handleReplayCaptured,
+            onChoiceAnswered: (correct) => ref
+                .read(characterProvider.notifier)
+                .setMood(correct ? CharacterMood.happy : CharacterMood.correct),
           ),
       ],
     );
@@ -878,10 +884,10 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
                         ),
                         child: Row(
                           children: [
-                            CharacterAvatar(
+                            Character3DView(
                               character: charState.selected,
                               mood: charState.mood,
-                              size: 48,
+                              size: 56,
                             ),
                             const SizedBox(width: 12),
                             Expanded(

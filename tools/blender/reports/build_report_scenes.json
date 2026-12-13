@@ -1,0 +1,38 @@
+{
+  "castle_scene": {
+    "file": "assets/models/scenes/castle_scene.glb",
+    "bytes": 216860,
+    "triangles": 6380,
+    "clips": {
+      "idle": 3.0,
+      "drop_wall": 0.8,
+      "drop_tower": 0.8,
+      "drop_flag": 0.8,
+      "door_open": 1.0,
+      "sun_spin": 1.0
+    }
+  },
+  "poppy": {
+    "file": "assets/models/scenes/poppy.glb",
+    "bytes": 333400,
+    "triangles": 8248,
+    "poppy_triangles": 4520,
+    "bones": [
+      "root",
+      "body",
+      "head",
+      "jaw",
+      "eye_L",
+      "eye_R",
+      "ear_L",
+      "ear_R",
+      "tail"
+    ],
+    "clips": {
+      "idle": 3.0,
+      "feed": 1.2,
+      "spin": 1.2,
+      "look": 1.0
+    }
+  }
+}

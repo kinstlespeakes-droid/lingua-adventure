@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/storage/homework_storage_service.dart';
 import '../../core/storage/star_ledger_service.dart';
+import '../character/character_3d_view.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
 import 'star_zone_catalog.dart';
@@ -199,7 +200,7 @@ class StarZonePage extends ConsumerWidget {
                       Stack(
                         alignment: Alignment.topRight,
                         children: [
-                          CharacterAvatar(character: meta.id, size: 72),
+                          Character3DView(character: meta.id, size: 72),
                           if (!unlocked)
                             Container(
                               padding: const EdgeInsets.all(4),

@@ -19,6 +19,7 @@ dependencies:
   chewie: ^1.8.5
   dio: ^5.7.0
   material_ui: ^1.13.0
+  model_viewer_plus: ^1.10.0
 
 dev_dependencies:
   flutter_test:
@@ -27,3 +28,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/models/characters/
+    - assets/models/scenes/

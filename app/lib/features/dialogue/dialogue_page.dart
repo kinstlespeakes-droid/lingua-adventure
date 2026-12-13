@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_client.dart';
+import '../character/character_3d_view.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
 import '../lesson/word_speaker.dart';
@@ -240,10 +241,12 @@ class _DialoguePageState extends ConsumerState<DialoguePage> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      CharacterAvatar(
+                      Character3DView(
+                        key: const Key('dialogue_teacher_3d'),
                         character: charState.selected,
                         mood: charState.mood,
-                        size: 132,
+                        size: 168,
+                        framing: TeacherFraming.full,
                       ),
                       const SizedBox(height: 14),
                       Text(

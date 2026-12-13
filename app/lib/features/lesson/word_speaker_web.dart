@@ -1,6 +1,8 @@
 import 'dart:js_interop';
 
 import '../../core/api/api_client.dart';
+import '../character/la3d_bridge.dart';
+import '../character/lipsync.dart';
 
 @JS('console.log')
 external void _consoleLog(String msg);
@@ -95,6 +97,21 @@ void speakWordImpl(
   final resolvedUrl = (audioUrl != null && audioUrl.isNotEmpty)
       ? audioUrl
       : _resolveBackendAudioUrl(word, characterId);
+  // Sprint 5: the wav and the 3D teacher's mouth start together. The viseme clip is chosen
+  // from the wav file name (sun/morning/milk/brush -> word clip, reply_*.wav -> generic talk).
+  if (La3dBridge.isAvailable) {
+    _activeAudio?.pause();
+    _activeAudio = null;
+    final ok = La3dBridge.speak(
+      resolvedUrl,
+      characterId,
+      LipSync.clipForAudioFile(resolvedUrl),
+      LipSync.onsetMsFor(characterId, resolvedUrl),
+    );
+    if (ok) {
+      return;
+    }
+  }
   try {
     _activeAudio?.pause();
     final audio = _HtmlAudio(resolvedUrl);

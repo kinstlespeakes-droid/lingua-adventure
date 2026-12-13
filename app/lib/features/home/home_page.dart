@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/storage/homework_storage_service.dart';
 import '../../core/storage/progress_storage_service.dart';
 import '../auth/auth_provider.dart';
+import '../character/character_3d_view.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
 import '../game/word_match_game_page.dart';
@@ -90,12 +91,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    CharacterAvatar(
-                      character: CharacterId.milo,
-                      mood: charState.selected == CharacterId.milo
-                          ? charState.mood
-                          : CharacterMood.happy,
-                      size: 54,
+                    // Sprint 5: the current teacher is the single 3D model on the home first screen.
+                    Character3DView(
+                      key: const Key('home_teacher_3d'),
+                      character: charState.selected,
+                      mood: charState.mood,
+                      size: 64,
                     ),
                     const Positioned(
                       right: -4,
@@ -108,11 +109,12 @@ class _HomePageState extends ConsumerState<HomePage> {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
+                    // Partner stays 2D so only one 3D model loads on the first screen.
                     CharacterAvatar(
-                      character: CharacterId.luna,
-                      mood: charState.selected == CharacterId.luna
-                          ? charState.mood
-                          : CharacterMood.happy,
+                      character: charState.selected == CharacterId.luna
+                          ? CharacterId.milo
+                          : CharacterId.luna,
+                      mood: CharacterMood.happy,
                       size: 54,
                     ),
                     Positioned(

@@ -1,0 +1,224 @@
+{
+  "milo": {
+    "file": "assets/models/characters/milo.glb",
+    "bytes": 385640,
+    "triangles": 9552,
+    "segments": 28,
+    "texture": "1024x1024 palette JPEG",
+    "palette_colors": 12,
+    "bones": [
+      "root",
+      "body",
+      "head",
+      "jaw",
+      "tongue",
+      "mouth",
+      "eye_L",
+      "eye_R",
+      "arm_L",
+      "arm_R"
+    ],
+    "clips": {
+      "idle": 3.0,
+      "talk": 1.0,
+      "talk_sun": 1.0,
+      "talk_morning": 1.0,
+      "talk_milk": 1.0,
+      "talk_brush": 1.0,
+      "happy": 1.2,
+      "encourage": 1.0,
+      "correct": 1.0
+    }
+  },
+  "luna": {
+    "file": "assets/models/characters/luna.glb",
+    "bytes": 339012,
+    "triangles": 8112,
+    "segments": 30,
+    "texture": "1024x1024 palette JPEG",
+    "palette_colors": 11,
+    "bones": [
+      "root",
+      "body",
+      "head",
+      "jaw",
+      "tongue",
+      "mouth",
+      "eye_L",
+      "eye_R",
+      "arm_L",
+      "arm_R"
+    ],
+    "clips": {
+      "idle": 3.0,
+      "talk": 1.0,
+      "talk_sun": 1.0,
+      "talk_morning": 1.0,
+      "talk_milk": 1.0,
+      "talk_brush": 1.0,
+      "happy": 1.2,
+      "encourage": 1.0,
+      "correct": 1.0
+    }
+  },
+  "bruno": {
+    "file": "assets/models/characters/bruno.glb",
+    "bytes": 336360,
+    "triangles": 8060,
+    "segments": 30,
+    "texture": "1024x1024 palette JPEG",
+    "palette_colors": 10,
+    "bones": [
+      "root",
+      "body",
+      "head",
+      "jaw",
+      "tongue",
+      "mouth",
+      "eye_L",
+      "eye_R",
+      "arm_L",
+      "arm_R"
+    ],
+    "clips": {
+      "idle": 3.0,
+      "talk": 1.0,
+      "talk_sun": 1.0,
+      "talk_morning": 1.0,
+      "talk_milk": 1.0,
+      "talk_brush": 1.0,
+      "happy": 1.2,
+      "encourage": 1.0,
+      "correct": 1.0
+    }
+  },
+  "ruby": {
+    "file": "assets/models/characters/ruby.glb",
+    "bytes": 336280,
+    "triangles": 8060,
+    "segments": 30,
+    "texture": "1024x1024 palette JPEG",
+    "palette_colors": 8,
+    "bones": [
+      "root",
+      "body",
+      "head",
+      "jaw",
+      "tongue",
+      "mouth",
+      "eye_L",
+      "eye_R",
+      "arm_L",
+      "arm_R"
+    ],
+    "clips": {
+      "idle": 3.0,
+      "talk": 1.0,
+      "talk_sun": 1.0,
+      "talk_morning": 1.0,
+      "talk_milk": 1.0,
+      "talk_brush": 1.0,
+      "happy": 1.2,
+      "encourage": 1.0,
+      "correct": 1.0
+    }
+  },
+  "ollie": {
+    "file": "assets/models/characters/ollie.glb",
+    "bytes": 347348,
+    "triangles": 8420,
+    "segments": 34,
+    "texture": "1024x1024 palette JPEG",
+    "palette_colors": 8,
+    "bones": [
+      "root",
+      "body",
+      "head",
+      "jaw",
+      "tongue",
+      "mouth",
+      "eye_L",
+      "eye_R",
+      "arm_L",
+      "arm_R"
+    ],
+    "clips": {
+      "idle": 3.0,
+      "talk": 1.0,
+      "talk_sun": 1.0,
+      "talk_morning": 1.0,
+      "talk_milk": 1.0,
+      "talk_brush": 1.0,
+      "happy": 1.2,
+      "encourage": 1.0,
+      "correct": 1.0
+    }
+  },
+  "mia": {
+    "file": "assets/models/characters/mia.glb",
+    "bytes": 366136,
+    "triangles": 9000,
+    "segments": 32,
+    "texture": "1024x1024 palette JPEG",
+    "palette_colors": 6,
+    "bones": [
+      "root",
+      "body",
+      "head",
+      "jaw",
+      "tongue",
+      "mouth",
+      "eye_L",
+      "eye_R",
+      "arm_L",
+      "arm_R"
+    ],
+    "clips": {
+      "idle": 3.0,
+      "talk": 1.0,
+      "talk_sun": 1.0,
+      "talk_morning": 1.0,
+      "talk_milk": 1.0,
+      "talk_brush": 1.0,
+      "happy": 1.2,
+      "encourage": 1.0,
+      "correct": 1.0
+    }
+  },
+  "castle_scene": {
+    "file": "assets/models/scenes/castle_scene.glb",
+    "bytes": 216860,
+    "triangles": 6380,
+    "clips": {
+      "idle": 3.0,
+      "drop_wall": 0.8,
+      "drop_tower": 0.8,
+      "drop_flag": 0.8,
+      "door_open": 1.0,
+      "sun_spin": 1.0
+    }
+  },
+  "poppy": {
+    "file": "assets/models/scenes/poppy.glb",
+    "bytes": 332544,
+    "triangles": 8248,
+    "poppy_triangles": 4520,
+    "bones": [
+      "root",
+      "body",
+      "head",
+      "jaw",
+      "eye_L",
+      "eye_R",
+      "ear_L",
+      "ear_R",
+      "tail"
+    ],
+    "clips": {
+      "idle": 3.0,
+      "feed": 1.2,
+      "spin": 1.2,
+      "look": 1.0
+    }
+  }
+}

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/storage/progress_storage_service.dart';
 import '../../core/storage/star_ledger_service.dart';
 import '../lesson/l1_curriculum_data.dart';
+import 'scene_3d_view.dart';
 import 'star_zone_catalog.dart';
 
 /// Build a Little Castle: unlock blocks as lessons progress, place stickers,
@@ -18,6 +19,36 @@ class CastlePage extends ConsumerStatefulWidget {
 class _CastlePageState extends ConsumerState<CastlePage> {
   String _castleName = '我的阳光小城堡';
   final List<String> _placedBlocks = ['🧱 城墙'];
+
+  /// Block library entries that have a 3D model in castle_scene.glb (drop from the sky, 0.8s).
+  static const Map<String, String> _blockClips = {
+    '城墙': 'drop_wall',
+    '阳光塔楼': 'drop_tower',
+    '农场小旗': 'drop_flag',
+  };
+
+  /// Placed blocks / stickers as chips; each new chip pops in with a 0.5s scale animation.
+  Widget _placedChips() {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      alignment: WrapAlignment.center,
+      children: [
+        for (var i = 0; i < _placedBlocks.length; i++)
+          TweenAnimationBuilder<double>(
+            key: ValueKey('placed_$i'),
+            tween: Tween(begin: 0.0, end: 1.0),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.elasticOut,
+            builder: (context, v, child) => Transform.scale(scale: v, child: child),
+            child: Chip(
+              label: Text(_placedBlocks[i], style: const TextStyle(fontSize: 18)),
+              backgroundColor: const Color(0xFFFFF8E1),
+            ),
+          ),
+      ],
+    );
+  }
   final List<String> _savedCastles = [];
 
   Future<void> _renameCastle() async {
@@ -127,7 +158,17 @@ class _CastlePageState extends ConsumerState<CastlePage> {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(25),
-                    child: CustomPaint(
+                    child: Scene3DView(
+                      key: const Key('castle_scene_3d'),
+                      kind: SceneKind.castle,
+                      overlay: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: _placedChips(),
+                        ),
+                      ),
+                      fallback: CustomPaint(
                       painter: _SkyGrassPainter(),
                       child: Padding(
                         padding: const EdgeInsets.all(20),
@@ -143,25 +184,11 @@ class _CastlePageState extends ConsumerState<CastlePage> {
                                 ),
                               ),
                             ),
-                            Wrap(
-                              spacing: 10,
-                              runSpacing: 10,
-                              alignment: WrapAlignment.center,
-                              children: _placedBlocks
-                                  .map(
-                                    (b) => Chip(
-                                      label: Text(
-                                        b,
-                                        style: const TextStyle(fontSize: 18),
-                                      ),
-                                      backgroundColor: const Color(0xFFFFF8E1),
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
+                            _placedChips(),
                           ],
                         ),
                       ),
+                    ),
                     ),
                   ),
                 ),
@@ -196,7 +223,13 @@ class _CastlePageState extends ConsumerState<CastlePage> {
                             key: Key('castle_block_${b.name}'),
                             borderRadius: BorderRadius.circular(18),
                             onTap: unlocked
-                                ? () => setState(() => _placedBlocks.add(b.label))
+                                ? () {
+                                    setState(() => _placedBlocks.add(b.label));
+                                    final clip = _blockClips[b.name];
+                                    if (clip != null) {
+                                      playSceneClip(SceneKind.castle, clip);
+                                    }
+                                  }
                                 : null,
                             child: Container(
                               width: 112,

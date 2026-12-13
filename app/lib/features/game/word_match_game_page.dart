@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_client.dart';
 import '../../core/storage/star_ledger_service.dart';
-import '../character/character_avatar.dart';
+import '../character/character_3d_view.dart';
 import '../character/character_provider.dart';
 import '../lesson/l1_curriculum_data.dart';
 import '../lesson/word_speaker.dart';
@@ -137,6 +137,7 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
         _bannerMessage = msg;
         _queueIndex++;
       });
+      ref.read(characterProvider.notifier).setMood(CharacterMood.happy);
 
       if (_queueIndex >= _roundQueue.length) {
         _finishGame();
@@ -149,6 +150,7 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
         _matchStreakForTriple = 0;
         _bannerMessage = '再听一遍试试看哦~';
       });
+      ref.read(characterProvider.notifier).setMood(CharacterMood.correct);
       _speakTargetWord(_targetWord);
     }
   }
@@ -196,10 +198,10 @@ class _WordMatchGamePanelState extends ConsumerState<WordMatchGamePanel> {
             ),
             child: Row(
               children: [
-                CharacterAvatar(
+                Character3DView(
                   character: charState.selected,
                   mood: charState.mood,
-                  size: 40,
+                  size: 48,
                 ),
                 const SizedBox(width: 10),
                 const Text(
