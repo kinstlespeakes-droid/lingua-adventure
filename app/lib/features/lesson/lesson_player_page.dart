@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/config/app_settings_service.dart';
+import '../../core/storage/homework_storage_service.dart';
 import '../../core/storage/progress_storage_service.dart';
 import '../../core/storage/star_ledger_service.dart';
 import '../album/word_album_service.dart';
@@ -16,6 +18,8 @@ import '../quests/daily_quests_service.dart';
 import 'interaction_overlay.dart';
 import 'lesson_models.dart';
 import 'lesson_provider.dart';
+import 'lesson_unit_content.dart';
+import 'lesson_unit_stages.dart';
 import 'replay_storage_service.dart';
 import 'vtt_parser.dart';
 import 'word_speaker.dart';
@@ -154,7 +158,9 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
   late int _currentStepIndex;
   late int _playSeconds;
   late Set<String> _completedInteractions;
+  late Set<int> _completedUnits;
   String _status = 'in_progress';
+  DateTime _unitStartedAt = DateTime.now();
 
   VideoPlayerController? _videoController;
   Timer? _tickTimer;
@@ -204,9 +210,18 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
     _currentStepIndex = merged.currentStep.clamp(1, widget.lesson.steps.length);
     _playSeconds = merged.playSeconds;
     _completedInteractions = merged.completedInteractions.toSet();
+    _completedUnits = merged.completedUnits.toSet();
     _status = merged.status;
+    _unitStartedAt = DateTime.now();
 
     _loadStep(_activeStep, initialSeekSeconds: _playSeconds);
+    unawaited(
+      ref.read(appSettingsProvider.notifier).trackEvent(
+        'unit_start',
+        lessonId: widget.lesson.id,
+        props: {'unit_type': _activeStep.type},
+      ),
+    );
   }
 
   Future<void> _loadStep(
@@ -489,8 +504,58 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
 
   Future<void> _switchStep(LessonStep step) async {
     _saveLocalProgress();
-    await _syncRemoteProgress();
+    unawaited(_syncRemoteProgress());
+    _unitStartedAt = DateTime.now();
     await _loadStep(step, initialSeekSeconds: 0);
+    unawaited(
+      ref.read(appSettingsProvider.notifier).trackEvent(
+        'unit_start',
+        lessonId: widget.lesson.id,
+        props: {'unit_type': step.type},
+      ),
+    );
+  }
+
+  Future<void> _markUnitCompleted(int stepIndex) async {
+    final elapsedSec = DateTime.now().difference(_unitStartedAt).inSeconds;
+    setState(() {
+      _completedUnits.add(stepIndex);
+      if (_completedUnits.containsAll(const [1, 2, 3, 4, 5])) {
+        _status = 'completed';
+      }
+    });
+    _saveLocalProgress();
+    await _syncRemoteProgress();
+    unawaited(
+      ref.read(appSettingsProvider.notifier).trackEvent(
+        'unit_complete',
+        lessonId: widget.lesson.id,
+        durationSec: elapsedSec < 1 ? 1 : elapsedSec,
+        props: {'unit_type': _activeStep.type},
+      ),
+    );
+    if (_status == 'completed' && mounted) {
+      unawaited(
+        ref.read(appSettingsProvider.notifier).trackEvent(
+          'lesson_complete',
+          lessonId: widget.lesson.id,
+        ),
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            '🎉 太棒了！5 个单元全部通关，本课已完成！',
+            style: TextStyle(fontSize: 18),
+          ),
+        ),
+      );
+    } else {
+      final steps = widget.lesson.steps;
+      final currentIdx = steps.indexWhere((s) => s.stepIndex == stepIndex);
+      if (currentIdx >= 0 && currentIdx + 1 < steps.length) {
+        await _switchStep(steps[currentIdx + 1]);
+      }
+    }
   }
 
   Future<void> _completeOrNextStep() async {
@@ -526,6 +591,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
         completedInteractions: _completedInteractions.toList(),
         status: _status,
         updatedAt: DateTime.now().toUtc().toIso8601String(),
+        completedUnits: _completedUnits.toList()..sort(),
       ),
     );
   }
@@ -562,43 +628,171 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
   @override
   Widget build(BuildContext context) {
     final step = _activeStep;
+    final bundle = LessonUnitCatalog.forLesson(widget.lesson.id);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildStepBar(),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF81D4FA),
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                      child: step.isVideoStep
-                          ? _buildVideoStage(step)
-                          : _buildPlaceholderStage(step),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  flex: 2,
-                  child: _buildKidControlPanel(step),
-                ),
-              ],
+            child: KeyedSubtree(
+              key: Key('placeholder_step_${step.stepIndex}'),
+              child: _buildDistinctUnitStage(step, bundle),
             ),
           ),
+          const SizedBox(height: 10),
+          _buildCompactBottomControlStrip(step),
           if (widget.devMode) _buildDevDebugDrawer(step),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDistinctUnitStage(LessonStep step, LessonUnitBundle bundle) {
+    switch (step.stepIndex) {
+      case 1:
+        return WarmUpUnitView(
+          bundle: bundle,
+          isCompleted: _completedUnits.contains(1),
+          onCompleteUnit: () => _markUnitCompleted(1),
+        );
+      case 2:
+        return StoryUnitView(
+          bundle: bundle,
+          isCompleted: _completedUnits.contains(2),
+          onCompleteUnit: () => _markUnitCompleted(2),
+          onWrongQuiz: _appendWrongItem,
+        );
+      case 3:
+        return WordsUnitView(
+          bundle: bundle,
+          isCompleted: _completedUnits.contains(3),
+          onCompleteUnit: () => _markUnitCompleted(3),
+          onScoreEarned: (score) => _handleScoreChanged(score, score > 85 ? 2 : 1),
+        );
+      case 4:
+        return TalkUnitView(
+          bundle: bundle,
+          isCompleted: _completedUnits.contains(4),
+          onCompleteUnit: () => _markUnitCompleted(4),
+        );
+      default:
+        return GameUnitView(
+          bundle: bundle,
+          isCompleted: _completedUnits.contains(5),
+          onCompleteUnit: () => _markUnitCompleted(5),
+          onWrongGame: _appendWrongItem,
+        );
+    }
+  }
+
+  void _appendWrongItem(WrongQuestionItem wrongItem) {
+    final hwStorage = ref.read(homeworkStorageProvider);
+    final cur = hwStorage.loadState();
+    hwStorage.saveState(
+      HomeworkState(
+        completedCount: cur.completedCount,
+        totalCount: cur.totalCount,
+        lastScore: cur.lastScore,
+        earnedStars: cur.earnedStars,
+        totalStars: cur.totalStars,
+        starsRewarded: cur.starsRewarded,
+        wrongItems: [...cur.wrongItems, wrongItem],
+        completedLessonIds: cur.completedLessonIds,
+      ),
+    );
+  }
+
+  Widget _buildCompactBottomControlStrip(LessonStep step) {
+    final speeds = step.allowSpeed.isNotEmpty
+        ? step.allowSpeed
+        : const <double>[0.75, 1.0, 1.25];
+    final vocabCards = _unitVocabCards;
+    final charState = ref.watch(characterProvider);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFFFCC80), width: 2),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            Container(
+              key: const Key('unit_score_card'),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE1F5FE),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: _blueMain, width: 1.5),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('🏆 本单元得分', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                  const SizedBox(width: 8),
+                  Text('$_unitScore 分 · ⭐ $_unitStars', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _blueDeep)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            for (final v in vocabCards.take(4)) ...[
+              InkWell(
+                key: Key('word_card_${v.word}'),
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  WordSpeaker.speak(v.word, characterId: charState.idString);
+                  setState(() => _activeWord = v.word);
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _activeWord == v.word ? const Color(0xFFFFE082) : const Color(0xFFFFF3E0),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFFFB74D), width: 1.5),
+                  ),
+                  child: Text('🔊 ${v.word}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ],
+            const SizedBox(width: 6),
+            for (final spd in speeds)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ElevatedButton(
+                  key: Key('speed_$spd'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _playbackSpeed == spd ? _blueMain : const Color(0xFFF5F5F5),
+                    foregroundColor: _playbackSpeed == spd ? Colors.white : _inkDark,
+                    minimumSize: const Size(54, 38),
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  onPressed: () => _setSpeed(spd),
+                  child: Text('${spd}x', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+                ),
+              ),
+            OutlinedButton.icon(
+              key: const Key('subtitle_toggle_button'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(120, 38),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              onPressed: () => setState(() => _subtitlesEnabled = !_subtitlesEnabled),
+              icon: const Icon(Icons.subtitles, size: 18),
+              label: Text(
+                _subtitlesEnabled ? '字幕开关：开' : '字幕开关：关',
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -639,6 +833,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
     );
   }
 
+  // ignore: unused_element
   Widget _buildVideoStage(LessonStep step) {
     if (_playerError != null) {
       return Center(
@@ -667,7 +862,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
             onTap: _togglePlayPause,
             child: SizedBox.expand(
               child: FittedBox(
-                fit: BoxFit.cover,
+                fit: BoxFit.contain,
                 clipBehavior: Clip.hardEdge,
                 child: SizedBox(
                   width: videoSize.width,
@@ -769,6 +964,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
     );
   }
 
+  // ignore: unused_element
   Widget _buildPlaceholderStage(LessonStep step) {
     // TODO(sprint3): integrate Live2D + AI dialogue for ai_dialogue_slot.
     // TODO(sprint5): integrate interactive mini-game for wrap_up_game.
@@ -839,6 +1035,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
     );
   }
 
+  // ignore: unused_element
   Widget _buildKidControlPanel(LessonStep step) {
     final speeds =
         step.allowSpeed.isEmpty ? const [0.75, 1.0, 1.25] : step.allowSpeed;

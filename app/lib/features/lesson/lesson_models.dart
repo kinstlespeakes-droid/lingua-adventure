@@ -158,6 +158,7 @@ class LessonProgressData {
     required this.completedInteractions,
     required this.status,
     required this.updatedAt,
+    this.completedUnits = const [],
   });
 
   factory LessonProgressData.initial() {
@@ -167,18 +168,21 @@ class LessonProgressData {
       completedInteractions: [],
       status: 'in_progress',
       updatedAt: '',
+      completedUnits: [],
     );
   }
 
   factory LessonProgressData.fromJson(Map<String, dynamic> json) {
     final rawCompleted =
         json['completed_interactions'] as List<dynamic>? ?? const [];
+    final rawUnits = json['completed_units'] as List<dynamic>? ?? const [];
     return LessonProgressData(
       currentStep: json['current_step'] as int? ?? 1,
       playSeconds: json['play_seconds'] as int? ?? 0,
       completedInteractions: rawCompleted.map((e) => e.toString()).toList(),
       status: json['status'] as String? ?? 'in_progress',
       updatedAt: json['updated_at'] as String? ?? '',
+      completedUnits: rawUnits.whereType<int>().toList(),
     );
   }
 
@@ -189,6 +193,7 @@ class LessonProgressData {
       'completed_interactions': completedInteractions,
       'status': status,
       'updated_at': updatedAt,
+      'completed_units': completedUnits,
     };
   }
 
@@ -198,6 +203,7 @@ class LessonProgressData {
     List<String>? completedInteractions,
     String? status,
     String? updatedAt,
+    List<int>? completedUnits,
   }) {
     return LessonProgressData(
       currentStep: currentStep ?? this.currentStep,
@@ -206,6 +212,7 @@ class LessonProgressData {
           completedInteractions ?? this.completedInteractions,
       status: status ?? this.status,
       updatedAt: updatedAt ?? this.updatedAt,
+      completedUnits: completedUnits ?? this.completedUnits,
     );
   }
 
@@ -214,6 +221,11 @@ class LessonProgressData {
   final List<String> completedInteractions;
   final String status;
   final String updatedAt;
+  final List<int> completedUnits;
+
+  bool isUnitCompleted(int stepIndex) => completedUnits.contains(stepIndex);
+  bool get allFiveUnitsCompleted =>
+      completedUnits.toSet().containsAll(const [1, 2, 3, 4, 5]);
 
   /// Picks whichever progress snapshot has the newer updated_at timestamp.
   static LessonProgressData pickNewer(
