@@ -6,10 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/config/app_settings_service.dart';
 import '../../core/storage/homework_storage_service.dart';
 import '../../core/storage/star_ledger_service.dart';
+import '../../shared/widgets/hold_to_speak_button.dart';
 import '../album/word_album_service.dart';
 import '../character/character_3d_view.dart';
 import '../character/character_provider.dart';
 import 'l1_curriculum_data.dart';
+import 'lesson_audio_guide.dart';
 import 'lesson_unit_content.dart';
 import 'word_speaker.dart';
 
@@ -76,18 +78,20 @@ class AdaptiveLessonTitleBanner extends StatelessWidget {
   }
 }
 
-/// Unit 1: Warm Up Song with animated sky/notes, karaoke lyrics, and sing-along button.
+/// Unit 1: Warm Up Song with auto-guided singing, karaoke highlight, 1s follow-sing cue, and Hold-to-Sing.
 class WarmUpUnitView extends ConsumerStatefulWidget {
   const WarmUpUnitView({
     super.key,
     required this.bundle,
     required this.isCompleted,
     required this.onCompleteUnit,
+    this.audioGuide,
   });
 
   final LessonUnitBundle bundle;
   final bool isCompleted;
   final VoidCallback onCompleteUnit;
+  final LessonAudioGuideController? audioGuide;
 
   @override
   ConsumerState<WarmUpUnitView> createState() => _WarmUpUnitViewState();
@@ -96,15 +100,54 @@ class WarmUpUnitView extends ConsumerStatefulWidget {
 class _WarmUpUnitViewState extends ConsumerState<WarmUpUnitView> {
   int _activeLine = 0;
   bool _singing = false;
+  bool _celebrating = false;
   Timer? _karaokeTimer;
+  String? _singFeedback;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.audioGuide?.addListener(_syncFromGuide);
+  }
+
+  @override
+  void didUpdateWidget(covariant WarmUpUnitView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.audioGuide != widget.audioGuide) {
+      oldWidget.audioGuide?.removeListener(_syncFromGuide);
+      widget.audioGuide?.addListener(_syncFromGuide);
+    }
+  }
 
   @override
   void dispose() {
+    widget.audioGuide?.removeListener(_syncFromGuide);
     _karaokeTimer?.cancel();
     super.dispose();
   }
 
+  void _syncFromGuide() {
+    final g = widget.audioGuide;
+    if (!mounted || g == null || widget.bundle.lyrics.isEmpty) return;
+    final clamped = g.currentIndex.clamp(0, widget.bundle.lyrics.length - 1);
+    setState(() {
+      _activeLine = clamped;
+      _singing = g.isPlaying && !g.isPaused;
+      if (g.completed && !_celebrating) {
+        _celebrating = true;
+        _singFeedback = '🎉 太棒了！整首儿歌唱完啦！';
+        widget.onCompleteUnit();
+      }
+    });
+  }
+
   void _startSingAlong() {
+    final g = widget.audioGuide;
+    if (g != null) {
+      g.startOrResume();
+      ref.read(characterProvider.notifier).setMood(CharacterMood.happy);
+      return;
+    }
     _karaokeTimer?.cancel();
     setState(() {
       _singing = true;
@@ -123,7 +166,10 @@ class _WarmUpUnitViewState extends ConsumerState<WarmUpUnitView> {
         setState(() => _activeLine++);
       } else {
         t.cancel();
-        setState(() => _singing = false);
+        setState(() {
+          _singing = false;
+          _celebrating = true;
+        });
         widget.onCompleteUnit();
       }
     });
@@ -211,20 +257,51 @@ class _WarmUpUnitViewState extends ConsumerState<WarmUpUnitView> {
                           ),
                         ),
                         const SizedBox(height: 14),
-                        ElevatedButton.icon(
-                          key: const Key('warmup_sing_btn'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _orangeMain,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(220, 56),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                        if (_celebrating || _singFeedback != null)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Text(
+                              _singFeedback ?? '🎉 太棒了！整首儿歌唱完啦！',
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF2E7D32),
+                              ),
+                            ),
                           ),
-                          onPressed: _startSingAlong,
-                          icon: Icon(_singing ? Icons.graphic_eq : Icons.music_note, size: 26),
-                          label: Text(
-                            _singing ? '正在跟唱中...' : '🎤 一起唱（不强制评分）',
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-                          ),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            ElevatedButton.icon(
+                              key: const Key('warmup_sing_btn'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _orangeMain,
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(190, 56),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                              ),
+                              onPressed: _startSingAlong,
+                              icon: Icon(_singing ? Icons.graphic_eq : Icons.play_arrow_rounded, size: 28),
+                              label: Text(
+                                _singing ? '正在带唱中...' : '▶ 开始带唱',
+                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 240,
+                              child: HoldToSpeakButton(
+                                canRecordAudio: ref.watch(appSettingsProvider).canRecordAudio,
+                                idleLabel: '🎤 按住一起唱',
+                                onBeforeRecord: () => widget.audioGuide?.pauseForRecording(),
+                                onRecognized: (txt) {
+                                  setState(() => _singFeedback = '🎶 唱得真好听！"$txt"');
+                                  ref.read(characterProvider.notifier).setMood(CharacterMood.happy);
+                                },
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -251,8 +328,12 @@ class _WarmUpUnitViewState extends ConsumerState<WarmUpUnitView> {
                 final active = i == _activeLine;
                 return InkWell(
                   onTap: () {
-                    setState(() => _activeLine = i);
-                    WordSpeaker.speak('sun', characterId: charState.idString);
+                    if (widget.audioGuide != null) {
+                      widget.audioGuide!.jumpTo(i);
+                    } else {
+                      setState(() => _activeLine = i);
+                      WordSpeaker.speak(item.en, characterId: charState.idString);
+                    }
                   },
                   child: Container(
                     padding: const EdgeInsets.all(10),
@@ -283,7 +364,7 @@ class _WarmUpUnitViewState extends ConsumerState<WarmUpUnitView> {
   }
 }
 
-/// Unit 2: Story with 4 scenes, 8 lines, word highlight, pause/prev, and comprehension quiz.
+/// Unit 2: Story with 4 scenes, 8 lines, character-split voice narration, word highlight, and audio quiz.
 class StoryUnitView extends ConsumerStatefulWidget {
   const StoryUnitView({
     super.key,
@@ -291,12 +372,14 @@ class StoryUnitView extends ConsumerStatefulWidget {
     required this.isCompleted,
     required this.onCompleteUnit,
     required this.onWrongQuiz,
+    this.audioGuide,
   });
 
   final LessonUnitBundle bundle;
   final bool isCompleted;
   final VoidCallback onCompleteUnit;
   final ValueChanged<WrongQuestionItem> onWrongQuiz;
+  final LessonAudioGuideController? audioGuide;
 
   @override
   ConsumerState<StoryUnitView> createState() => _StoryUnitViewState();
@@ -313,13 +396,45 @@ class _StoryUnitViewState extends ConsumerState<StoryUnitView> {
   @override
   void initState() {
     super.initState();
-    _startAutoAdvance();
+    if (widget.audioGuide != null) {
+      widget.audioGuide!.addListener(_syncFromGuide);
+    } else {
+      _startAutoAdvance();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant StoryUnitView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.audioGuide != widget.audioGuide) {
+      oldWidget.audioGuide?.removeListener(_syncFromGuide);
+      widget.audioGuide?.addListener(_syncFromGuide);
+    }
   }
 
   @override
   void dispose() {
+    widget.audioGuide?.removeListener(_syncFromGuide);
     _autoAdvanceTimer?.cancel();
     super.dispose();
+  }
+
+  void _syncFromGuide() {
+    final g = widget.audioGuide;
+    if (!mounted || g == null || widget.bundle.storyScenes.isEmpty) return;
+    final clamped = g.currentIndex.clamp(0, widget.bundle.storyScenes.length - 1);
+    final finishedStory = g.completed && !_showQuiz;
+    setState(() {
+      _lineIdx = clamped;
+      _paused = g.isPaused;
+      if (finishedStory) {
+        _showQuiz = true;
+      }
+    });
+    if (finishedStory) {
+      final charId = ref.read(characterProvider).idString;
+      WordSpeaker.speak(widget.bundle.storyQuiz.promptZh, characterId: charId);
+    }
   }
 
   void _startAutoAdvance() {
@@ -440,13 +555,25 @@ class _StoryUnitViewState extends ConsumerState<StoryUnitView> {
                                 children: [
                                   OutlinedButton.icon(
                                     onPressed: _lineIdx > 0
-                                        ? () => setState(() => _lineIdx--)
+                                        ? () {
+                                            if (widget.audioGuide != null) {
+                                              widget.audioGuide!.previous();
+                                            } else {
+                                              setState(() => _lineIdx--);
+                                            }
+                                          }
                                         : null,
                                     icon: const Icon(Icons.skip_previous),
                                     label: const Text('上一句'),
                                   ),
                                   ElevatedButton.icon(
-                                    onPressed: () => setState(() => _paused = !_paused),
+                                    onPressed: () {
+                                      if (widget.audioGuide != null) {
+                                        widget.audioGuide!.togglePlayPause();
+                                      } else {
+                                        setState(() => _paused = !_paused);
+                                      }
+                                    },
                                     icon: Icon(_paused ? Icons.play_arrow : Icons.pause),
                                     label: Text(_paused ? '继续' : '暂停'),
                                   ),
@@ -458,9 +585,18 @@ class _StoryUnitViewState extends ConsumerState<StoryUnitView> {
                                     ),
                                     onPressed: () {
                                       if (_lineIdx + 1 < scenes.length) {
-                                        setState(() => _lineIdx++);
+                                        if (widget.audioGuide != null) {
+                                          widget.audioGuide!.next();
+                                        } else {
+                                          setState(() => _lineIdx++);
+                                        }
                                       } else {
+                                        widget.audioGuide?.stop();
                                         setState(() => _showQuiz = true);
+                                        WordSpeaker.speak(
+                                          widget.bundle.storyQuiz.promptZh,
+                                          characterId: ref.read(characterProvider).idString,
+                                        );
                                       }
                                     },
                                     icon: const Icon(Icons.skip_next),
@@ -602,7 +738,7 @@ class _StoryUnitViewState extends ConsumerState<StoryUnitView> {
   }
 }
 
-/// Unit 3: 8-word carousel (4 core + 4 extension), phonetic for 9-12, Practice Encouragement Score.
+/// Unit 3: 8-word carousel with auto-guided 2x pronunciation, example sentence, and Practice Encouragement Score.
 class WordsUnitView extends ConsumerStatefulWidget {
   const WordsUnitView({
     super.key,
@@ -610,12 +746,14 @@ class WordsUnitView extends ConsumerStatefulWidget {
     required this.isCompleted,
     required this.onCompleteUnit,
     required this.onScoreEarned,
+    this.audioGuide,
   });
 
   final LessonUnitBundle bundle;
   final bool isCompleted;
   final VoidCallback onCompleteUnit;
   final ValueChanged<int> onScoreEarned;
+  final LessonAudioGuideController? audioGuide;
 
   @override
   ConsumerState<WordsUnitView> createState() => _WordsUnitViewState();
@@ -624,6 +762,40 @@ class WordsUnitView extends ConsumerStatefulWidget {
 class _WordsUnitViewState extends ConsumerState<WordsUnitView> {
   int _wordIdx = 0;
   String? _practiceMsg;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.audioGuide?.addListener(_syncFromGuide);
+  }
+
+  @override
+  void didUpdateWidget(covariant WordsUnitView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.audioGuide != widget.audioGuide) {
+      oldWidget.audioGuide?.removeListener(_syncFromGuide);
+      widget.audioGuide?.addListener(_syncFromGuide);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.audioGuide?.removeListener(_syncFromGuide);
+    super.dispose();
+  }
+
+  void _syncFromGuide() {
+    final g = widget.audioGuide;
+    final words = L1Curriculum.forLesson(widget.bundle.lessonId).allWords;
+    if (!mounted || g == null || words.isEmpty) return;
+    final clamped = g.currentIndex.clamp(0, words.length - 1);
+    setState(() {
+      _wordIdx = clamped;
+      if (g.completed) {
+        _practiceMsg = '🌟 8 个单词全部带读完成！';
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -857,18 +1029,22 @@ class _WordsUnitViewState extends ConsumerState<WordsUnitView> {
   }
 }
 
-/// Unit 4: Guided 4-round dialogue with 3D teacher, choices + hold-to-speak.
+/// Unit 4: Guided 4-round dialogue with 3D teacher, auto voice prompt, choices + shared HoldToSpeakButton.
 class TalkUnitView extends ConsumerStatefulWidget {
   const TalkUnitView({
     super.key,
     required this.bundle,
     required this.isCompleted,
     required this.onCompleteUnit,
+    this.audioGuide,
+    this.onAsrRecognize,
   });
 
   final LessonUnitBundle bundle;
   final bool isCompleted;
   final VoidCallback onCompleteUnit;
+  final LessonAudioGuideController? audioGuide;
+  final Future<String?> Function(String audioBase64)? onAsrRecognize;
 
   @override
   ConsumerState<TalkUnitView> createState() => _TalkUnitViewState();
@@ -877,6 +1053,62 @@ class TalkUnitView extends ConsumerStatefulWidget {
 class _TalkUnitViewState extends ConsumerState<TalkUnitView> {
   int _turnIdx = 0;
   String? _hintMsg;
+  final TextEditingController _replyController = TextEditingController();
+  Timer? _stuckHintTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _scheduleStuckHint();
+  }
+
+  @override
+  void dispose() {
+    _stuckHintTimer?.cancel();
+    _replyController.dispose();
+    super.dispose();
+  }
+
+  void _scheduleStuckHint() {
+    _stuckHintTimer?.cancel();
+    _stuckHintTimer = Timer(const Duration(seconds: 5), () {
+      if (!mounted) return;
+      final turn = widget.bundle.talkTurns[_turnIdx];
+      final charId = ref.read(characterProvider).idString;
+      setState(() => _hintMsg ??= '💡 提示：${turn.hintZh}');
+      WordSpeaker.speak(turn.hintZh, characterId: charId);
+    });
+  }
+
+  void _speakCurrentTurn() {
+    final turn = widget.bundle.talkTurns[_turnIdx];
+    final charId = ref.read(characterProvider).idString;
+    WordSpeaker.speak(turn.teacherEn, characterId: charId);
+  }
+
+  void _submitSpokenOrTypedReply() {
+    final txt = _replyController.text.trim();
+    if (txt.isEmpty) {
+      setState(() => _hintMsg = '请先按住说话或输入回答再发送哦~');
+      return;
+    }
+    _replyController.clear();
+    final turns = widget.bundle.talkTurns;
+    final charId = ref.read(characterProvider).idString;
+    ref.read(characterProvider.notifier).setMood(CharacterMood.happy);
+    if (_turnIdx + 1 < turns.length) {
+      setState(() {
+        _turnIdx++;
+        _hintMsg = '🎤 回答得真好！进入第 ${_turnIdx + 1} 轮！';
+      });
+      _speakCurrentTurn();
+      _scheduleStuckHint();
+    } else {
+      setState(() => _hintMsg = '🎉 语音对话全部通关！');
+      WordSpeaker.speak('Great job!', characterId: charId);
+      widget.onCompleteUnit();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -991,27 +1223,54 @@ class _TalkUnitViewState extends ConsumerState<TalkUnitView> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        ElevatedButton.icon(
-                          key: const Key('talk_voice_reply_btn'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFAB47BC),
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(220, 56),
-                          ),
-                          onPressed: () {
-                            WordSpeaker.speak('sun', characterId: charState.idString);
-                            if (_turnIdx + 1 < turns.length) {
-                              setState(() {
-                                _turnIdx++;
-                                _hintMsg = '🎤 开口很棒（练习鼓励分 90 分）！';
-                              });
-                            } else {
-                              setState(() => _hintMsg = '🎉 语音对话全部通关！');
-                              widget.onCompleteUnit();
-                            }
-                          },
-                          icon: const Icon(Icons.mic, size: 26),
-                          label: const Text('🎤 语音回答这一句', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: HoldToSpeakButton(
+                                key: const Key('talk_voice_reply_btn'),
+                                canRecordAudio: ref.watch(appSettingsProvider).canRecordAudio,
+                                idleLabel: '🎤 按住语音回答',
+                                onBeforeRecord: () {
+                                  _stuckHintTimer?.cancel();
+                                  widget.audioGuide?.pauseForRecording();
+                                  WordSpeaker.stop();
+                                },
+                                onFallbackAsr: widget.onAsrRecognize,
+                                onRecognized: (text) {
+                                  _replyController.text = text;
+                                  setState(() => _hintMsg = '已识别："$text"，确认后点发送！');
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              flex: 3,
+                              child: TextField(
+                                key: const Key('talk_reply_input'),
+                                controller: _replyController,
+                                decoration: InputDecoration(
+                                  hintText: '识别结果或打字回答...',
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            ElevatedButton(
+                              key: const Key('talk_send_reply_btn'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFAB47BC),
+                                foregroundColor: Colors.white,
+                                minimumSize: const Size(84, 56),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                              ),
+                              onPressed: _submitSpokenOrTypedReply,
+                              child: const Text('发送', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                            ),
+                          ],
                         ),
                         if (_hintMsg != null) ...[
                           const SizedBox(height: 8),
@@ -1115,24 +1374,30 @@ class _GameUnitViewState extends ConsumerState<GameUnitView> {
 
   void _onPickToken(({String token, String zh, String emoji}) item) {
     final target = widget.bundle.gameOrderedTokens[_round];
+    final charId = ref.read(characterProvider).idString;
     if (item.token == target.token) {
       _combo++;
       _score += _combo >= 3 ? 35 : 25;
       if (_round + 1 < widget.bundle.gameOrderedTokens.length) {
+        final nextTarget = widget.bundle.gameOrderedTokens[_round + 1];
         setState(() {
           _round++;
           _statusMsg = _combo >= 3 ? '🔥 Combo x$_combo！太厉害了！' : '⭐ 答对啦！继续下一关！';
         });
+        WordSpeaker.speak(nextTarget.token, characterId: charId);
       } else {
-        setState(() => _statusMsg = '🏆 全部通关！本局得分 $_score 分！');
+        final stars = _score >= 90 ? 3 : (_score >= 60 ? 2 : 1);
+        setState(() => _statusMsg = '🏆 全部通关！本局得分 $_score 分，获得 $stars 颗星星！');
+        WordSpeaker.speak('Awesome! You got $stars stars!', characterId: charId);
         ref.read(starLedgerProvider.notifier).earnGameStars(
               score: _score,
-              stars: _score >= 90 ? 3 : (_score >= 60 ? 2 : 1),
+              stars: stars,
             );
         widget.onCompleteUnit();
       }
     } else {
       _combo = 0;
+      WordSpeaker.speak('Try again!', characterId: charId);
       widget.onWrongGame(
         WrongQuestionItem(
           questionTitle: '${widget.bundle.gameTitle}：找 ${target.zh}',
@@ -1314,6 +1579,137 @@ class _RightUnitPanel extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Unified bottom audio & playback control bar shared by all 5 units (Sprint 8 P0-6).
+/// Button minHeight is >=64dp for ages 6-8 and >=56dp for ages 9-12.
+class UnitUnifiedControlBar extends StatelessWidget {
+  const UnitUnifiedControlBar({
+    super.key,
+    required this.isYounger,
+    required this.isPlaying,
+    required this.playbackSpeed,
+    required this.showSubtitles,
+    required this.bgmMuted,
+    required this.onPlayPause,
+    required this.onPrev,
+    required this.onNext,
+    required this.onReplay,
+    required this.onSpeedChanged,
+    required this.onToggleSubtitles,
+    required this.onToggleBgm,
+  });
+
+  final bool isYounger;
+  final bool isPlaying;
+  final double playbackSpeed;
+  final bool showSubtitles;
+  final bool bgmMuted;
+  final VoidCallback onPlayPause;
+  final VoidCallback onPrev;
+  final VoidCallback onNext;
+  final VoidCallback onReplay;
+  final ValueChanged<double> onSpeedChanged;
+  final VoidCallback onToggleSubtitles;
+  final VoidCallback onToggleBgm;
+
+  @override
+  Widget build(BuildContext context) {
+    final minH = isYounger ? 64.0 : 56.0;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _ctrlBtn(
+          key: const Key('unit_ctrl_play_pause'),
+          minH: minH,
+          icon: isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+          label: isPlaying ? '暂停' : '播放',
+          active: isPlaying,
+          onTap: onPlayPause,
+        ),
+        _ctrlBtn(
+          key: const Key('unit_ctrl_prev'),
+          minH: minH,
+          icon: Icons.skip_previous_rounded,
+          label: '上一句',
+          onTap: onPrev,
+        ),
+        _ctrlBtn(
+          key: const Key('unit_ctrl_next'),
+          minH: minH,
+          icon: Icons.skip_next_rounded,
+          label: '下一句',
+          onTap: onNext,
+        ),
+        _ctrlBtn(
+          key: const Key('unit_ctrl_replay'),
+          minH: minH,
+          icon: Icons.replay_rounded,
+          label: '重听',
+          onTap: onReplay,
+        ),
+        for (final spd in [0.75, 1.0, 1.25])
+          ChoiceChip(
+            key: Key('speed_$spd'),
+            label: Text(
+              spd == 1.0 ? '1x' : '${spd}x',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+            ),
+            selected: (playbackSpeed - spd).abs() < 0.01,
+            selectedColor: const Color(0xFF4FC3F7),
+            onSelected: (_) => onSpeedChanged(spd),
+          ),
+        ActionChip(
+          key: const Key('subtitle_toggle_button'),
+          avatar: Icon(showSubtitles ? Icons.subtitles : Icons.subtitles_off, size: 18),
+          label: Text(
+            showSubtitles ? '字幕开关：开' : '字幕开关：关',
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+          ),
+          onPressed: onToggleSubtitles,
+        ),
+        ActionChip(
+          key: const Key('bgm_toggle_button'),
+          avatar: Icon(bgmMuted ? Icons.music_off_rounded : Icons.music_note_rounded, size: 18),
+          label: Text(
+            bgmMuted ? '背景音：关' : '背景音：开',
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+          ),
+          onPressed: onToggleBgm,
+        ),
+      ],
+    );
+  }
+
+  Widget _ctrlBtn({
+    required Key key,
+    required double minH,
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    bool active = false,
+  }) {
+    return SizedBox(
+      height: minH,
+      child: ElevatedButton.icon(
+        key: key,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: active ? _orangeMain : Colors.white,
+          foregroundColor: active ? Colors.white : _inkDark,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: BorderSide(color: active ? _orangeMain : const Color(0xFFFFCC80), width: 1.5),
+          ),
+        ),
+        onPressed: onTap,
+        icon: Icon(icon, size: 22),
+        label: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
       ),
     );
   }

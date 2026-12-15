@@ -13,7 +13,9 @@ external JSArray<JSObject> _getVoices();
 @JS('Audio')
 extension type _HtmlAudio._(JSObject _) implements JSObject {
   external factory _HtmlAudio(String src);
+  external set playbackRate(double value);
   external void pause();
+  external void addEventListener(String type, JSFunction listener);
   external JSPromise<JSAny?> play();
 }
 
@@ -88,17 +90,32 @@ String _resolveBackendAudioUrl(String text, String characterId) {
   return '$defaultApiBaseUrl/static/audio/$charId/$filename';
 }
 
+void stopWordImpl() {
+  La3dBridge.stopAudio();
+  try {
+    _activeAudio?.pause();
+  } catch (_) {}
+  _activeAudio = null;
+}
+
+bool startBgmImpl(String mode, String lessonId, {bool muted = false}) =>
+    La3dBridge.startBgm(mode, lessonId, muted);
+
+void stopBgmImpl() => La3dBridge.stopBgm();
+
+void setBgmMutedImpl(bool muted) => La3dBridge.setBgmMuted(muted);
+
 void speakWordImpl(
   String word, {
   String characterId = 'milo',
   String? audioUrl,
+  double rate = 1.0,
+  void Function()? onEnded,
 }) {
   _logBrowserVoicesOnce();
   final resolvedUrl = (audioUrl != null && audioUrl.isNotEmpty)
       ? audioUrl
       : _resolveBackendAudioUrl(word, characterId);
-  // Sprint 5: the wav and the 3D teacher's mouth start together. The viseme clip is chosen
-  // from the wav file name (sun/morning/milk/brush -> word clip, reply_*.wav -> generic talk).
   if (La3dBridge.isAvailable) {
     _activeAudio?.pause();
     _activeAudio = null;
@@ -107,6 +124,8 @@ void speakWordImpl(
       characterId,
       LipSync.clipForAudioFile(resolvedUrl),
       LipSync.onsetMsFor(characterId, resolvedUrl),
+      rate: rate,
+      onEnded: onEnded,
     );
     if (ok) {
       return;
@@ -115,7 +134,21 @@ void speakWordImpl(
   try {
     _activeAudio?.pause();
     final audio = _HtmlAudio(resolvedUrl);
+    audio.playbackRate = rate;
+    if (onEnded != null) {
+      var fired = false;
+      void finish() {
+        if (fired) return;
+        fired = true;
+        onEnded();
+      }
+
+      audio.addEventListener('ended', finish.toJS);
+      audio.addEventListener('error', finish.toJS);
+    }
     _activeAudio = audio;
     audio.play();
-  } catch (_) {}
+  } catch (_) {
+    onEnded?.call();
+  }
 }

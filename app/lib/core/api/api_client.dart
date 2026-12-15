@@ -205,6 +205,22 @@ class ApiClient {
     return response.data ?? <String, dynamic>{};
   }
 
+  Future<Map<String, dynamic>> recognizeSpeech({
+    required String lessonId,
+    required String audioBase64,
+    List<String> hintPhrases = const [],
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/api/v1/asr/recognize',
+      data: <String, dynamic>{
+        'lesson_id': lessonId,
+        'audio': audioBase64,
+        'hint_phrases': hintPhrases,
+      },
+    );
+    return response.data ?? <String, dynamic>{};
+  }
+
   Future<int> getUserStars() async {
     final response = await _dio.get<Map<String, dynamic>>('/api/v1/user/stars');
     return response.data?['stars'] as int? ?? 15;

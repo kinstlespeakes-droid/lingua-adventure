@@ -16,6 +16,8 @@ import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
 import '../quests/daily_quests_service.dart';
 import 'interaction_overlay.dart';
+import 'l1_curriculum_data.dart';
+import 'lesson_audio_guide.dart';
 import 'lesson_models.dart';
 import 'lesson_provider.dart';
 import 'lesson_unit_content.dart';
@@ -177,6 +179,8 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
   int _unitScore = 0;
   int _unitStars = 0;
   int _ticksSinceRemoteSync = 0;
+  final LessonAudioGuideController _audioGuide = LessonAudioGuideController();
+  bool _bgmMuted = false;
 
   LessonStep get _activeStep {
     return widget.lesson.steps.firstWhere(
@@ -215,6 +219,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
     _unitStartedAt = DateTime.now();
 
     _loadStep(_activeStep, initialSeekSeconds: _playSeconds);
+    _startUnitAudioGuide(_activeStep);
     unawaited(
       ref.read(appSettingsProvider.notifier).trackEvent(
         'unit_start',
@@ -222,6 +227,104 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
         props: {'unit_type': _activeStep.type},
       ),
     );
+  }
+
+  void _startUnitAudioGuide(LessonStep step) {
+    _audioGuide.stop();
+    WordSpeaker.stopBgm();
+    final isYounger = ref.read(appSettingsProvider).isYounger;
+    _audioGuide.configureSpeed(isYounger: isYounger, userSpeed: _playbackSpeed);
+    final charId = ref.read(characterProvider).idString;
+    final bundle = LessonUnitCatalog.forLesson(widget.lesson.id);
+
+    switch (step.stepIndex) {
+      case 1:
+        WordSpeaker.startBgm('warmup', widget.lesson.id, muted: _bgmMuted);
+        _audioGuide.loadSequence(
+          bundle.lyrics
+              .map(
+                (l) => AudioGuideItem(
+                  text: l.en,
+                  characterId: charId,
+                  pauseAfter: const Duration(seconds: 1),
+                ),
+              )
+              .toList(),
+          initialDelay: const Duration(milliseconds: 450),
+        );
+        break;
+      case 2:
+        WordSpeaker.startBgm('story', widget.lesson.id, muted: _bgmMuted);
+        _audioGuide.loadSequence(
+          bundle.storyScenes
+              .map(
+                (s) => AudioGuideItem(
+                  text: s.en,
+                  characterId: s.speaker == 'luna'
+                      ? 'luna'
+                      : (s.speaker == 'milo' ? 'milo' : charId),
+                  pauseAfter: const Duration(milliseconds: 800),
+                ),
+              )
+              .toList(),
+          initialDelay: const Duration(milliseconds: 450),
+        );
+        break;
+      case 3:
+        WordSpeaker.startBgm('words', widget.lesson.id, muted: _bgmMuted);
+        final words = L1Curriculum.forLesson(widget.lesson.id).allWords;
+        _audioGuide.loadSequence(
+          words
+              .map(
+                (w) => AudioGuideItem(
+                  text: w.word,
+                  characterId: charId,
+                  repeatTwice: true,
+                  secondaryText: bundle.wordMeta[w.word.toLowerCase()]?.exampleEn,
+                  pauseAfter: const Duration(milliseconds: 900),
+                ),
+              )
+              .toList(),
+          initialDelay: const Duration(milliseconds: 450),
+        );
+        break;
+      case 4:
+        WordSpeaker.startBgm('talk', widget.lesson.id, muted: _bgmMuted);
+        if (bundle.talkTurns.isNotEmpty) {
+          _audioGuide.loadSequence(
+            [
+              AudioGuideItem(
+                text: bundle.talkTurns.first.teacherEn,
+                characterId: charId,
+                pauseAfter: const Duration(milliseconds: 600),
+              ),
+            ],
+            initialDelay: const Duration(milliseconds: 450),
+          );
+        }
+        break;
+      default:
+        WordSpeaker.startBgm('game', widget.lesson.id, muted: _bgmMuted);
+        final firstToken = bundle.gameOrderedTokens.isNotEmpty
+            ? bundle.gameOrderedTokens.first.token
+            : 'sun';
+        _audioGuide.loadSequence(
+          [
+            AudioGuideItem(
+              text: bundle.gameRuleZh,
+              characterId: charId,
+              pauseAfter: const Duration(milliseconds: 500),
+            ),
+            AudioGuideItem(
+              text: firstToken,
+              characterId: charId,
+              pauseAfter: const Duration(milliseconds: 400),
+            ),
+          ],
+          initialDelay: const Duration(milliseconds: 450),
+        );
+        break;
+    }
   }
 
   Future<void> _loadStep(
@@ -496,6 +599,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
     setState(() {
       _playbackSpeed = speed;
     });
+    _audioGuide.setUserSpeed(speed);
     final controller = _videoController;
     if (controller != null && controller.value.isInitialized) {
       await controller.setPlaybackSpeed(speed);
@@ -503,10 +607,13 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
   }
 
   Future<void> _switchStep(LessonStep step) async {
+    _audioGuide.stop();
+    WordSpeaker.stopBgm();
     _saveLocalProgress();
     unawaited(_syncRemoteProgress());
     _unitStartedAt = DateTime.now();
     await _loadStep(step, initialSeekSeconds: 0);
+    _startUnitAudioGuide(step);
     unawaited(
       ref.read(appSettingsProvider.notifier).trackEvent(
         'unit_start',
@@ -619,6 +726,8 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
 
   @override
   void dispose() {
+    _audioGuide.dispose();
+    WordSpeaker.stopBgm();
     _saveLocalProgress();
     unawaited(_syncRemoteProgress());
     _disposeVideoControllers();
@@ -627,6 +736,11 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<CharacterState>(characterProvider, (prev, next) {
+      if (prev?.idString != next.idString) {
+        _startUnitAudioGuide(_activeStep);
+      }
+    });
     final step = _activeStep;
     final bundle = LessonUnitCatalog.forLesson(widget.lesson.id);
 
@@ -658,6 +772,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
           bundle: bundle,
           isCompleted: _completedUnits.contains(1),
           onCompleteUnit: () => _markUnitCompleted(1),
+          audioGuide: _audioGuide,
         );
       case 2:
         return StoryUnitView(
@@ -665,6 +780,7 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
           isCompleted: _completedUnits.contains(2),
           onCompleteUnit: () => _markUnitCompleted(2),
           onWrongQuiz: _appendWrongItem,
+          audioGuide: _audioGuide,
         );
       case 3:
         return WordsUnitView(
@@ -672,12 +788,24 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
           isCompleted: _completedUnits.contains(3),
           onCompleteUnit: () => _markUnitCompleted(3),
           onScoreEarned: (score) => _handleScoreChanged(score, score > 85 ? 2 : 1),
+          audioGuide: _audioGuide,
         );
       case 4:
         return TalkUnitView(
           bundle: bundle,
           isCompleted: _completedUnits.contains(4),
           onCompleteUnit: () => _markUnitCompleted(4),
+          audioGuide: _audioGuide,
+          onAsrRecognize: (audioB64) async {
+            final res = await _apiClient.recognizeSpeech(
+              lessonId: widget.lesson.id,
+              audioBase64: audioB64,
+              hintPhrases: bundle.talkTurns
+                  .expand((t) => t.choices.where((c) => c.isCorrect).map((c) => c.label))
+                  .toList(),
+            );
+            return res['text'] as String?;
+          },
         );
       default:
         return GameUnitView(
@@ -707,9 +835,6 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
   }
 
   Widget _buildCompactBottomControlStrip(LessonStep step) {
-    final speeds = step.allowSpeed.isNotEmpty
-        ? step.allowSpeed
-        : const <double>[0.75, 1.0, 1.25];
     final vocabCards = _unitVocabCards;
     final charState = ref.watch(characterProvider);
 
@@ -720,79 +845,77 @@ class _LessonPlayerShellState extends ConsumerState<LessonPlayerShell> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFFFCC80), width: 2),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            Container(
-              key: const Key('unit_score_card'),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE1F5FE),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: _blueMain, width: 1.5),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('🏆 本单元得分', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
-                  const SizedBox(width: 8),
-                  Text('$_unitScore 分 · ⭐ $_unitStars', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _blueDeep)),
-                ],
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 6,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Container(
+            key: const Key('unit_score_card'),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE1F5FE),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: _blueMain, width: 1.5),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('🏆 本单元得分', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                const SizedBox(width: 8),
+                Text('$_unitScore 分 · ⭐ $_unitStars', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _blueDeep)),
+              ],
+            ),
+          ),
+          for (final v in vocabCards.take(4))
+            InkWell(
+              key: Key('word_card_${v.word}'),
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                WordSpeaker.speak(v.word, characterId: charState.idString);
+                setState(() => _activeWord = v.word);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _activeWord == v.word ? const Color(0xFFFFE082) : const Color(0xFFFFF3E0),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFFB74D), width: 1.5),
+                ),
+                child: Text('🔊 ${v.word}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
               ),
             ),
-            const SizedBox(width: 10),
-            for (final v in vocabCards.take(4)) ...[
-              InkWell(
-                key: Key('word_card_${v.word}'),
-                borderRadius: BorderRadius.circular(12),
-                onTap: () {
-                  WordSpeaker.speak(v.word, characterId: charState.idString);
-                  setState(() => _activeWord = v.word);
-                },
-                child: Container(
-                  margin: const EdgeInsets.only(right: 6),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: _activeWord == v.word ? const Color(0xFFFFE082) : const Color(0xFFFFF3E0),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFFB74D), width: 1.5),
-                  ),
-                  child: Text('🔊 ${v.word}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                ),
-              ),
-            ],
-            const SizedBox(width: 6),
-            for (final spd in speeds)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: ElevatedButton(
-                  key: Key('speed_$spd'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _playbackSpeed == spd ? _blueMain : const Color(0xFFF5F5F5),
-                    foregroundColor: _playbackSpeed == spd ? Colors.white : _inkDark,
-                    minimumSize: const Size(54, 38),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                  ),
-                  onPressed: () => _setSpeed(spd),
-                  child: Text('${spd}x', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                ),
-              ),
-            OutlinedButton.icon(
-              key: const Key('subtitle_toggle_button'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size(120, 38),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-              ),
-              onPressed: () => setState(() => _subtitlesEnabled = !_subtitlesEnabled),
-              icon: const Icon(Icons.subtitles, size: 18),
-              label: Text(
-                _subtitlesEnabled ? '字幕开关：开' : '字幕开关：关',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-              ),
+          ListenableBuilder(
+            listenable: _audioGuide,
+            builder: (_, __) => UnitUnifiedControlBar(
+              isYounger: ref.watch(appSettingsProvider).isYounger,
+              isPlaying: _audioGuide.isPlaying && !_audioGuide.isPaused,
+              playbackSpeed: _playbackSpeed,
+              showSubtitles: _subtitlesEnabled,
+              bgmMuted: _bgmMuted,
+              onPlayPause: _audioGuide.togglePlayPause,
+              onPrev: _audioGuide.previous,
+              onNext: _audioGuide.next,
+              onReplay: _audioGuide.replayCurrent,
+              onSpeedChanged: _setSpeed,
+              onToggleSubtitles: () => setState(() => _subtitlesEnabled = !_subtitlesEnabled),
+              onToggleBgm: () {
+                setState(() => _bgmMuted = !_bgmMuted);
+                WordSpeaker.setBgmMuted(_bgmMuted);
+                if (!_bgmMuted) {
+                  final mode = switch (_activeStep.stepIndex) {
+                    1 => 'warmup',
+                    2 => 'story',
+                    3 => 'words',
+                    4 => 'talk',
+                    _ => 'game',
+                  };
+                  WordSpeaker.startBgm(mode, widget.lesson.id, muted: false);
+                }
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

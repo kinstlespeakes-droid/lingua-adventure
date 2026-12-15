@@ -147,11 +147,29 @@
   // Plays a backend wav and drives the matching lip-sync clip on every visible viewer of charId.
   // clip: talk_sun | talk_morning | talk_milk | talk_brush | talk (generic loop for reply_*.wav)
   // onsetMs: measured speech onset inside the wav (word files), 0 for generic replies.
-  S.speak = (url, charId, clip, onsetMs) => {
-    try { if (S.audio) S.audio.pause(); } catch (e) { /* ignore */ }
+  S.stopAudio = () => {
+    try { if (S.audio) { S.audio.pause(); S.audio.currentTime = 0; } } catch (e) { /* ignore */ }
+    S.audio = null;
+    Object.keys(S.teachers).forEach((k) => {
+      const mv = S.teachers[k];
+      if (mv && mv.__laHoldTalk) { mv.__laHoldTalk = false; backToIdle(mv); }
+    });
+  };
+  S.speak = (url, charId, clip, onsetMs, rate, onEnded) => {
+    S.stopAudio();
     const audio = new Audio(url);
+    audio.playbackRate = (typeof rate === 'number' && rate > 0) ? rate : 1.0;
     S.audio = audio;
     const generic = clip === 'talk';
+    let endedCalled = false;
+    const finish = () => {
+      if (endedCalled) return;
+      endedCalled = true;
+      viewersWithPrefix('la-teacher-' + charId + '-').forEach((mv) => {
+        if (mv.__laHoldTalk) { mv.__laHoldTalk = false; backToIdle(mv); }
+      });
+      if (typeof onEnded === 'function') { try { onEnded(); } catch (e) {} }
+    };
     const startLipsync = () => {
       const tPlaying = performance.now();
       const vs = viewersWithPrefix('la-teacher-' + charId + '-');
@@ -179,14 +197,73 @@
       if (delta > 0) setTimeout(go, delta); else go();
     };
     audio.addEventListener('playing', startLipsync, { once: true });
-    audio.addEventListener('ended', () => {
-      viewersWithPrefix('la-teacher-' + charId + '-').forEach((mv) => {
-        if (mv.__laHoldTalk) { mv.__laHoldTalk = false; backToIdle(mv); }
-      });
-    });
+    audio.addEventListener('ended', finish, { once: true });
+    audio.addEventListener('error', finish, { once: true });
     const p = audio.play();
-    if (p && p.catch) p.catch((err) => S.events.push({ t: performance.now(), audioError: String(err) }));
+    if (p && p.catch) p.catch((err) => { S.events.push({ t: performance.now(), audioError: String(err) }); finish(); });
     return true;
+  };
+
+  // ------------------------------------------------------- WebAudio BGM & 12 Melodies
+  const MELODIES = {
+    L1_01: { tempo: 380, notes: [262, 294, 330, 392, 330, 294, 262, 330] }, // Hello Song C-major march
+    L1_02: { tempo: 340, notes: [294, 330, 370, 440, 494, 440, 370, 294] }, // Good Morning D-major rising
+    L1_03: { tempo: 320, notes: [392, 392, 440, 392, 330, 294, 262, 294] }, // Farm Animals G-major bounce
+    L1_04: { tempo: 360, notes: [349, 392, 440, 523, 440, 392, 349, 330] }, // Rainbow Colors F-major
+    L1_05: { tempo: 300, notes: [262, 330, 392, 523, 392, 330, 262, 392] }, // 1-2-3-4 Jump arpeggio
+    L1_06: { tempo: 420, notes: [262, 294, 330, 262, 349, 330, 294, 262] }, // Happy Family waltz
+    L1_07: { tempo: 330, notes: [330, 370, 415, 494, 415, 370, 330, 415] }, // Fruit Garden E-major
+    L1_08: { tempo: 350, notes: [294, 349, 440, 392, 349, 330, 294, 349] }, // Classroom D-minor/F
+    L1_09: { tempo: 390, notes: [247, 294, 370, 440, 370, 294, 247, 330] }, // Weather Fun breezy
+    L1_10: { tempo: 290, notes: [392, 440, 494, 587, 523, 494, 440, 392] }, // Toy Box playful fast
+    L1_11: { tempo: 310, notes: [262, 392, 330, 440, 392, 523, 440, 392] }, // Move Your Body energetic
+    L1_12: { tempo: 480, notes: [262, 392, 392, 440, 440, 392, 349, 330] }, // Twinkle Star lullaby
+  };
+  S._bgmTimer = null;
+  S._bgmCtx = null;
+  S._bgmMuted = false;
+  S.stopBgm = () => {
+    if (S._bgmTimer) { clearInterval(S._bgmTimer); S._bgmTimer = null; }
+  };
+  S.setBgmMuted = (muted) => {
+    S._bgmMuted = !!muted;
+    if (S._bgmMuted) S.stopBgm();
+  };
+  S.startBgm = (mode, lessonId, muted) => {
+    S.stopBgm();
+    S._bgmMuted = !!muted;
+    if (S._bgmMuted) return false;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      if (!S._bgmCtx) S._bgmCtx = new AC();
+      if (S._bgmCtx.state === 'suspended') S._bgmCtx.resume();
+      const cfg = MELODIES[lessonId] || MELODIES.L1_01;
+      const tempo = mode === 'warmup' ? cfg.tempo : (mode === 'story' ? 560 : (mode === 'game' ? 320 : 520));
+      const gainVal = mode === 'warmup' ? 0.045 : 0.025;
+      let idx = 0;
+      const playNote = () => {
+        if (S._bgmMuted || !S._bgmCtx) return;
+        const osc = S._bgmCtx.createOscillator();
+        const g = S._bgmCtx.createGain();
+        osc.type = mode === 'story' ? 'sine' : (mode === 'game' ? 'triangle' : 'sine');
+        osc.frequency.value = cfg.notes[idx % cfg.notes.length];
+        idx++;
+        const now = S._bgmCtx.currentTime;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(gainVal, now + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, now + tempo / 1000 * 0.85);
+        osc.connect(g);
+        g.connect(S._bgmCtx.destination);
+        osc.start(now);
+        osc.stop(now + tempo / 1000 * 0.9);
+      };
+      playNote();
+      S._bgmTimer = setInterval(playNote, tempo);
+      return true;
+    } catch (e) {
+      return false;
+    }
   };
 
   // -------------------------------------------------------------------- scenes

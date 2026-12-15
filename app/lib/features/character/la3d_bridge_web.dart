@@ -6,7 +6,18 @@ external _La3d? get _la3d;
 extension type _La3d._(JSObject _) implements JSObject {
   external JSBoolean isLoaded(JSString id);
   external JSNumber playTeacherClip(JSString characterId, JSString clip);
-  external JSBoolean speak(JSString url, JSString characterId, JSString clip, JSNumber onsetMs);
+  external JSBoolean speak(
+    JSString url,
+    JSString characterId,
+    JSString clip,
+    JSNumber onsetMs, [
+    JSNumber? rate,
+    JSFunction? onEnded,
+  ]);
+  external void stopAudio();
+  external JSBoolean startBgm(JSString mode, JSString lessonId, JSBoolean muted);
+  external void stopBgm();
+  external void setBgmMuted(JSBoolean muted);
   external JSNumber playScene(JSString kind, JSString clip);
   external JSPromise<JSNumber> measureFps(JSNumber ms);
   external JSNumber memoryMB();
@@ -36,13 +47,55 @@ class La3dBridge {
     }
   }
 
-  static bool speak(String url, String characterId, String clip, int onsetMs) {
+  static void stopAudio() {
+    try {
+      _la3d?.stopAudio();
+    } catch (_) {}
+  }
+
+  static bool startBgm(String mode, String lessonId, bool muted) {
+    try {
+      return _la3d?.startBgm(mode.toJS, lessonId.toJS, muted.toJS).toDart ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static void stopBgm() {
+    try {
+      _la3d?.stopBgm();
+    } catch (_) {}
+  }
+
+  static void setBgmMuted(bool muted) {
+    try {
+      _la3d?.setBgmMuted(muted.toJS);
+    } catch (_) {}
+  }
+
+  static bool speak(
+    String url,
+    String characterId,
+    String clip,
+    int onsetMs, {
+    double rate = 1.0,
+    void Function()? onEnded,
+  }) {
     final api = _la3d;
     if (api == null) {
       return false;
     }
     try {
-      return api.speak(url.toJS, characterId.toJS, clip.toJS, onsetMs.toJS).toDart;
+      return api
+          .speak(
+            url.toJS,
+            characterId.toJS,
+            clip.toJS,
+            onsetMs.toJS,
+            rate.toJS,
+            onEnded?.toJS,
+          )
+          .toDart;
     } catch (_) {
       return false;
     }

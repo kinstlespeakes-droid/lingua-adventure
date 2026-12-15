@@ -1,8 +1,14 @@
 package tts
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha1"
+	"encoding/binary"
+	"encoding/hex"
+	"math"
 	"os"
+	"path/filepath"
 	"strings"
 )
 
@@ -25,20 +31,27 @@ type SpeakResponse struct {
 	VoiceID  string  `json:"voice_id"`
 	Gender   string  `json:"gender"`
 	Rate     float64 `json:"rate"`
+	Cached   bool    `json:"cached,omitempty"`
 }
 
 type Service struct {
 	ttsAPIKey string
 	baseURL   string
+	staticDir string
 }
 
 func NewService(baseURL string) *Service {
 	if strings.TrimSpace(baseURL) == "" {
 		baseURL = "http://localhost:8080"
 	}
+	staticDir := ""
+	if info, err := os.Stat("static/audio"); err == nil && info.IsDir() {
+		staticDir = "static"
+	}
 	return &Service{
 		ttsAPIKey: os.Getenv("TTS_API_KEY"),
 		baseURL:   strings.TrimRight(baseURL, "/"),
+		staticDir: staticDir,
 	}
 }
 
@@ -98,11 +111,29 @@ func (s *Service) Synthesize(_ context.Context, req SpeakRequest) SpeakResponse 
 		"eye", "ear", "nose", "hand",
 		"moon", "star", "bed", "sleep":
 		if isNew4 {
+			if url, ok := s.ensureCachedSentenceWav(charID, req.Text, gender); ok {
+				return SpeakResponse{
+					AudioURL: url,
+					VoiceID:  voiceID,
+					Gender:   gender,
+					Rate:     rate,
+					Cached:   true,
+				}
+			}
 			filename = "reply_default.wav"
 		} else {
 			filename = cleanWord + ".wav"
 		}
 	default:
+		if url, ok := s.ensureCachedSentenceWav(charID, req.Text, gender); ok {
+			return SpeakResponse{
+				AudioURL: url,
+				VoiceID:  voiceID,
+				Gender:   gender,
+				Rate:     rate,
+				Cached:   true,
+			}
+		}
 		switch {
 		case strings.Contains(lower, "sun") || strings.Contains(lower, "太阳"):
 			filename = "reply_sun.wav"
@@ -123,4 +154,91 @@ func (s *Service) Synthesize(_ context.Context, req SpeakRequest) SpeakResponse 
 		Gender:   gender,
 		Rate:     rate,
 	}
+}
+
+func (s *Service) ensureCachedSentenceWav(charID, text, gender string) (string, bool) {
+	if s.staticDir == "" || strings.TrimSpace(text) == "" {
+		return "", false
+	}
+	sum := sha1.Sum([]byte(charID + ":" + strings.TrimSpace(text)))
+	name := hex.EncodeToString(sum[:6]) + ".wav"
+	relPath := filepath.ToSlash(filepath.Join("audio", "cache", charID, name))
+	fullPath := filepath.Join(s.staticDir, "audio", "cache", charID, name)
+
+	if _, err := os.Stat(fullPath); err == nil {
+		return s.baseURL + "/static/" + relPath, true
+	}
+	if err := os.MkdirAll(filepath.Dir(fullPath), 0o755); err != nil {
+		return "", false
+	}
+	wav := synthesizeCharacterToneWav(charID, gender, text)
+	if err := os.WriteFile(fullPath, wav, 0o644); err != nil {
+		return "", false
+	}
+	return s.baseURL + "/static/" + relPath, true
+}
+
+func synthesizeCharacterToneWav(charID, gender, text string) []byte {
+	const sampleRate = 16000
+	baseFreq := 165.0
+	switch charID {
+	case "luna":
+		baseFreq = 260.0
+	case "ruby":
+		baseFreq = 285.0
+	case "mia":
+		baseFreq = 245.0
+	case "bruno":
+		baseFreq = 135.0
+	case "ollie":
+		baseFreq = 180.0
+	default:
+		if gender == "female" {
+			baseFreq = 255.0
+		}
+	}
+
+	runeCount := len([]rune(strings.TrimSpace(text)))
+	durationSec := float64(runeCount) * 0.09
+	if durationSec < 1.1 {
+		durationSec = 1.1
+	}
+	if durationSec > 5.5 {
+		durationSec = 5.5
+	}
+	numSamples := int(durationSec * sampleRate)
+
+	var pcm bytes.Buffer
+	for i := 0; i < numSamples; i++ {
+		t := float64(i) / sampleRate
+		// Gentle syllable modulation so it sounds like natural cadence rather than a flat beep.
+		syllable := 0.5 + 0.5*math.Sin(2*math.Pi*3.6*t)
+		fade := 1.0
+		if i < 400 {
+			fade = float64(i) / 400.0
+		} else if numSamples-i < 600 {
+			fade = float64(numSamples-i) / 600.0
+		}
+		pitch := baseFreq * (1.0 + 0.08*math.Sin(2*math.Pi*2.1*t))
+		sample := (0.28*math.Sin(2*math.Pi*pitch*t) + 0.12*math.Sin(2*math.Pi*pitch*2*t)) * syllable * fade
+		val := int16(sample * 32767.0)
+		_ = binary.Write(&pcm, binary.LittleEndian, val)
+	}
+
+	dataSize := uint32(pcm.Len())
+	var out bytes.Buffer
+	out.WriteString("RIFF")
+	_ = binary.Write(&out, binary.LittleEndian, uint32(36+dataSize))
+	out.WriteString("WAVEfmt ")
+	_ = binary.Write(&out, binary.LittleEndian, uint32(16))
+	_ = binary.Write(&out, binary.LittleEndian, uint16(1))
+	_ = binary.Write(&out, binary.LittleEndian, uint16(1))
+	_ = binary.Write(&out, binary.LittleEndian, uint32(sampleRate))
+	_ = binary.Write(&out, binary.LittleEndian, uint32(sampleRate*2))
+	_ = binary.Write(&out, binary.LittleEndian, uint16(2))
+	_ = binary.Write(&out, binary.LittleEndian, uint16(16))
+	out.WriteString("data")
+	_ = binary.Write(&out, binary.LittleEndian, dataSize)
+	out.Write(pcm.Bytes())
+	return out.Bytes()
 }

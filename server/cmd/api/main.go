@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"lingua_adventure/server/internal/analytics"
+	"lingua_adventure/server/internal/asr"
 	"lingua_adventure/server/internal/auth"
 	"lingua_adventure/server/internal/common"
 	"lingua_adventure/server/internal/course"
@@ -193,6 +194,7 @@ func NewRouter(
 			protected.POST("/lessons/:id/progress", courseHandler.UpdateProgress)
 			protected.POST("/speech/score", courseHandler.ScoreSpeech)
 			protected.POST("/dialogue/chat", dialogueHandler.Chat)
+			protected.POST("/asr/recognize", asr.NewHandler(asr.NewService()).Recognize)
 			protected.POST("/pronunciation/score", pronunciationHandler.Score)
 			protected.POST("/tts/speak", ttsHandler.Speak)
 			protected.GET("/user/stars", authHandler.GetStars)

@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api/api_client.dart';
+import '../../core/config/app_settings_service.dart';
+import '../../shared/widgets/hold_to_speak_button.dart';
 import '../character/character_3d_view.dart';
 import '../character/character_avatar.dart';
 import '../character/character_provider.dart';
@@ -28,7 +30,6 @@ class _DialoguePageState extends ConsumerState<DialoguePage> {
   static const Color _topBarColor = Color(0xFFFFE082);
   static const Color _orangeMain = Color(0xFFFF7043);
   static const Color _purpleMain = Color(0xFFAB47BC);
-  static const Color _blueMain = Color(0xFF29B6F6);
   static const Color _inkDark = Color(0xFF2D2318);
 
   final TextEditingController _inputController = TextEditingController();
@@ -36,8 +37,6 @@ class _DialoguePageState extends ConsumerState<DialoguePage> {
   List<DialogueMessage> _messages = [];
   String _loadedCharId = '';
   bool _isSending = false;
-  bool _isRecording = false;
-  DateTime? _recordStart;
 
   @override
   void initState() {
@@ -49,6 +48,7 @@ class _DialoguePageState extends ConsumerState<DialoguePage> {
 
   @override
   void dispose() {
+    WordSpeaker.stop();
     _inputController.dispose();
     super.dispose();
   }
@@ -158,26 +158,6 @@ class _DialoguePageState extends ConsumerState<DialoguePage> {
         _isSending = false;
       });
       await _dialogueStorage.saveHistory(charId, _messages);
-    }
-  }
-
-  void _startHoldVoice() {
-    setState(() {
-      _isRecording = true;
-      _recordStart = DateTime.now();
-    });
-  }
-
-  void _stopHoldVoice() {
-    if (!_isRecording) {
-      return;
-    }
-    final ms = _recordStart != null
-        ? DateTime.now().difference(_recordStart!).inMilliseconds
-        : 0;
-    setState(() => _isRecording = false);
-    if (ms >= 250) {
-      _sendText('What is sun?');
     }
   }
 
@@ -356,41 +336,32 @@ class _DialoguePageState extends ConsumerState<DialoguePage> {
                       ),
                       const SizedBox(height: 12),
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Listener(
-                            key: const Key('dialogue_mic_hold'),
-                            onPointerDown: (_) => _startHoldVoice(),
-                            onPointerUp: (_) => _stopHoldVoice(),
-                            onPointerCancel: (_) => _stopHoldVoice(),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
-                                color: _isRecording
-                                    ? const Color(0xFFE53935)
-                                    : _blueMain,
-                                borderRadius: BorderRadius.circular(22),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.mic_rounded,
-                                    color: Colors.white,
-                                    size: 24,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    _isRecording ? '松开发送' : '按住说话',
-                                    style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          SizedBox(
+                            width: 220,
+                            child: HoldToSpeakButton(
+                              key: const Key('dialogue_mic_hold'),
+                              canRecordAudio: ref.watch(appSettingsProvider).canRecordAudio,
+                              onBeforeRecord: WordSpeaker.stop,
+                              onFallbackAsr: (audioB64) async {
+                                final res = await ref.read(apiClientProvider).recognizeSpeech(
+                                  lessonId: widget.lessonId,
+                                  audioBase64: audioB64,
+                                  hintPhrases: const [
+                                    'What is sun?',
+                                    'What is morning?',
+                                    'What is milk?',
+                                  ],
+                                );
+                                return res['text'] as String?;
+                              },
+                              onRecognized: (text) {
+                                _inputController.text = text;
+                                _inputController.selection = TextSelection.fromPosition(
+                                  TextPosition(offset: text.length),
+                                );
+                              },
                             ),
                           ),
                           const SizedBox(width: 10),
